@@ -1047,8 +1047,8 @@ const manageHref = id => (DEMO ? '?demo&noguide&manage=' : './?manage=') + encod
 // 從「我的代禱卡．小區代禱牆」點名字旁的信封過來：從哪裡來就回到哪裡（個人代禱卡，或某一面代禱牆）
 const FROM_WALL = PARAMS.get('from') === 'praywall' && /^[A-Za-z0-9_-]{1,40}$/.test(PARAMS.get('wall') || '') ? PARAMS.get('wall') : '';
 const FROM_CARD = PARAMS.get('from') === 'praycard' || !!FROM_WALL;
-/** 信紙最上面的活動名稱：從代禱卡寫的信（常設活動 PRAYCARD）不顯示，留白保持版面 */
-const actLabel = (id, title) => (id === 'PRAYCARD' || /^代禱卡[・．·]寫信關心$/.test(String(title || ''))) ? '' : String(title || '');
+/** 信紙最上面不顯示活動名稱（留白保持版面，右上角的郵戳不會跟「親愛的」擠在一起） */
+const actLabel = () => '';
 const PRAYCARD_URL = FROM_WALL ? `https://liff.line.me/2012412693-LFVpYPMf?wall=${FROM_WALL}` : 'https://liff.line.me/2012412693-LFVpYPMf?tab=card';
 const writeNav = () => `<nav class="w-nav">${FROM_CARD ? `<a class="link" id="w-card" href="${PRAYCARD_URL}">‹ ${FROM_WALL ? '回到代禱牆' : '回到我的代禱卡'}</a>` : `<a class="link" id="w-home" href="${homeHref()}">‹ 回首頁</a>`}${CAN_MANAGE && ACT ? `<a class="link" id="w-manage" href="${manageHref(ACT.id)}">活動後台 ›</a>` : ''}</nav>`;
 async function writeFlow(pre, actId) {
