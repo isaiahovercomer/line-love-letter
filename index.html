@@ -743,6 +743,7 @@ async function demoApi(action, d) {
     case 'deleteLetter': { const l = letter(d.letterId); if (l && l.fromUid !== demo.me.userId) demoRequireOwner(l.actId); demo.letters = demo.letters.filter(x => x.id !== d.letterId); return { ok: true, id: d.letterId, opens: 0 }; }
     case 'verses': return { ok: true, verses: VERSE_REFS };
     case 'markSent': { const l = letter(d.letterId); l.sent = true; const mc = demoCounts(l.actId); return { ok: true, id: d.letterId, loved: mc.loved, writers: mc.writers }; }
+    case 'myReceived': return { ok: true, letters: demo.letters.filter(l => l.openedUid === demo.me.userId).slice().reverse().map(l => ({ ...demoContent(l), openedAt: l.openedAt })) };
     case 'myLetters': return { ok: true, letters: demo.letters.filter(l => l.fromUid === demo.me.userId && (!d.actId || l.actId === d.actId)).slice().reverse().map(demoContent) };
     case 'openLetter': {
       const l = letter(d.letterId);
@@ -887,6 +888,7 @@ async function main() {
       : PARAMS.has('fwd') ? 'fwd' : PARAMS.has('share') ? 'share'
       : PARAMS.has('mydata') || DEMO_MODE === 'mydata' ? 'mydata'
       : PARAMS.has('mine') || DEMO_MODE === 'mine' ? 'mine'
+      : PARAMS.has('received') || DEMO_MODE === 'received' ? 'received'
       : PARAMS.has('overview') || DEMO_MODE === 'overview' ? 'overview' : 'home';
     // 信封與寫信頁的公開資料先抓，跟 LINE 登入同時進行
     const hasSession = DEMO || !!getSession();
@@ -908,6 +910,7 @@ async function main() {
     if (route === 'share') return forwardActFlow(PARAMS.get('share'));
     if (route === 'mydata') return myDataFlow();
     if (route === 'mine') return myLettersFlow();
+    if (route === 'received') return receivedFlow();
     if (route === 'overview') return overviewFlow();
     return homeFlow(pre);
   } catch (e) {
@@ -930,6 +933,7 @@ const GUIDES = {
     ['📤', '按一次，等它送出', '按「儲存並送出」一次就好，請等它處理完。選好朋友或群組後，對方會收到只寫著「To. 他名字」的信封（信封上不顯示人數；「已有 XX 人寫信」「已有 XX 人收到關心」只出現在寫信入口圖卡）。', [['gold', '儲存並送出']]],
     ['🕊️', '收信＝神聖的愛流通成功', '對方按「收信」並登入就能拆信。你寫的信列在頁面下方，可以重新送出；對方收信前可以編輯或刪除。信件內容：寫信的人看得到自己寫的，收信人拆開後看得到那封，網站總管理者看得到全部；活動建立者與共同管理者只看得到誰寫給誰，看不到內容。', [['gold', '收信'], ['ghost', '編輯'], ['danger', '刪除']]],
     ['📷', '信紙存成圖片', '拆開的信、我寫過的信、寫信頁的信紙下方都有「存成圖片」。按一下就把信紙存成 PNG 圖片，可以存到手機相簿或分享給朋友（只有信紙，不含畫面其他部分）。', [['ghost', '📷 存成圖片']]],
+    ['💌', '我收過的信', '首頁最下面有「我收過的信」，「我的個人資料」裡也找得到。別人寫給你、你按「收信」拆開過的信都會留在這裡，可以再打開來看、存成圖片或回信。', [['ghost', '我收過的信']]],
     ['📜', '我寫過的信', '首頁最下面有「我寫過的信」，「我的個人資料」裡也可以查看，並列出你在各個活動寫給過誰、是否已送出或對方已收信。在個人資料頁按「我要寫信」，會回到進行中的活動繼續寫。', [['ghost', '查看我寫過的信'], ['gold', '我要寫信']]],
   ],
   host: [
@@ -1471,11 +1475,16 @@ function renderHome() {
       <div class="t"><h3>我寫過的信</h3><span aria-hidden="true">✉️</span></div>
       <div class="s" id="h-mine-sum">${MY_LETTERS ? (MY_LETTERS.length ? `你已寫信給 ${distinctRecipients(MY_LETTERS)} 位` : '還沒寫過信') : '查看你在各個活動寫給過誰'}</div>
     </button>
+    <button class="card mine-entry" type="button" id="h-received">
+      <div class="t"><h3>我收過的信</h3><span aria-hidden="true">💌</span></div>
+      <div class="s">別人寫給你、你拆開過的信</div>
+    </button>
     ${footHtml({ hideMine: true })}`, 'home');
   $('h-new').onclick = () => renderActForm();
   if ($('h-install')) $('h-install').onclick = () => startInstall();
   if ($('h-overview')) $('h-overview').onclick = () => { location.href = DEMO ? '?demo=admin&overview=1&noguide' : '?overview=1'; };
   if ($('h-mine')) $('h-mine').onclick = () => { location.href = DEMO ? '?demo=mine&noguide' : '?mine=1'; };
+  if ($('h-received')) $('h-received').onclick = () => { location.href = receivedHref(); };
   document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => renderDetail(b.dataset.act).catch(e => { toast(e.message); renderHome(); }));
   const redraw = () => { const y = scrollY; renderHome(); scrollTo(0, y); };
   if ($('h-sel')) $('h-sel').onclick = () => { HOME_SELECT = true; HOME_SEL = new Set(); redraw(); };
@@ -2188,6 +2197,72 @@ function renderMyLetters() {
     if (l) location.href = editHref(l.actId, l.id);
   });
 }
+/* ---------- 我收過的信：我用這個 LINE 拆開過的信 ---------- */
+let RECEIVED = null;
+const receivedHref = () => DEMO ? '?demo=received&noguide' : '?received=1';
+async function receivedFlow() {
+  GUIDE_KIND = 'writer';
+  view(`${topHtml()}${loading()}`, 'received');
+  try {
+    const jobs = [api('myReceived', {})];
+    if (!ME) jobs.push(api('me').catch(() => null));
+    const [r, me] = await Promise.all(jobs);
+    RECEIVED = r.letters || [];
+    if (me && (me.name || me.displayName || me.userId)) ME = { ...(ME || {}), ...me };
+  } catch (e) {
+    if (VIEW !== 'received') return;
+    const stale = /未知的動作/.test(e.message || '');
+    return view(`${topHtml()}<div class="card center"><p>${stale ? '後端尚未更新，暫時看不到收過的信。' : esc(e.message)}</p></div>${footHtml()}`, 'received');
+  }
+  if (VIEW !== 'received') return;
+  renderReceived();
+}
+function renderReceived() {
+  const letters = RECEIVED || [];
+  const who = (ME && (ME.name || ME.displayName)) || '';
+  const senders = new Set(letters.map(l => normKey(l.from))).size;
+  view(`${topHtml(who)}
+    <button class="back" type="button" id="rv-back">‹ 返回</button>
+    <h2>我收過的信</h2>
+    <p class="muted small" id="rv-sum">${letters.length ? `你收過 ${letters.length} 封信，來自 ${senders} 位` : '還沒有收過信。別人寫給你的信，你按「收信」拆開後就會出現在這裡。'}</p>
+    <div class="card" id="rv-list" style="padding:4px 14px">
+      ${letters.length ? letters.map(l => `
+        <button type="button" class="letter-row" data-rv="${esc(l.id)}">
+          <span style="min-width:0">
+            <span class="who">來自 ${esc(l.sign || l.from)}</span>
+            <span class="meta" style="display:block">${esc(l.actTitle || '活動')}　收於 ${esc(l.openedAt || l.time)}</span>
+          </span>
+          <span class="chip paired">打開看 ›</span>
+        </button>`).join('') : '<div class="empty small">還沒有信件</div>'}
+    </div>
+    ${footHtml()}`, 'received');
+  $('rv-back').onclick = () => { location.href = DEMO ? '?demo&noguide' : './'; };
+  document.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => showReceived(b.dataset.rv));
+}
+function showReceived(id) {
+  const l = (RECEIVED || []).find(x => x.id === id);
+  if (!l) return toast('找不到這封信');
+  const who = (ME && (ME.name || ME.displayName)) || '';
+  view(`${topHtml(who)}
+    <button class="back" type="button" id="rv-back">‹ 我收過的信</button>
+    <p class="center small" style="margin:18px 0 4px;color:var(--ok)">${esc(l.sign || l.from)} 寫給你的信${l.openedAt ? `・你在 ${esc(l.openedAt)} 收信` : ''}</p>
+    <div class="paper fade-up" id="rv-paper" style="${paperVars(l.paper)}">
+      <div class="stampmark" aria-hidden="true">${paperOf(l.paper).sym}</div>
+      <div class="actname">${esc(l.actTitle || '')}</div>
+      <div class="dear"><span>親愛的 <b>${esc(l.to)}</b>：</span></div>
+      <div class="text">${esc(l.text)}</div>
+      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片"></div>` : ''}
+      ${verseShow(l)}
+      <div class="sign">— ${esc(l.sign || l.from)}</div>
+      <div class="date">${esc(sigDate(l.time))}</div>
+    </div>
+    ${shotBtn('rv-paper', shotName(l.to, l.time), 'center', l)}
+    <div class="btn-row col" style="margin-top:14px">
+      <a class="btn gold block" id="rv-reply" href="${esc(writeHref(l.actId) + '&to=' + encodeURIComponent(l.from))}">✉️ 回信給 ${esc(l.from)}</a>
+    </div>
+    ${footHtml()}`, 'received-letter', themeOf({ paper: l.paper, title: l.actTitle }));
+  $('rv-back').onclick = () => renderReceived();
+}
 function showMyLetter(id) {
   const l = (MY_LETTERS || []).find(x => x.id === id);
   if (!l) return toast('找不到這封信');
@@ -2312,6 +2387,7 @@ async function myDataFlow() {
       </div>` : '<p>目前沒有你的資料。</p>'}
       <div class="btn-row col" style="margin:8px 0 0">
         <a class="btn ghost block" id="m-mine" href="?mine${DEMO ? '&demo=mine' : ''}">查看我寫過的信</a>
+        <a class="btn ghost block" id="m-received" href="${receivedHref()}">查看我收過的信</a>
         <button class="btn gold block" id="m-write" type="button">我要寫信</button>
       </div>
     </div>
