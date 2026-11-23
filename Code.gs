@@ -109,6 +109,7 @@ function run(user, req) {
     case 'deleteLetter': out = { ok: true, ...deleteLetter(user, req.letterId) }; break;
     case 'deleteLetters': out = { ok: true, ...deleteLetters(user, req.actId, req.letterIds) }; break;
     case 'myLetters':    out = { ok: true, letters: myLetters(user, req.actId) }; break;
+    case 'myReceived':   out = { ok: true, letters: myReceived(user) }; break;
     case 'openLetter':   out = { ok: true, ...openLetter(user, req.letterId) }; break;
     case 'createAct':    out = { ok: true, act: createAct(user, req.act || {}) }; break;
     case 'listActs':     out = { ok: true, acts: listActs(user) }; break;
@@ -214,7 +215,7 @@ function verifyIdToken(idToken) {
 /* ---------- 工具 ---------- */
 function sheet(name) { return SpreadsheetApp.getActive().getSheetByName(name); }
 /* 唯讀的請求（例如活動後台）同一個工作表只讀一次：信件多的活動，原本一次要把信件表讀三四遍 */
-const READ_ONLY_ACTIONS = ['actDetail', 'listActs', 'myLetters', 'myData'];
+const READ_ONLY_ACTIONS = ['actDetail', 'listActs', 'myLetters', 'myData', 'myReceived'];
 let MEMO_ON = false;
 const MEMO = {};
 function sheetValues(name) {
@@ -812,6 +813,19 @@ function myLetters(user, actId) {
     return { id: String(l[LT.ID]), actId: aid, actTitle: titles[aid] || '', from: String(l[LT.FROM]), to: String(l[LT.TO]), text: String(l[LT.TEXT]), image: String(l[LT.IMAGE] || ''),
       paper: String(l[LT.PAPER] || 'rose'), time: fmt(l[LT.TIME]), sent: isTrue(l[LT.SENT]), openedAt: o ? fmt(o[OP.TIME]) : '',
       vref: String(l[LT.VREF] || ''), vtext: String(l[LT.VTEXT] || ''), sign: String(l[LT.SIGN] || '') };
+  }).reverse();
+}
+
+/** 我收過的信：我用這個 LINE 拆開過的信（收信紀錄裡的 LINE userId 是我），附完整內容，新的在前 */
+function myReceived(user) {
+  const mine = {};
+  rows(SH.OPENS).forEach(o => { if (String(o[OP.UID]).trim() === user.userId && !mine[String(o[OP.LETTER])]) mine[String(o[OP.LETTER])] = o; });
+  if (!Object.keys(mine).length) return [];
+  const acts = {};
+  rows(SH.ACTS).forEach(r => { acts[String(r[AC.ID])] = { title: String(r[AC.TITLE] || '') }; });
+  return rows(SH.LETTERS).filter(l => mine[String(l[LT.ID])]).map(l => {
+    const o = mine[String(l[LT.ID])];
+    return { ...letterContent(l, acts[String(l[LT.ACT])] || null), openedAt: fmt(o[OP.TIME]) };
   }).reverse();
 }
 
