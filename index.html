@@ -92,7 +92,9 @@
   .why-id { margin: 10px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--gold-soft); font-size: 13.5px; line-height: 1.65; color: var(--ink); }
   .why-id b { display: block; margin-bottom: 2px; }
   /* 截圖舞台：畫面外、固定寬度、只用手機內建字型、名字那行可以長高 */
-  .shot-stage { position: fixed; left: -10000px; top: 0; width: 375px; pointer-events: none; --serif: "Songti TC", "STSong", "Noto Serif CJK TC", "Source Han Serif TC", "Noto Serif CJK", serif; --sans: -apple-system, "PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; }
+  .shot-stage { position: fixed; left: -10000px; top: 0; width: 375px; pointer-events: none; }
+  /* 抓不到網路字型（例如離線）時，舞台改用手機內建字型，排版才會跟圖片一致 */
+  .shot-stage.sysfont { --serif: "Songti TC", "STSong", "Noto Serif CJK TC", "Source Han Serif TC", "Noto Serif CJK", serif; --sans: -apple-system, "PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; }
   .shot-stage .paper .dear { height: auto; min-height: 32px; flex-wrap: wrap; }
   .shot-stage .paper .dear b { word-break: break-all; }
   .save-sheet { position: fixed; inset: 0; z-index: 9999; background: rgba(20,22,30,.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -2091,12 +2093,33 @@ const shotName = (to, time) => `流通神聖的愛-給${String(to || '').replace
 const shotBtn = (target, name, extra = '', copyLetter = null) => `<p class="shot-row ${extra}">${copyLetter ? `<button class="btn ghost shot-btn" type="button" data-lcopy="${esc(letterText(copyLetter))}">複製文字</button> ` : ''}<button class="btn ghost shot-btn" type="button" data-shot="${esc(target)}" data-name="${esc(name)}">📷 存成圖片</button></p>`;
 /** 信的文字版：親愛的…、內容、經文、署名、日期 */
 const letterText = l => [`親愛的 ${l.to}：`, '', l.text || '', ...(l.vtext || l.vref ? ['', `${l.vtext || ''}${l.vref ? `（${l.vref}）` : ''}`] : []), '', `— ${l.sign || l.from || ''}`, sigDate(l.time || new Date())].join('\n');
-async function paperBlob(el) {
+/** 把信紙用到的字從 Google Fonts 只抓那幾個字（text= 子集，通常幾十 KB），做成內嵌字型給圖片用，
+ *  圖片裡的字就跟網頁上的「思源宋體」一樣。抓不到就回傳空字串（改用手機內建字型）。 */
+const WEBFONT_CSS = 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900';
+async function webFontEmbed(text) {
+  const chars = [...new Set([...String(text || '').replace(/\s+/g, '')])].join('');
+  if (!chars) return '';
+  try {
+    const css = await fetch(`${WEBFONT_CSS}&text=${encodeURIComponent(chars)}`, { mode: 'cors' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+    const urls = [...new Set((css.match(/url\((https:[^)]+)\)/g) || []).map(u => u.slice(4, -1)))];
+    if (!urls.length) return '';
+    const data = {};
+    await Promise.all(urls.map(async u => {
+      const buf = await fetch(u, { mode: 'cors' }).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+      let bin = ''; const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      const type = /\.woff2/.test(u) || /format\('woff2'\)/.test(css) ? 'font/woff2' : 'font/ttf';
+      data[u] = `data:${type};base64,${btoa(bin)}`;
+    }));
+    return css.replace(/url\((https:[^)]+)\)/g, (m, u) => `url(${data[u]})`);
+  } catch (e) { return ''; }
+}
+async function paperBlob(el, fontCss = '') {
   const ms = await loadShotLib();
   const w = Math.ceil(el.getBoundingClientRect().width);
   return ms.domToBlob(el, {
     scale: Math.min(3, Math.max(2, window.devicePixelRatio || 2)), type: 'image/png', width: w,
-    font: false, timeout: 15000,
+    font: fontCss ? { cssText: fontCss } : false, timeout: 20000,
     style: { animation: 'none', transition: 'none', transform: 'none', margin: '0', opacity: '1', boxShadow: 'none' },
     filter: n => !(n.classList && n.classList.contains('no-shot')),
     fetch: { requestInit: { mode: 'cors', cache: 'force-cache' }, placeholderImage: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=' },
@@ -2139,8 +2162,11 @@ function stageClone(el) {
 }
 async function shootStage(box) {
   await Promise.all([...box.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  // 先試著把網頁原本的字型內嵌進圖片；抓不到才讓舞台改用手機內建字型
+  const fontCss = await webFontEmbed(box.textContent);
+  if (!fontCss) box.classList.add('sysfont');
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
-  return paperBlob(box.firstElementChild);
+  return paperBlob(box.firstElementChild, fontCss);
 }
 async function savePaper(btn) {
   if (btn.dataset.shot === 'w-shot') {
