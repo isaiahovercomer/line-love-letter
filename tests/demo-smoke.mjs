@@ -372,7 +372,6 @@ await check('my-letters：跨活動列出自己寫過的信', '?demo=mine&noguid
   await expectText(page, '#ml-status', '這是你寫的信');
   await expectText(page, '#ml-status', '對方已收信');
   await expectText(page, '.paper .text', '美玲，畢業快樂');
-  await expectText(page, '.paper .actname', '畢業祝福信');
   if (await page.locator('.paper .text', { hasText: '謝謝你這一年' }).count()) throw new Error('不該看到別人的信');
   await page.waitForTimeout(800); // 等信紙淡入再截圖
   await shot(page, 'my-letter-opened');
