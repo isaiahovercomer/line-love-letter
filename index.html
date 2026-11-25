@@ -91,6 +91,10 @@
   .copy-alt p { margin: 0 0 8px; line-height: 1.6; }
   .why-id { margin: 10px 0 4px; padding: 10px 12px; border-radius: 10px; background: var(--gold-soft); font-size: 13.5px; line-height: 1.65; color: var(--ink); }
   .why-id b { display: block; margin-bottom: 2px; }
+  /* 截圖舞台：畫面外、固定寬度、只用手機內建字型、名字那行可以長高 */
+  .shot-stage { position: fixed; left: -10000px; top: 0; width: 375px; pointer-events: none; --serif: "Songti TC", "STSong", "Noto Serif CJK TC", "Source Han Serif TC", "Noto Serif CJK", serif; --sans: -apple-system, "PingFang TC", "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; }
+  .shot-stage .paper .dear { height: auto; min-height: 32px; flex-wrap: wrap; }
+  .shot-stage .paper .dear b { word-break: break-all; }
   .save-sheet { position: fixed; inset: 0; z-index: 9999; background: rgba(20,22,30,.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .save-sheet .ss-panel { background: #fff; border-radius: 16px; padding: 14px; width: 100%; max-width: 440px; max-height: 92vh; display: flex; flex-direction: column; gap: 10px; }
   .save-sheet .ss-tip { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ink); }
@@ -2105,7 +2109,7 @@ function writePreviewPaper() {
   const l = { to: v('w-to') || '　', text: v('w-text'), vref: v('v-ref'), vtext: v('v-text'), sign: v('w-sign') || (ME && ME.name) || '', image: PHOTO };
   const src = $('paper');
   const box = document.createElement('div');
-  box.style.cssText = `position:fixed;left:-10000px;top:0;width:${src ? src.getBoundingClientRect().width : 360}px;pointer-events:none`;
+  box.className = 'shot-stage';
   box.innerHTML = `<div class="paper" id="w-shot-paper" style="${paperVars(paper)}">
       <div class="stampmark" aria-hidden="true">${paperOf(paper).sym}</div>
       <div class="actname">${esc(ACT ? actLabel(ACT.id, ACT.title) : '')}</div>
@@ -2119,13 +2123,31 @@ function writePreviewPaper() {
   document.body.appendChild(box);
   return box;
 }
+/** 截圖都在畫面外的「舞台」上排一份信紙再截：
+ *  1) 固定 375px 寬，不同手機截出來一樣大；
+ *  2) 舞台只用手機內建字型（不用網路字型），因為存成圖片時用不到網路字型，
+ *     排版用的字和圖片裡的字一致，名字才不會換行疊到下一行。 */
+function stageClone(el) {
+  const box = document.createElement('div');
+  box.className = 'shot-stage';
+  const c = el.cloneNode(true);
+  c.removeAttribute('id'); c.classList.remove('fade-up');
+  c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+  box.appendChild(c);
+  document.body.appendChild(box);
+  return box;
+}
+async function shootStage(box) {
+  await Promise.all([...box.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  return paperBlob(box.firstElementChild);
+}
 async function savePaper(btn) {
   if (btn.dataset.shot === 'w-shot') {
     if (!($('w-text') && $('w-text').value.trim())) throw new Error('先寫一些話，再存成圖片');
     const box = writePreviewPaper();
     try {
-      await Promise.all([...box.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
-      const blob = await paperBlob(box.firstElementChild);
+      const blob = await shootStage(box);
       const r = await shareOrDownloadPng(blob, shotName($('w-to').value, new Date()));
       if (r !== 'cancelled' && r !== 'preview') toast(r === 'shared' ? '已打開分享，可以存到手機或傳給朋友' : '已存成圖片');
     } finally { box.remove(); }
@@ -2133,7 +2155,9 @@ async function savePaper(btn) {
   }
   const el = document.getElementById(btn.dataset.shot);
   if (!el) throw new Error('找不到信紙');
-  const blob = await paperBlob(el);
+  const box = stageClone(el);
+  let blob;
+  try { blob = await shootStage(box); } finally { box.remove(); }
   if (!blob) throw new Error('無法產生圖片');
   const r = await shareOrDownloadPng(blob, btn.dataset.name || shotName());
   if (r === 'cancelled' || r === 'preview') return;

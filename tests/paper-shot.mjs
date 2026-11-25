@@ -25,7 +25,8 @@ async function shoot(sel, label, paperSel) {
   if (paperSel) want = await pg.locator(paperSel).first().boundingBox();
   const name = await pg.evaluate(() => window.__pngNames.pop() || '');
   ok(png && /^流通神聖的愛-給.+-\d{4}年\d{1,2}月\d{1,2}日\.png$/.test(name), label + '：存成 PNG 檔', name);
-  if (want) ok(Math.abs(w / h - want.width / want.height) < 0.03 && w >= want.width * 1.9, label + '：圖片只含信紙範圍（比例相同、2 倍解析度）', `${w}x${h} vs ${Math.round(want.width)}x${Math.round(want.height)}`);
+  // 截圖在畫面外固定 375px 寬的舞台上排版：不同手機寬度截出來一樣大（2 倍解析度 = 750px 寬）
+  if (want) ok(w === 750 && h > 100, label + '：圖片只含信紙（固定 375px 寬、2 倍解析度）', `${w}x${h}`);
   else ok(w > 300 && h > 300, label + '：圖片有內容', `${w}x${h}`);
   return buf;
 }
