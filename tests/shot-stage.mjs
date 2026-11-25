@@ -17,7 +17,7 @@ for (const w of [320, 412]) {
   await pg.fill('#w-to', '紹祈弟兄與全家所有的弟兄姊妹們'); await pg.fill('#w-text', '謝謝主');
   // 截圖時檢查舞台上的排版
   const layout = await pg.evaluate(() => {
-    const box = writePreviewPaper(); const p = box.firstElementChild;
+    const box = writePreviewPaper(); box.classList.add('sysfont'); const p = box.firstElementChild;
     const dear = p.querySelector('.dear'), text = p.querySelector('.text');
     const r = { stageW: box.getBoundingClientRect().width, dearBottom: dear.getBoundingClientRect().bottom, textTop: text.getBoundingClientRect().top,
       font: getComputedStyle(dear).fontFamily };
@@ -25,7 +25,7 @@ for (const w of [320, 412]) {
   });
   ok(layout.stageW === 375, `${w}px 手機：舞台固定 375px 寬`, String(layout.stageW));
   ok(layout.dearBottom <= layout.textTop + 1, `${w}px 手機：長名字換行時「親愛的…」那一行會長高，不疊到內文`, JSON.stringify(layout));
-  ok(!/Noto Serif TC"?,/.test(layout.font) || !layout.font.startsWith('"Noto Serif TC"'), `${w}px 手機：舞台不用網路字型`, layout.font);
+  ok(!/Noto Serif TC"?,/.test(layout.font) || !layout.font.startsWith('"Noto Serif TC"'), `${w}px 手機：抓不到網路字型時舞台改用內建字型`, layout.font);
   const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('[data-shot=w-shot]')]);
   const buf = require('fs').readFileSync(await dl.path());
   sizes.push(buf.readUInt32BE(16) + 'x' + buf.readUInt32BE(20));
