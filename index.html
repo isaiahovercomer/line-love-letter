@@ -2095,7 +2095,25 @@ const shotBtn = (target, name, extra = '', copyLetter = null) => `<p class="shot
 const letterText = l => [`親愛的 ${l.to}：`, '', l.text || '', ...(l.vtext || l.vref ? ['', `${l.vtext || ''}${l.vref ? `（${l.vref}）` : ''}`] : []), '', `— ${l.sign || l.from || ''}`, sigDate(l.time || new Date())].join('\n');
 /** 把信紙用到的字從 Google Fonts 只抓那幾個字（text= 子集，通常幾十 KB），做成內嵌字型給圖片用，
  *  圖片裡的字就跟網頁上的「思源宋體」一樣。抓不到就回傳空字串（改用手機內建字型）。 */
-const WEBFONT_CSS = 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900';
+const WEBFONT_CSS = 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900';
+/* 信的內文用一般粗細（400）。第一次進入只載入標題用的粗體（700/900），
+ * 一般粗細等畫面出來、手機閒下來再在背後載入，不影響進入速度；載入前內文暫時顯示粗體。 */
+let REGULAR_SERIF = null;
+function loadRegularSerif() {
+  if (REGULAR_SERIF) return REGULAR_SERIF;
+  return (REGULAR_SERIF = new Promise(res => {
+    const l = document.createElement('link');
+    l.id = 'font-serif-400'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400&display=swap';
+    l.onload = l.onerror = () => res();
+    document.head.appendChild(l);
+    setTimeout(res, 8000);
+  }));
+}
+window.addEventListener('load', () => {
+  const later = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 4000 }) : f => setTimeout(f, 1500);
+  later(() => loadRegularSerif());
+});
 async function webFontEmbed(text) {
   const chars = [...new Set([...String(text || '').replace(/\s+/g, '')])].join('');
   if (!chars) return '';
@@ -2163,6 +2181,9 @@ function stageClone(el) {
 async function shootStage(box) {
   await Promise.all([...box.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   // 先試著把網頁原本的字型內嵌進圖片；抓不到才讓舞台改用手機內建字型
+  // 內文用的一般粗細若還沒在背後載完，先等它（最多幾秒），舞台排版才會跟圖片一致
+  await loadRegularSerif();
+  if (document.fonts && document.fonts.load) await document.fonts.load('400 17px "Noto Serif TC"', box.textContent || '主').catch(() => {});
   const fontCss = await webFontEmbed(box.textContent);
   if (!fontCss) box.classList.add('sysfont');
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
