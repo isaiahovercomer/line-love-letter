@@ -14,7 +14,7 @@ const SH = { ROSTER: '名單', ACTS: '流通神聖的愛活動', LETTERS: '信�
 const HEADERS = {
   '名單': ['姓名', '手機', 'LINE userId', 'LINE名稱'],
   '流通神聖的愛活動': ['活動代碼', '活動名稱', '說明', '開放寫信', '建立者', '建立時間', '截止時間', '預設信紙', '封面圖片', '按鈕文字'],
-  '信件': ['信件代碼', '活動代碼', '寄件人姓名', '寄件人 userId', '收信人姓名', '悄悄話', '照片網址', '信紙', '寫信時間', '已送出', '經文出處', '經文內容', '署名'],
+  '信件': ['信件代碼', '活動代碼', '寄件人姓名', '寄件人 userId', '收信人姓名', '悄悄話', '照片網址', '信紙', '寫信時間', '已送出', '經文出處', '經文內容', '署名', '字型'],
   '收信紀錄': ['時間', '信件代碼', '活動代碼', '收信人姓名', 'LINE名稱', 'LINE userId'],
   '發布者': ['LINE userId', '名稱', '備註'],
   '經文': ['出處', '經文（恢復本）', '分類'],
@@ -25,7 +25,9 @@ const HEADERS = {
 
 // 欄位位置（從 0 開始）
 const AC = { ID: 0, TITLE: 1, DESC: 2, OPEN: 3, CREATOR: 4, CREATED: 5, DEADLINE: 6, PAPER: 7, IMAGE: 8, BUTTON: 9 };
-const LT = { ID: 0, ACT: 1, FROM: 2, FROM_UID: 3, TO: 4, TEXT: 5, IMAGE: 6, PAPER: 7, TIME: 8, SENT: 9, VREF: 10, VTEXT: 11, SIGN: 12 };
+const LT = { ID: 0, ACT: 1, FROM: 2, FROM_UID: 3, TO: 4, TEXT: 5, IMAGE: 6, PAPER: 7, TIME: 8, SENT: 9, VREF: 10, VTEXT: 11, SIGN: 12, FONT: 13 };
+/** 信的字體（空白＝預設思源宋體） */
+const LETTER_FONTS = ['wenkai', 'luoyan', 'naikai', 'huninn'];
 const OP = { TIME: 0, LETTER: 1, ACT: 2, NAME: 3, LINE_NAME: 4, UID: 5 };
 const CA = { ACT: 0, UID: 1, NAME: 2, TIME: 3, ADDED_BY: 4 };
 const PAPERS = ['rose', 'sky', 'kraft', 'mint', 'winter', 'midautumn', 'duanwu', 'chuxi', 'winterbreak', 'summer', 'xmas', 'newyear', 'thanks', 'grad', 'birthday', 'gospel', 'love', 'shepherd', 'build', 'farewell', 'distance', 'reunion', 'missing'];
@@ -585,7 +587,7 @@ function listActs(user) {
 function hostLetterView(l, o, full) {
   const v = { id: String(l[LT.ID]), from: String(l[LT.FROM]), to: String(l[LT.TO]), paper: String(l[LT.PAPER] || 'rose'),
     time: fmt(l[LT.TIME]), sent: isTrue(l[LT.SENT]), openedAt: o ? fmt(o[OP.TIME]) : '', openedBy: o ? String(o[OP.NAME]) : '' };
-  if (full) Object.assign(v, { text: String(l[LT.TEXT]), image: String(l[LT.IMAGE] || ''), vref: String(l[LT.VREF] || ''), vtext: String(l[LT.VTEXT] || ''), sign: String(l[LT.SIGN] || '') });
+  if (full) Object.assign(v, { text: String(l[LT.TEXT]), image: String(l[LT.IMAGE] || ''), vref: String(l[LT.VREF] || ''), vtext: String(l[LT.VTEXT] || ''), sign: String(l[LT.SIGN] || ''), font: String(l[LT.FONT] || '') });
   return v;
 }
 
@@ -722,9 +724,9 @@ function writeLetter(user, actId, input) {
   if (st !== 'open') throw new Error(st === 'ended' ? '這個流通神聖的愛活動已經截止寫信' : '主辦人已經停止這個活動的寫信');
   const from = rosterName(user);
   if (!from) throw new Error('NEED_BIND');
-  const { to, text, image, paper, vref, vtext, sign } = cleanLetterInput(input);
+  const { to, text, image, paper, vref, vtext, sign, font } = cleanLetterInput(input);
   const id = newId('L');
-  withLock(() => sheet(SH.LETTERS).appendRow(safeRow([id, a.id, from, user.userId, to, text, image, paper, new Date(), false, vref, vtext, sign])));
+  withLock(() => sheet(SH.LETTERS).appendRow(safeRow([id, a.id, from, user.userId, to, text, image, paper, new Date(), false, vref, vtext, sign, font])));
   const s = lovedCount(a.id, to, user.userId);
   return { id, actId: a.id, actTitle: a.title, from, to, paper, opened: openedCount(a.id), loved: s.loved, writers: s.writers };
 }
@@ -735,7 +737,7 @@ function cleanLetterInput(input) {
   if (!text) throw new Error('請寫下要給對方的悄悄話');
   const image = /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(input.image || '') ? input.image : '';
   const paper = PAPERS.includes(input.paper) ? input.paper : 'rose';
-  return { to, text, image, paper, vref: clip(input.vref, 40), vtext: clip(input.vtext, 500), sign: clip(input.sign, 30) };
+  return { to, text, image, paper, vref: clip(input.vref, 40), vtext: clip(input.vtext, 500), sign: clip(input.sign, 30), font: LETTER_FONTS.indexOf(String(input.font || '')) >= 0 ? String(input.font) : '' };
 }
 
 /** 寫信的人修改自己的信：對方還沒收信、活動還開放寫信時才能改 */
@@ -749,7 +751,7 @@ function updateLetter(user, letterId, input) {
     if (!a || stateOf(a) !== 'open') throw new Error('這個活動已經停止寫信，不能再修改');
     const sh = sheet(SH.LETTERS);
     sh.getRange(f.index, LT.TO + 1, 1, 4).setValues([safeRow([l.to, l.text, l.image, l.paper])]);
-    sh.getRange(f.index, LT.VREF + 1, 1, 3).setValues([safeRow([l.vref, l.vtext, l.sign])]);
+    sh.getRange(f.index, LT.VREF + 1, 1, 4).setValues([safeRow([l.vref, l.vtext, l.sign, l.font])]);
     // 不論什麼時候改、改了哪裏（含收信人名字），都還是同一封信：信件代碼不變、已送出的狀態也保留
     const changedTo = normName(f.row[LT.TO]) !== normName(l.to);
     clearLoved(a.id);
@@ -812,7 +814,7 @@ function myLetters(user, actId) {
     const aid = String(l[LT.ACT]);
     return { id: String(l[LT.ID]), actId: aid, actTitle: titles[aid] || '', from: String(l[LT.FROM]), to: String(l[LT.TO]), text: String(l[LT.TEXT]), image: String(l[LT.IMAGE] || ''),
       paper: String(l[LT.PAPER] || 'rose'), time: fmt(l[LT.TIME]), sent: isTrue(l[LT.SENT]), openedAt: o ? fmt(o[OP.TIME]) : '',
-      vref: String(l[LT.VREF] || ''), vtext: String(l[LT.VTEXT] || ''), sign: String(l[LT.SIGN] || '') };
+      vref: String(l[LT.VREF] || ''), vtext: String(l[LT.VTEXT] || ''), sign: String(l[LT.SIGN] || ''), font: String(l[LT.FONT] || '') };
   }).reverse();
 }
 
@@ -841,7 +843,7 @@ function letterCard(id) {
 function letterContent(r, a) {
   return { id: String(r[LT.ID]), actId: String(r[LT.ACT]), actTitle: a ? a.title : '', from: String(r[LT.FROM]), to: String(r[LT.TO]),
     text: String(r[LT.TEXT]), image: String(r[LT.IMAGE] || ''), paper: String(r[LT.PAPER] || 'rose'), time: fmt(r[LT.TIME]),
-    vref: String(r[LT.VREF] || ''), vtext: String(r[LT.VTEXT] || ''), sign: String(r[LT.SIGN] || '') };
+    vref: String(r[LT.VREF] || ''), vtext: String(r[LT.VTEXT] || ''), sign: String(r[LT.SIGN] || ''), font: String(r[LT.FONT] || '') };
 }
 
 /** 按「收信」：登入（登記過姓名）就能拆信——信是私訊給對方的，不比對姓名；第一次拆信記入收信紀錄（＝配對成功） */

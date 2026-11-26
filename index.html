@@ -68,6 +68,7 @@
   .back { background: none; border: 0; color: var(--ink-2); padding: 6px 0; cursor: pointer; font-size: 15px; }
   .link { background: none; border: 0; color: var(--gold-text); text-decoration: underline; cursor: pointer; padding: 4px 0; font-size: 14px; }
   .foot { text-align: center; margin-top: 28px; }
+  .foot .ver { margin-top: 10px; font-size: 11px; color: var(--ink-2); opacity: .7; letter-spacing: .04em; }
 
   label.f { display: block; margin: 14px 0 4px; font-weight: 700; font-size: 15px; }
   .f-hint { font-size: 13px; color: var(--ink-2); margin: 2px 0 0; }
@@ -176,6 +177,13 @@
   .paper .dear input::placeholder { color: color-mix(in srgb, var(--p-ink) 40%, transparent); font-weight: 500; }
   .paper textarea { display: block; width: 100%; min-height: 224px; border: 0; background: transparent; resize: none; font-family: var(--serif); font-size: 17px; line-height: 32px; color: var(--p-ink); padding: 0; margin: 0; overflow: hidden; }
   .paper textarea:focus, .paper .dear input:focus { outline: none; }
+  .paper, .paper .dear input, .paper textarea, .paper .sign input { font-family: var(--lf, var(--serif)); }
+  .fonts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .fonts .fl { width: 100%; font-size: 13px; font-weight: 700; color: var(--ink-2); letter-spacing: .08em; }
+  .fonts button { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 5px 12px 6px; border-radius: 12px; border: 1.5px solid var(--rule); background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; line-height: 1.3; }
+  .fonts button small { font-size: 11px; font-weight: 500; color: var(--ink-2); }
+  .fonts button[aria-pressed=true] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; background: var(--gold-soft); }
+  .fonts .fhint { width: 100%; font-size: 12px; color: var(--ink-2); margin: 0; }
   .paper .text { white-space: pre-wrap; word-break: break-word; font-size: 17px; min-height: 96px; }
   .paper .sign { text-align: right; font-size: 17px; font-weight: 700; }
   .paper .sign.editable { display: flex; justify-content: flex-end; align-items: baseline; gap: 4px; }
@@ -413,7 +421,47 @@ const PAPERS = {
 };
 const paperOf = k => PAPERS[k] || PAPERS.rose;
 const papersIn = (g, keep) => Object.entries(PAPERS).filter(([k, p]) => p.group === g && (!p.hidden || k === keep));
-const paperVars = k => { const p = paperOf(k); return `--p-paper:${p.paper};--p-ink:${p.ink};--p-accent:${p.accent};--p-line:${p.line};--p-env:${p.env};--p-flap:${p.flap}`; };
+/* ---------- 信的字體：預設思源宋體；其他字體第一次用到才在背後下載，之後存在瀏覽器裡 ---------- */
+const LETTER_FONTS = {
+  serif:  { name: '思源宋體', tag: '預設' },
+  wenkai: { name: '霞鶩文楷', tag: '成人手寫', family: 'LXGW WenKai TC', google: 'LXGW+WenKai+TC:wght@400;700' },
+  luoyan: { name: '辰宇落雁體', tag: '少女手寫', family: 'ChenYuluoyan Web', self: 'luoyan', size: '118%' },   // 落雁體字身較小，放大一點才好讀
+  naikai: { name: '內海字體', tag: '孩童手寫', family: 'Naikai Web', self: 'naikai' },
+  huninn: { name: '粉圓', tag: '可愛圓體', family: 'Huninn', google: 'Huninn' },
+};
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const fontOf = k => LETTER_FONTS[k] && k !== 'serif' ? LETTER_FONTS[k] : null;
+const FONT_LOADING = {};
+/** 載入一種字體的「字型說明」（不是整套字）：瀏覽器只下載這封信用到的字所在的小檔，下載過就存在瀏覽器裡 */
+function ensureLetterFont(k) {
+  const f = fontOf(k);
+  if (!f) return Promise.resolve();
+  if (FONT_LOADING[k]) return FONT_LOADING[k];
+  return (FONT_LOADING[k] = new Promise(res => {
+    if (f.google) {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.dataset.font = k;
+      l.href = `https://fonts.googleapis.com/css2?family=${f.google}&display=swap`;
+      l.onload = l.onerror = () => res(); document.head.appendChild(l);
+      setTimeout(res, 8000);
+    } else {
+      fetch(`fonts/${f.self}/slices.json`).then(r => r.json()).then(list => {
+        const st = document.createElement('style'); st.dataset.font = k;
+        st.textContent = list.map(s => `@font-face{font-family:"${f.family}";src:url(fonts/${f.self}/${s.file}) format("woff2");unicode-range:${s.range};font-display:swap${f.size ? `;size-adjust:${f.size}` : ''}}`).join('\n');
+        document.head.appendChild(st); res();
+      }).catch(() => res());
+    }
+  }));
+}
+/** 等這封信用到的字都下載好（存成圖片前用；平常不必等，字體好了會自己換上） */
+async function letterFontReady(k, text) {
+  const f = fontOf(k); if (!f) return;
+  await ensureLetterFont(k);
+  if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load(`17px "${f.family}"`, text || '主'), new Promise(r => setTimeout(r, 10000))]).catch(() => {});
+}
+const fontVar = k => { const f = fontOf(k); if (!f) return ''; ensureLetterFont(k); return `;--lf:'${f.family}', var(--serif)`; };   // 單引號：這段會放進 style="…" 裡
+const paperVars = (k, font) => { const p = paperOf(k); return `--p-paper:${p.paper};--p-ink:${p.ink};--p-accent:${p.accent};--p-line:${p.line};--p-env:${p.env};--p-flap:${p.flap}${fontVar(font)}`; };
 /** 活動主題裝飾：優先用活動的信紙欄位，沒有再依標題關鍵字，最後才用素雅 */
 const THEME_DECO = {
   rose:     { tint: '#FBF6F0', line: '#E8D9C4', accent: '#C4A574' },
@@ -925,7 +973,9 @@ async function main() {
 }
 
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁"><img src="img/in-christ.svg" alt=""><h1>流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span></header>${DEMO ? '<div class="demo-note">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
-const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)">登出</button></div>`;
+/** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
+const APP_VERSION = '2026.11.26.1';
+const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)">登出</button><div class="ver" id="app-ver">版本 ${APP_VERSION}</div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
 function confirmLogout(btn) { armThen(btn, '確定登出？', () => logout()); }
 
@@ -1084,6 +1134,7 @@ function writeForm(edit, presetTo, resume) {
   }
   const d = edit || readDraft(ACT.id);
   const paper = d.paper || ACT.paper || 'rose';
+  const font = LETTER_FONTS[d.font] ? d.font : (!edit && LETTER_FONTS[lsGet('loveletter.font')] ? lsGet('loveletter.font') : 'serif');
   PHOTO = d.photo || d.image || '';
   const to = edit ? edit.to : presetTo !== undefined ? presetTo : PARAMS.get('to') || d.to || '';
   const today = sigDate(new Date());
@@ -1100,7 +1151,10 @@ function writeForm(edit, presetTo, resume) {
         `<button type="button" data-paper="${k}" aria-pressed="${k === paper}" style="--c:${p.accent};--bg:${p.paper};--ln:${p.line}"><i aria-hidden="true">${p.sym}</i><span>${p.name}</span></button>`).join('') + '</div></div>' : ''; }).join(''); })()}
     </div>
     <p class="music-hint" id="w-music-hint"><span>🎵 點選主題，會配上相應的背景音樂</span><button type="button" class="link" id="w-music-toggle" hidden>停止音樂</button></p>
-    <div class="paper" id="paper" style="${paperVars(paper)}">
+    <div class="fonts" role="group" aria-label="選字體"><span class="fl">字體</span>${Object.entries(LETTER_FONTS).map(([k, f]) =>
+      `<button type="button" data-font="${k}" aria-pressed="${k === font}">${f.name}<small>${f.tag}</small></button>`).join('')}
+      <p class="fhint" id="w-font-hint">第一次選手寫字體會在背後下載，之後就存在手機裡；收信人打開也會看到同樣的字體。</p></div>
+    <div class="paper" id="paper" style="${paperVars(paper, font)}">
       <div class="stampmark" id="w-stamp" aria-hidden="true">${paperOf(paper).sym}</div>
       <div class="actname">${esc(actLabel(ACT.id, ACT.title))}</div>
       <div class="dear"><span>親愛的</span><input id="w-to" maxlength="30" value="${esc(to)}" placeholder="收信人的名字" aria-label="收信人的名字"><span>：</span></div>
@@ -1120,9 +1174,9 @@ function writeForm(edit, presetTo, resume) {
     <button class="btn block gold" id="w-send" type="button">${edit && !unsent ? '儲存修改' : '儲存並送出 ✉️'}</button>
     ${edit ? '' : '<div id="w-mine"></div>'}${footHtml()}`, 'write', themeOf(ACT));
 
-  let cur = paper;
+  let cur = paper, curFont = LETTER_FONTS[font] ? font : 'serif';
   const signVal = () => { const v = $('w-sign').value.trim(); return v && v !== ME.name ? v : ''; };   // 跟登記姓名一樣就不另存
-  const keep = () => { if (!edit) saveDraft(ACT.id, { to: $('w-to').value, text: $('w-text').value, paper: cur, photo: PHOTO, vref: $('v-ref').value, vtext: $('v-text').value, sign: $('w-sign').value }); };
+  const keep = () => { if (!edit) saveDraft(ACT.id, { to: $('w-to').value, text: $('w-text').value, paper: cur, font: curFont, photo: PHOTO, vref: $('v-ref').value, vtext: $('v-text').value, sign: $('w-sign').value }); };
   if (edit) $('w-cancel').onclick = () => { PHOTO = ''; writeForm(); };
   // 分類分頁：一次只顯示一類；目前選的信紙所在分類有小圓點
   document.querySelectorAll('.pp-tabs [data-tab]').forEach(t => t.onclick = () => {
@@ -1134,8 +1188,16 @@ function writeForm(edit, presetTo, resume) {
     document.querySelectorAll('[data-paper]').forEach(x => x.setAttribute('aria-pressed', x === b));
     const g = b.closest('.pg-row') && b.closest('.pg-row').dataset.group;
     document.querySelectorAll('.pp-tabs [data-tab]').forEach(t => { const d = t.querySelector('.dot'); if (t.dataset.tab === g && !d) t.insertAdjacentHTML('beforeend', '<span class="dot" aria-hidden="true"></span>'); else if (t.dataset.tab !== g && d) d.remove(); });
-    $('paper').setAttribute('style', paperVars(cur)); $('w-stamp').textContent = paperOf(cur).sym; keep();
+    $('paper').setAttribute('style', paperVars(cur, curFont)); $('w-stamp').textContent = paperOf(cur).sym; keep();
     previewThemeMusic(cur);
+  });
+  document.querySelectorAll('[data-font]').forEach(b => b.onclick = () => {
+    curFont = b.dataset.font;
+    document.querySelectorAll('[data-font]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('paper').setAttribute('style', paperVars(cur, curFont)); keep();
+    lsSet('loveletter.font', curFont);
+    const f = fontOf(curFont);
+    if (f) { const h = $('w-font-hint'); if (h) h.textContent = `正在背後下載「${f.name}」…`; letterFontReady(curFont, $('paper').innerText + $('w-text').value).then(() => { const h2 = $('w-font-hint'); if (h2) h2.textContent = `已換成「${f.name}」，下次打開就不用再下載。`; }); }
   });
   bindWriterMusic();
   const ta = $('w-text');
@@ -1163,7 +1225,7 @@ function writeForm(edit, presetTo, resume) {
   });
   drawPhoto(keep);
   $('w-send').onclick = e => busy(e.currentTarget, async rid => {
-    const letter = { to: $('w-to').value.trim(), text: $('w-text').value.trim(), paper: cur, image: PHOTO, vref: $('v-ref').value.trim(), vtext: vt.value.trim(), sign: signVal() };
+    const letter = { to: $('w-to').value.trim(), text: $('w-text').value.trim(), paper: cur, font: curFont === 'serif' ? '' : curFont, image: PHOTO, vref: $('v-ref').value.trim(), vtext: vt.value.trim(), sign: signVal() };
     if (!letter.to) { $('w-to').focus(); throw new Error('請填寫收信人的名字'); }
     if (!letter.text) { ta.focus(); throw new Error('請寫下要給對方的悄悄話'); }
     if (edit) {
@@ -1337,7 +1399,7 @@ function drawLetter(r) {
   ME = ME || {};
   view(`${topHtml()}
     <p class="center small" style="margin:18px 0 4px;color:var(--ok)">${r.status === 'mine' ? '這是你寫的信' + (r.openedAt ? '・對方已收信 🕊️' : '・對方還沒收信') : r.first ? '🕊️ 收信成功！' : '你已經收過這封信了'}</p>
-    <div class="paper fade-up" id="l-paper" style="${paperVars(l.paper)}">
+    <div class="paper fade-up" id="l-paper" style="${paperVars(l.paper, l.font)}">
       <div class="stampmark" aria-hidden="true">${paperOf(l.paper).sym}</div>
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
       <div class="dear"><span>親愛的 <b>${esc(l.to)}</b>：</span></div>
@@ -1757,7 +1819,7 @@ function drawDetail() {
               <span class="when" style="display:block">${l.openedAt ? `${esc(l.openedBy)} 於 ${esc(l.openedAt)} 收信` : `寫於 ${esc(l.time)}`}</span></span>
             ${l.openedAt ? '<span class="chip paired">🕊️ 神聖的愛流通成功</span>' : l.sent ? '<span class="chip pending">未收信</span>' : '<span class="chip">未送出</span>'}
           </button>
-          ${!SELECT_MODE && OPENED_ROW === l.id ? `<div class="body">${full ? `<div class="paper mini" id="dp-${esc(l.id)}" style="${paperVars(l.paper)}"><div class="text">${esc(l.text)}</div>
+          ${!SELECT_MODE && OPENED_ROW === l.id ? `<div class="body">${full ? `<div class="paper mini" id="dp-${esc(l.id)}" style="${paperVars(l.paper, l.font)}"><div class="text">${esc(l.text)}</div>
             ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="附上的照片" style="max-height:220px"></div>` : ''}${verseShow(l)}</div>` : ''}
             <div class="btn-row" style="margin:8px 0 0">${full ? `<button class="btn ghost" type="button" data-shot="dp-${esc(l.id)}" data-name="${esc(shotName(l.to, l.time))}" style="min-height:38px">📷 存成圖片</button>` : ''}<button class="btn danger" type="button" data-ldel="${esc(l.id)}" style="min-height:38px">刪除這封信</button></div></div>` : ''}
         </div>`).join('') : `<div class="empty small">${list.length ? '這裡沒有信' : '還沒有人寫信。把寫信入口發到群組吧！'}</div>`}
@@ -2114,23 +2176,40 @@ window.addEventListener('load', () => {
   const later = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 4000 }) : f => setTimeout(f, 1500);
   later(() => loadRegularSerif());
 });
-async function webFontEmbed(text) {
+const toDataUrl = async (u, type = 'font/woff2') => {
+  const buf = await fetch(u, { mode: 'cors' }).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+  let bin = ''; const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return `data:${type};base64,${btoa(bin)}`;
+};
+/** Google Fonts：只抓這些字的子集，換成內嵌資料 */
+async function googleEmbed(cssUrl, chars) {
+  const css = await fetch(`${cssUrl}&text=${encodeURIComponent(chars)}`, { mode: 'cors' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+  const urls = [...new Set((css.match(/url\((https:[^)]+)\)/g) || []).map(u => u.slice(4, -1)))];
+  if (!urls.length) throw new Error('no font');
+  const data = {};
+  await Promise.all(urls.map(async u => { data[u] = await toDataUrl(u, /format\('woff2'\)/.test(css) || /\.woff2/.test(u) ? 'font/woff2' : 'font/ttf'); }));
+  return css.replace(/url\((https:[^)]+)\)/g, (m, u) => `url(${data[u]})`);
+}
+/** 自架字體：找出這些字所在的小檔，換成內嵌資料 */
+const inRange = (cp, range) => range.split(',').some(p => { const [a, b] = p.trim().slice(2).split('-').map(x => parseInt(x, 16)); return b === undefined ? cp === a : cp >= a && cp <= b; });
+async function selfEmbed(f, chars) {
+  const list = await fetch(`fonts/${f.self}/slices.json`).then(r => r.json());
+  const cps = [...chars].map(c => c.codePointAt(0));
+  const need = list.filter(s => cps.some(cp => inRange(cp, s.range)));
+  const faces = await Promise.all(need.map(async s => `@font-face{font-family:"${f.family}";src:url(${await toDataUrl(`fonts/${f.self}/${s.file}`)}) format("woff2");unicode-range:${s.range}${f.size ? `;size-adjust:${f.size}` : ''}}`));
+  return faces.join('\n');
+}
+/** 把信紙用到的字內嵌進圖片：思源宋體（只抓用到的字），加上這封信選的字體。思源宋體抓不到就回傳空字串（改用手機內建字型） */
+async function webFontEmbed(text, fontKey) {
   const chars = [...new Set([...String(text || '').replace(/\s+/g, '')])].join('');
-  if (!chars) return '';
-  try {
-    const css = await fetch(`${WEBFONT_CSS}&text=${encodeURIComponent(chars)}`, { mode: 'cors' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
-    const urls = [...new Set((css.match(/url\((https:[^)]+)\)/g) || []).map(u => u.slice(4, -1)))];
-    if (!urls.length) return '';
-    const data = {};
-    await Promise.all(urls.map(async u => {
-      const buf = await fetch(u, { mode: 'cors' }).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
-      let bin = ''; const bytes = new Uint8Array(buf);
-      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-      const type = /\.woff2/.test(u) || /format\('woff2'\)/.test(css) ? 'font/woff2' : 'font/ttf';
-      data[u] = `data:${type};base64,${btoa(bin)}`;
-    }));
-    return css.replace(/url\((https:[^)]+)\)/g, (m, u) => `url(${data[u]})`);
-  } catch (e) { return ''; }
+  if (!chars) return { css: '', letterOk: true };
+  let base = '';
+  try { base = await googleEmbed(WEBFONT_CSS, chars); } catch (e) { return { css: '', letterOk: false }; }
+  const f = fontOf(fontKey);
+  if (!f) return { css: base, letterOk: true };
+  try { return { css: base + '\n' + (f.google ? await googleEmbed(`https://fonts.googleapis.com/css2?family=${f.google}`, chars) : await selfEmbed(f, chars)), letterOk: true }; }
+  catch (e) { return { css: base, letterOk: false }; }
 }
 async function paperBlob(el, fontCss = '') {
   const ms = await loadShotLib();
@@ -2147,11 +2226,12 @@ async function paperBlob(el, fontCss = '') {
 function writePreviewPaper() {
   const paper = (document.querySelector('[data-paper][aria-pressed=true]') || {}).dataset?.paper || (ACT && ACT.paper) || 'rose';
   const v = id => ($(id) && $(id).value || '').trim();
-  const l = { to: v('w-to') || '　', text: v('w-text'), vref: v('v-ref'), vtext: v('v-text'), sign: v('w-sign') || (ME && ME.name) || '', image: PHOTO };
+  const l = { to: v('w-to') || '　', text: v('w-text'), vref: v('v-ref'), vtext: v('v-text'), sign: v('w-sign') || (ME && ME.name) || '', image: PHOTO,
+    font: (document.querySelector('[data-font][aria-pressed=true]') || {}).dataset?.font || '' };
   const src = $('paper');
   const box = document.createElement('div');
   box.className = 'shot-stage';
-  box.innerHTML = `<div class="paper" id="w-shot-paper" style="${paperVars(paper)}">
+  box.innerHTML = `<div class="paper" id="w-shot-paper" style="${paperVars(paper, l.font)}">
       <div class="stampmark" aria-hidden="true">${paperOf(paper).sym}</div>
       <div class="actname">${esc(ACT ? actLabel(ACT.id, ACT.title) : '')}</div>
       <div class="dear"><span>親愛的 <b>${esc(l.to)}</b>：</span></div>
@@ -2184,7 +2264,12 @@ async function shootStage(box) {
   // 內文用的一般粗細若還沒在背後載完，先等它（最多幾秒），舞台排版才會跟圖片一致
   await loadRegularSerif();
   if (document.fonts && document.fonts.load) await document.fonts.load('400 17px "Noto Serif TC"', box.textContent || '主').catch(() => {});
-  const fontCss = await webFontEmbed(box.textContent);
+  // 這封信選的字體（從信紙的樣式認出來），先等它下載好
+  const p = box.firstElementChild, style = p.getAttribute('style') || '';
+  const fontKey = Object.keys(LETTER_FONTS).find(k => fontOf(k) && style.includes(fontOf(k).family)) || '';
+  if (fontKey) await letterFontReady(fontKey, box.textContent);
+  const { css: fontCss, letterOk } = await webFontEmbed(box.textContent, fontKey);
+  if (fontKey && !letterOk) p.style.removeProperty('--lf');   // 手寫字體抓不到：圖片改用預設字型，排版才會一致
   if (!fontCss) box.classList.add('sysfont');
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   return paperBlob(box.firstElementChild, fontCss);
@@ -2319,7 +2404,7 @@ function showReceived(id) {
   view(`${topHtml(who)}
     <button class="back" type="button" id="rv-back">‹ 我收過的信</button>
     <p class="center small" style="margin:18px 0 4px;color:var(--ok)">${esc(l.sign || l.from)} 寫給你的信${l.openedAt ? `・你在 ${esc(l.openedAt)} 收信` : ''}</p>
-    <div class="paper fade-up" id="rv-paper" style="${paperVars(l.paper)}">
+    <div class="paper fade-up" id="rv-paper" style="${paperVars(l.paper, l.font)}">
       <div class="stampmark" aria-hidden="true">${paperOf(l.paper).sym}</div>
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
       <div class="dear"><span>親愛的 <b>${esc(l.to)}</b>：</span></div>
@@ -2343,7 +2428,7 @@ function showMyLetter(id) {
   view(`${topHtml(who)}
     <button class="back" type="button" id="ml-back">‹ 我寫過的信</button>
     <p class="center small" id="ml-status" style="margin:18px 0 4px;color:var(--ok)">這是你寫的信${l.openedAt ? '・對方已收信 🕊️' : l.sent ? '・已送出，對方還沒收信' : '・還沒送出'}</p>
-    <div class="paper fade-up" id="ml-paper" style="${paperVars(l.paper)}">
+    <div class="paper fade-up" id="ml-paper" style="${paperVars(l.paper, l.font)}">
       <div class="stampmark" aria-hidden="true">${paperOf(l.paper).sym}</div>
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
       <div class="dear"><span>親愛的 <b>${esc(l.to)}</b>：</span></div>
