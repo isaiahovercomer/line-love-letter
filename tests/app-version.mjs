@@ -11,6 +11,6 @@ await pg.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : 
 for (const [q, label] of [['?demo&noguide', '首頁'], ['?demo=write&new&noguide', '寫信頁'], ['?mine&demo=mine&noguide', '我寫過的信'], ['?demo=received&noguide', '我收過的信']]) {
   await pg.goto(BASE + q); await pg.waitForTimeout(900);
   const t = await pg.locator('#app-ver').innerText().catch(() => '');
-  ok(/^版本 \d{4}\.\d{1,2}\.\d{1,2}\.\d+$/.test(t), label + '最下面有版本號', t);
+  ok(/^流通神聖的愛 v\d+\.\d+\.\d+（\d{4}\/\d{1,2}\/\d{1,2}）$/.test(t), label + '最下面有版本號', t);
 }
 await b.close(); console.log(`${pass}/${pass + fail} 通過`); process.exit(fail ? 1 : 0);

@@ -46,11 +46,11 @@ await shotPage({ name: 'after-verse-picks-320.png', path: '?demo=write&noguide',
   const info = await page.evaluate(() => {
     const box = document.getElementById('v-picks');
     const br = box.getBoundingClientRect();
-    const buttons = [...box.querySelectorAll('[data-v]')].map(b => b.getBoundingClientRect());
+    const buttons = [...box.querySelectorAll('.vg:not([hidden]) [data-v]')].map(b => b.getBoundingClientRect());
     const clipped = buttons.filter(r => r.right > br.right + 2 || r.left < br.left - 2 || r.bottom > br.bottom + 2);
-    return { n: buttons.length, clipped: clipped.length };
+    return { n: box.querySelectorAll('[data-v]').length, clipped: clipped.length };
   });
-  if (info.n !== 21 || info.clipped) throw new Error('320 經文裁切或數量不對：' + JSON.stringify(info));
+  if (info.n < 60 || info.clipped) throw new Error('320 經文裁切或數量不對：' + JSON.stringify(info));
   await page.locator('#v-picks').scrollIntoViewIfNeeded();
 }});
 

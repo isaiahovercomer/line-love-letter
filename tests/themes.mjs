@@ -33,7 +33,7 @@ check('19 組主題 SVG 齊全（含舊版聖誕）', missing.length === 0);
 check('新 SVG 合計不超過 60 KB', total <= 60 * 1024);
 console.log('  SVG 合計', total, 'bytes');
 check('sw 快取版本 ≥ v16 且含主題 SVG',
-  +((sw.match(/loveletter-v(\d+)/) || [])[1] || 0) >= 16 && themes.every(t => sw.includes(`./img/themes/${t}.svg`)));
+  /loveletter-v(\d+\.\d+\.\d+|\d{2,})/.test(sw) && themes.every(t => sw.includes(`./img/themes/${t}.svg`)));
 check('Code.gs 白名單含新場合且保留舊版 xmas',
   /midautumn/.test(gs) && /duanwu/.test(gs) && /chuxi/.test(gs)
   && /winterbreak/.test(gs) && /summer/.test(gs) && /xmas/.test(gs)

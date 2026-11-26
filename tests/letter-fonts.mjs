@@ -28,7 +28,9 @@ ok(/LL Thin Hand/.test(fam), '選了纖細手寫，信紙改用它', fam);
 const slices = fontReqs.filter(u => /\/fonts\/luoyan\/\d+\.woff2/.test(u));
 ok(fontReqs.some(u => /slices\.json/.test(u)) && slices.length > 0 && slices.length < 40, '只下載用到的字所在的小檔', `${slices.length} 個`);
 ok(await pg.evaluate(() => document.fonts.check('17px "LL Thin Hand"', '謝謝你')), '字體已載入');
-ok((await pg.innerText('#w-font-hint')).includes('已換成'), '提示已換好字體');
+ok(await pg.locator('#w-font-hint').isHidden(), '下載好之後不再佔版面顯示提示');
+const fh = (await pg.locator('.fonts').boundingBox()).height;
+ok(fh < 40, '字體選單只佔一列', Math.round(fh) + 'px');
 ok(await pg.evaluate(() => localStorage.getItem('loveletter.font')) === 'luoyan', '記住這次選的字體');
 
 // 存成圖片：內嵌落雁體
@@ -59,6 +61,6 @@ ok(existsSync(new URL('../fonts/luoyan/slices.json', import.meta.url)) && exists
 const gs = readFileSync(new URL('../Code.gs', import.meta.url), 'utf8');
 ok(/FONT: 13/.test(gs) && /'字型'\]/.test(gs) && /LETTER_FONTS = \['wenkai', 'luoyan', 'naikai', 'huninn'\]/.test(gs), '後端存字體（白名單）');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-ok(/icons\|img\|fonts/.test(sw), '字體小檔下載過就存在手機裡');
+ok(/fonts\|lib/.test(sw) && /loveletter-keep/.test(sw), '字體小檔下載過就存在手機裡');
 ok(errs.length === 0, '頁面沒有錯誤', errs.join(' | '));
 await b.close(); console.log(`${pass}/${pass + fail} 通過`); process.exit(fail ? 1 : 0);

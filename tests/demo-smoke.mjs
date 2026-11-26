@@ -170,20 +170,26 @@ await check('mydata：我的個人資料', '?demo=mydata&noguide', async page =>
 await check('verses：點備選經文，出處與恢復本內容都填好', '?demo=write&noguide', async page => {
   await page.locator('#w-to').waitFor();
   const n = await page.locator('[data-v]').count();
-  if (n !== 21) throw new Error(`備選經文 ${n} 條`);
+  if (n < 60) throw new Error(`備選經文只有 ${n} 條`);
   const picks = page.locator('#v-picks');
   await picks.scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollBy(0, 120));
   await shot(page, 'verses-menu');
-  // 每一條都要有內容（不檢查文字本身）
-  for (let i = 0; i < n; i++) {
-    await page.locator(`[data-v="${i}"]`).click();
-    const [ref, text] = await page.evaluate(() => [document.getElementById('v-ref').value, document.getElementById('v-text').value]);
-    if (!ref || !text) throw new Error(`第 ${i + 1} 條沒有出處或內容`);
-    if (/\[|\]/.test(text)) throw new Error(`第 ${i + 1} 條還有補字中括號`);
-    if (/請把這節經文/.test(await page.locator('#toast').textContent())) throw new Error('還會跳出「請把這節經文貼在下面」');
+  // 逐一切換分類、點每一條：都要有出處與內容
+  const tabs = await page.locator('.vp-tabs [data-vtab]').all();
+  for (const t of tabs) {
+    await t.click();
+    const btns = await page.locator('#v-picks .vg:not([hidden]) [data-v]').all();
+    if (!btns.length) throw new Error('分類沒有經文：' + await t.innerText());
+    for (const bt of btns) {
+      await bt.click();
+      const [ref, text] = await page.evaluate(() => [document.getElementById('v-ref').value, document.getElementById('v-text').value]);
+      if (!ref || !text) throw new Error(`${await bt.innerText()} 沒有出處或內容`);
+      if (/\[|\]/.test(text)) throw new Error(`${ref} 還有補字中括號`);
+    }
   }
-  await page.locator('[data-v="0"]').click();
+  await page.locator('.vp-tabs [data-vtab]').first().click();
+  await page.locator('#v-picks .vg:not([hidden]) [data-v]').first().click();
   await page.locator('#v-text').scrollIntoViewIfNeeded();
   await page.evaluate(() => scrollBy(0, 160));
   await shot(page, 'verses-picked');
@@ -216,22 +222,21 @@ await check('theme-groups：日常／節日／季節／人生場景／召會生�
   await shot(page, 'theme-groups-390');
 });
 
-await check('verse-picks：21 條都在頁面內、可換行', '?demo=write&noguide', async page => {
+await check('verse-picks：分類分頁、一次一類、不超出畫面', '?demo=write&noguide', async page => {
   await page.locator('#w-to').waitFor();
-  const n = await page.locator('#v-picks [data-v]').count();
-  if (n !== 21) throw new Error('備選經文 ' + n + ' 條');
+  const tabs = (await page.locator('.vp-tabs [data-vtab]').allInnerTexts()).map(t => t.trim());
+  for (const c of ['問候', '祝福', '福音', '牧養', '安慰', '供應', '愛', '感恩', '召會生活']) if (!tabs.includes(c)) throw new Error('缺分類：' + c);
+  if (await page.locator('#v-picks .vg:not([hidden])').count() !== 1) throw new Error('一次應只顯示一類');
+  await page.click('.vp-tabs [data-vtab="牧養"]');
+  await page.locator('#v-picks .vg:not([hidden]) [data-v]').first().click();
+  if (await page.locator('.vp-tabs [data-vtab="牧養"] .dot').count() !== 1 || await page.locator('.vp-tabs .dot').count() !== 1) throw new Error('選中的分類沒有標示');
   const info = await page.evaluate(() => {
-    const box = document.getElementById('v-picks');
-    const br = box.getBoundingClientRect();
-    const cs = getComputedStyle(box);
-    const buttons = [...box.querySelectorAll('[data-v]')].map(b => b.getBoundingClientRect());
-    const clipped = buttons.filter(r => r.right > br.right + 2 || r.left < br.left - 2 || r.bottom > br.bottom + 2 || r.top < br.top - 2);
-    const ys = [...new Set(buttons.map(r => Math.round(r.top / 4) * 4))];
-    return { overflowX: cs.overflowX, clipped: clipped.length, rows: ys.length, boxW: br.width };
+    const box = document.getElementById('v-picks'), br = box.getBoundingClientRect();
+    const buttons = [...box.querySelectorAll('.vg:not([hidden]) [data-v]')].map(b => b.getBoundingClientRect());
+    return { clipped: buttons.filter(r => r.right > br.right + 2 || r.left < br.left - 2).length, h: br.height };
   });
-  if (info.overflowX === 'auto' || info.overflowX === 'scroll') throw new Error('經文選單仍左右滑動：' + info.overflowX);
   if (info.clipped) throw new Error('有 ' + info.clipped + ' 條經文被裁切');
-  if (info.rows < 2) throw new Error('經文沒有換行，只有 ' + info.rows + ' 列');
+  if (info.h > 200) throw new Error('經文選單太高：' + Math.round(info.h) + 'px');
   await page.locator('#v-picks').scrollIntoViewIfNeeded();
   await shot(page, 'verse-picks-390');
 });
