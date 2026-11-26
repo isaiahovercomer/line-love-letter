@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // LINE 登入、後端等外部請求不經過這裡
   // 圖示與 logo 幾乎不會變：直接用存好的，省下網路往返
-  if (/\/(icons|img)\//.test(url.pathname)) {
+  if (/\/(icons|img|fonts)\//.test(url.pathname)) {   // 手寫字體的小檔也一樣：下載過就存著
     e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return res; })));
     return;
   }
