@@ -341,8 +341,6 @@
   .co-cands button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--sky-2); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
   .co-cands button .via { font-size: 12px; font-weight: 500; color: var(--ink-2); }
   .co-cands button:disabled { opacity: .55; cursor: default; }
-  /* 版本號：每次改版更新這裡（和 sw.js 的 CACHE 版本號一致） */
-  #app::after { content: "版本 v20・2026-11-26"; display: block; text-align: center; font-size: 11px; letter-spacing: .08em; color: #9a9088; opacity: .75; margin-top: 28px; }
 </style>
 </head>
 <body>
@@ -976,8 +974,10 @@ async function main() {
 
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁"><img src="img/in-christ.svg" alt=""><h1>流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span></header>${DEMO ? '<div class="demo-note">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
-const APP_VERSION = '2026.11.26.2';
-const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)">登出</button><div class="ver" id="app-ver">版本 ${APP_VERSION}</div></div>`;
+// 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
+const APP_VERSION = '1.21.1';
+const APP_DATE = '2026/11/26';
+const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)">登出</button><div class="ver" id="app-ver">流通神聖的愛 v${APP_VERSION}（${APP_DATE}）</div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
 function confirmLogout(btn) { armThen(btn, '確定登出？', () => logout()); }
 
