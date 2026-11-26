@@ -79,7 +79,7 @@ await pg.close();
 
 const gs = readFileSync(new URL('../Code.gs', import.meta.url), 'utf8');
 ok(/function updateMyData/.test(gs) && /'updateMyData'/.test(gs), '後端有編輯我的資料');
-ok(/SIGN: 12/.test(gs) && /'署名'\]/.test(gs), '後端存信件署名欄位');
+ok(/SIGN: 12/.test(gs) && /'署名'[,\]]/.test(gs), '後端存信件署名欄位');
 
 await b.close();
 console.log(`${pass}/${pass + fail} 通過`);
