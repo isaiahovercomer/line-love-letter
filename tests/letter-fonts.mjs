@@ -17,17 +17,17 @@ await pg.route('**/*', r => { const u = r.request().url(); return (u.startsWith(
 
 await pg.goto(BASE + '?demo=write&new&noguide'); await pg.waitForTimeout(1500);
 const names = await pg.locator('[data-font]').allInnerTexts();
-ok(names.length === 5 && ['思源宋體', '霞鶩文楷', '辰宇落雁體', '內海字體', '粉圓'].every((n, i) => names[i].includes(n)), '有 5 種字體可選', names.join(' | '));
+ok(names.length === 5 && ['思源宋體', '霞鶩文楷', '纖細手寫', '工整手寫', '粉圓'].every((n, i) => names[i].includes(n)), '有 5 種字體可選', names.join(' | '));
 ok(await pg.locator('[data-font=serif][aria-pressed=true]').count() === 1, '預設思源宋體');
 ok(fontReqs.length === 0, '進入寫信頁不會下載手寫字體', fontReqs.join(','));
 
 await pg.fill('#w-to', '小明'); await pg.fill('#w-text', '親愛的小明，謝謝你，願主祝福你！');
 await pg.click('[data-font=luoyan]'); await pg.waitForTimeout(2500);
 const fam = await pg.evaluate(() => getComputedStyle(document.querySelector('#paper .dear input')).fontFamily);
-ok(/ChenYuluoyan Web/.test(fam), '選了落雁體，信紙改用它', fam);
+ok(/LL Thin Hand/.test(fam), '選了纖細手寫，信紙改用它', fam);
 const slices = fontReqs.filter(u => /\/fonts\/luoyan\/\d+\.woff2/.test(u));
 ok(fontReqs.some(u => /slices\.json/.test(u)) && slices.length > 0 && slices.length < 40, '只下載用到的字所在的小檔', `${slices.length} 個`);
-ok(await pg.evaluate(() => document.fonts.check('17px "ChenYuluoyan Web"', '謝謝你')), '字體已載入');
+ok(await pg.evaluate(() => document.fonts.check('17px "LL Thin Hand"', '謝謝你')), '字體已載入');
 ok((await pg.innerText('#w-font-hint')).includes('已換成'), '提示已換好字體');
 ok(await pg.evaluate(() => localStorage.getItem('loveletter.font')) === 'luoyan', '記住這次選的字體');
 
@@ -35,7 +35,7 @@ ok(await pg.evaluate(() => localStorage.getItem('loveletter.font')) === 'luoyan'
 await pg.evaluate(() => { const o = paperBlob; window.__css = 0; paperBlob = (el, css) => { window.__css = (css || ''); return o(el, css); }; });
 const [dl] = await Promise.all([pg.waitForEvent('download', { timeout: 30000 }), pg.click('[data-shot=w-shot]')]);
 const css = await pg.evaluate(() => window.__css);
-ok(!!dl && /ChenYuluoyan Web/.test(css) && /Noto Serif TC/.test(css), '存成圖片內嵌所選字體', css.slice(0, 80));
+ok(!!dl && /LL Thin Hand/.test(css) && /Noto Serif TC/.test(css), '存成圖片內嵌所選字體', css.slice(0, 80));
 
 // 送出：字體跟著信存起來
 await pg.click('#w-send'); await pg.waitForTimeout(1500);
@@ -50,7 +50,7 @@ await pg.goto(BASE + '?demo=letter&noguide'); await pg.waitForTimeout(700);
 await pg.evaluate(() => { demo.letters.find(l => l.id === 'L1').font = 'naikai'; });
 await pg.click('#l-open'); await pg.waitForTimeout(2500);
 const fam2 = await pg.evaluate(() => getComputedStyle(document.querySelector('#l-paper')).fontFamily);
-ok(/Naikai Web/.test(fam2), '收信人打開也是寫信人選的字體', fam2);
+ok(/LL Neat Hand/.test(fam2), '收信人打開也是寫信人選的字體', fam2);
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const head = html.slice(0, html.indexOf('</head>'));

@@ -426,10 +426,10 @@ const papersIn = (g, keep) => Object.entries(PAPERS).filter(([k, p]) => p.group 
 /* ---------- 信的字體：預設思源宋體；其他字體第一次用到才在背後下載，之後存在瀏覽器裡 ---------- */
 const LETTER_FONTS = {
   serif:  { name: '思源宋體', tag: '預設' },
-  wenkai: { name: '霞鶩文楷', tag: '成人手寫', family: 'LXGW WenKai TC', google: 'LXGW+WenKai+TC:wght@400;700' },
-  luoyan: { name: '辰宇落雁體', tag: '少女手寫', family: 'ChenYuluoyan Web', self: 'luoyan', size: '118%' },   // 落雁體字身較小，放大一點才好讀
-  naikai: { name: '內海字體', tag: '孩童手寫', family: 'Naikai Web', self: 'naikai' },
-  huninn: { name: '粉圓', tag: '可愛圓體', family: 'Huninn', google: 'Huninn' },
+  wenkai: { name: '霞鶩文楷', tag: '成人', family: 'LXGW WenKai TC', google: 'LXGW+WenKai+TC:wght@400;700' },
+  luoyan: { name: '纖細手寫', tag: '少女', family: 'LL Thin Hand', self: 'luoyan', size: '118%' },   // 落雁體字身較小，放大一點才好讀
+  naikai: { name: '工整手寫', tag: '孩童', family: 'LL Neat Hand', self: 'naikai' },
+  huninn: { name: '粉圓', tag: '可愛', family: 'Huninn', google: 'Huninn' },
 };
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -976,7 +976,7 @@ async function main() {
 
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁"><img src="img/in-christ.svg" alt=""><h1>流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span></header>${DEMO ? '<div class="demo-note">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
-const APP_VERSION = '2026.11.26.1';
+const APP_VERSION = '2026.11.26.2';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)">登出</button><div class="ver" id="app-ver">版本 ${APP_VERSION}</div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
 function confirmLogout(btn) { armThen(btn, '確定登出？', () => logout()); }
