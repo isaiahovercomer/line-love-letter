@@ -3,7 +3,7 @@
 - 網站：https://isaiahovercomer.github.io/line-love-letter/（GitHub Pages，推 main 自動部署）
 - LIFF `2012412693-IhnpCNtr`（LINE Login channel「活動報名」`2012412693`）
 - 後端網頁應用程式：`https://script.google.com/macros/s/AKfycbyRPDBwkXP07TJgbR-Q9L1h5uOJshcB138artDDfGuztX9DEtcDA4J4_UMqDqdESndH/exec`（改 Code.gs 要貼回 Apps Script 並部署新版本，見 README）
-- service worker 快取：`loveletter-v19`（改前端要一起加 1）
+- service worker 快取：`loveletter-v20`；頁面最下面顯示「版本 v20・日期」（index.html 的 `#app::after`），改版時兩處一起改
 - 舊的 `RESULT.md` 是 11-10 的紀錄，以這份為準
 
 ## 跟代禱牆的整合
