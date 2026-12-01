@@ -145,7 +145,7 @@ await check('newbie：不用填資料就能收信，回信時才核對身份', '
   await shot(page, 'newbie-opened');
   await page.locator('#l-reply').click();
   await expectText(page, 'h2', '寫信前先核對身份');
-  await expectText(page, '.why-id', '為什麼要填手機');
+  await expectText(page, '.why-id', '為甚麼要填手機');
   await page.fill('#b-name', '林志豪'); await page.fill('#b-phone', '0912345678');
   await page.locator('#b-go').click();
   await page.locator('#w-to').waitFor();

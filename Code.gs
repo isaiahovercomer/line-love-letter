@@ -927,19 +927,18 @@ function letterContent(r, a) {
 
 /** 按「收信」：登入（登記過姓名）就能拆信——信是私訊給對方的，不比對姓名；第一次拆信記入收信紀錄（＝配對成功） */
 function openLetter(user, letterId) {
-  const f = findLetter(letterId);
-  if (!f) throw new Error('找不到這封信，可能已經被刪除');
-  const r = f.row, a = getAct(r[LT.ACT]);
-  if (String(r[LT.FROM_UID]) === user.userId) return { status: 'mine', letter: letterContent(r, a), ...openInfo(letterId) };
-  // 收信不用填任何資料：沒登記過的人用 LINE 名稱記在收信紀錄（要回信或寫信時才需要登記姓名與手機）
-  const name = rosterName(user) || String(user.displayName || '') || 'LINE 使用者';
   return withLock(() => {
-    let info = openInfo(letterId), first = false;
-    if (!info.openedAt) {
+    const f = findLetter(letterId);
+    if (!f) throw new Error('找不到這封信，可能已經被刪除');
+    const r = f.row, a = getAct(r[LT.ACT]);
+    if (String(r[LT.FROM_UID]) === user.userId) return { status: 'mine', letter: letterContent(r, a), ...openInfo(letterId) };
+    const name = rosterName(user) || String(user.displayName || '') || 'LINE 使用者';
+    const opens = rows(SH.OPENS).filter(o => String(o[OP.LETTER]) === String(letterId));
+    const first = opens.length === 0;
+    if (!opens.some(o => String(o[OP.UID]).trim() === user.userId)) {
       sheet(SH.OPENS).appendRow(safeRow([new Date(), String(r[LT.ID]), String(r[LT.ACT]), name, user.displayName, user.userId]));
-      info = openInfo(letterId); first = true;
     }
-    return { status: 'opened', first, letter: letterContent(r, a), ...info };
+    return { status: 'opened', first, letter: letterContent(r, a), ...openInfo(letterId) };
   });
 }
 
