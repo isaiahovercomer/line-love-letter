@@ -998,25 +998,69 @@ const LIFF_READY = DEMO ? Promise.resolve() : new Promise((res, rej) => {
 });
 LIFF_READY.catch(() => {});
 const liffOk = () => LIFF_READY;
-// 只保存請求內容的雜湊與編號，不保存輸入資料；同一分頁重新整理後可沿用編號。
+const RETRY_STORE_KEY = 'loveletter.retry';
+const RETRY_TTL_MS = 24 * 60 * 60 * 1000;
+const RETRY_MAX = 50;
+function retryUserScope() {
+  if (typeof ME !== 'undefined' && ME && ME.userId) return 'u:' + ME.userId;
+  try { const s = getSession(); if (s && s.token) return 's:' + s.token; } catch (e) {}
+  try { if (typeof liff !== 'undefined' && liff && typeof liff.getDecodedIDToken === 'function') { const sub = liff.getDecodedIDToken() && liff.getDecodedIDToken().sub; if (sub) return 'u:' + sub; } } catch (e) {}
+  return '';
+}
+function readRetryStore(now = Date.now()) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(RETRY_STORE_KEY) || '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(raw)) {
+      if (v && typeof v.rid === 'string' && Number(v.exp) > now) out[k] = { rid: v.rid, exp: Number(v.exp) };
+    }
+    return out;
+  } catch (e) { return {}; }
+}
+function writeRetryStore(store) {
+  try {
+    const entries = Object.entries(store);
+    if (!entries.length) { localStorage.removeItem(RETRY_STORE_KEY); return; }
+    entries.sort((a, b) => b[1].exp - a[1].exp);
+    localStorage.setItem(RETRY_STORE_KEY, JSON.stringify(Object.fromEntries(entries.slice(0, RETRY_MAX))));
+  } catch (e) {}
+}
+function deleteRetryRid(key) {
+  const store = readRetryStore();
+  if (!(key in store)) return;
+  delete store[key];
+  writeRetryStore(store);
+}
+// 只保存依使用者區分的請求雜湊與編號，不保存輸入資料或個資；關閉分頁後仍可沿用編號，成功即清除。
 async function requestRetryKey(action, data) {
   try {
+    const scope = retryUserScope();
+    if (!scope) return null;
     const { rid, ...payload } = data;
-    const bytes = new TextEncoder().encode(JSON.stringify([action, payload]));
+    const bytes = new TextEncoder().encode(JSON.stringify([scope, action, payload]));
     const hash = await crypto.subtle.digest('SHA-256', bytes);
-    return 'loveletter.retry.' + Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+    return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
   } catch (e) { return null; }
 }
-async function api(action, data = {}) {
+async function api(action, data = {}, keepRid = false) {
   if (DEMO) return demoApi(action, data);
   const body = { action, ...data };
-  const retryKey = data.rid ? await requestRetryKey(action, data) : null;
-  if (retryKey) {
-    try { const saved = JSON.parse(sessionStorage.getItem(retryKey) || 'null'); if (saved && saved.rid) body.rid = saved.rid; else { if (action !== 'markSent') body.rid = newRid(); sessionStorage.setItem(retryKey, JSON.stringify({ rid: body.rid })); } } catch (e) {}
-  }
   if (!PUBLIC.includes(action)) {
     const s = action === 'session' ? null : getSession();
     if (s) body.session = s.token; else { await liffOk(); body.idToken = liff.getIDToken(); }
+  }
+  const retryKey = data.rid ? await requestRetryKey(action, data) : null;
+  if (retryKey) {
+    try {
+      const now = Date.now(), store = readRetryStore(now), saved = store[retryKey];
+      if (saved && saved.rid) body.rid = saved.rid;
+      else {
+        if (!keepRid && action !== 'markSent') body.rid = newRid();
+        store[retryKey] = { rid: body.rid, exp: now + RETRY_TTL_MS };
+        writeRetryStore(store);
+      }
+    } catch (e) {}
   }
   if (navigator.onLine === false) throw new Error('目前沒有網路連線，請連上網路後再試一次');
   let j;
@@ -1032,13 +1076,17 @@ async function api(action, data = {}) {
     if (j.error === 'SESSION_EXPIRED') {
       setSession(null);
       await liffOk();
-      if (liff.isLoggedIn()) return api(action, { ...data, rid: body.rid });
+      if (liff.isLoggedIn()) {
+        const retried = await api(action, { ...data, rid: body.rid }, true);
+        if (retryKey) deleteRetryRid(retryKey);
+        return retried;
+      }
       liff.login({ redirectUri: location.href }); throw new Error('登入已過期，正在重新登入');
     }
     if (j.error === 'TOKEN_EXPIRED') { await liffOk(); liff.logout(); liff.login({ redirectUri: location.href }); throw new Error('登入已過期，正在重新登入'); }
     throw new Error(j.error);
   }
-  if (retryKey) { try { sessionStorage.removeItem(retryKey); } catch (e) {} }
+  if (retryKey) deleteRetryRid(retryKey);
   if (STALE_AFTER.includes(action)) dropStaleCaches();
   return j;
 }
@@ -1115,7 +1163,7 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁"><img src="img/in-christ.svg" alt=""><h1>流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span></header>${DEMO ? '<div class="demo-note">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.22.2';
+const APP_VERSION = '1.22.3';
 const APP_DATE = '2026/12/01';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)">登出</button><div class="ver" id="app-ver">流通神聖的愛 v${APP_VERSION}（${APP_DATE}）</div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */

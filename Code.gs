@@ -134,21 +134,85 @@ function run(user, req) {
   return out;
 }
 
-/* ---------- 防重複送出：同一個人、同一個動作、同一個請求編號（rid），10 分鐘內只做一次 ---------- */
-// 前端每次按下按鈕產生一個 rid，連點或失敗重試都帶同一個；故意再寫一封新的信會是新的 rid，不受影響
+/* ---------- 防重複送出：同一個人、同一個動作、同一個請求編號（rid），24 小時內只做一次 ---------- */
+// 前端每次按下按鈕產生一個 rid，連點或失敗重試（含關閉分頁後）都帶同一個；故意再寫一封新的信會是新的 rid，不受影響
+// 快取（10 分鐘）處理即時連點與等待，隱藏工作表「請求紀錄」（24 小時）保留持久化去重紀錄，避免快取過期或被逐出後重複寫入
 const ONCE_ACTIONS = ['bind', 'uploadImage', 'writeLetter', 'markSent', 'updateLetter', 'deleteLetter', 'deleteLetters', 'deleteActs', 'createAct', 'updateAct', 'setOpen', 'deleteAct', 'deleteMyData', 'updateMyData', 'saveTemplate', 'deleteTemplate', 'addCoAdmin', 'removeCoAdmin'];
 const ONCE_PENDING = '__pending__';
+const ONCE_SHEET = '請求紀錄';
+const ONCE_TTL_MS = 24 * 60 * 60 * 1000;
+const ONCE_CELL_LIMIT = 45000;
+
+function onceSheet() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(ONCE_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(ONCE_SHEET);
+    sh.appendRow(['鍵值', '結果', '到期', '建立']);
+    sh.setFrozenRows(1);
+    sh.hideSheet();
+  }
+  return sh;
+}
+
+function onceExpiresMs(v) {
+  return v instanceof Date ? v.getTime() : Number(v || 0);
+}
+
+function findOnceRecord(key, nowMs) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(ONCE_SHEET);
+  if (!sh) return null;
+  const data = sh.getDataRange().getValues();
+  for (let i = data.length - 1; i >= 1; i--) {
+    if (String(data[i][0]) === key) {
+      if (onceExpiresMs(data[i][2]) <= nowMs) return null;
+      const raw = String(data[i][1] || '');
+      return raw || null;
+    }
+  }
+  return null;
+}
+
+function saveOnceRecord(key, raw) {
+  if (raw.length > ONCE_CELL_LIMIT) return;
+  const now = new Date(), nowMs = now.getTime(), exp = new Date(nowMs + ONCE_TTL_MS);
+  withLock(() => {
+    const sh = onceSheet(), data = sh.getDataRange().getValues();
+    for (let i = data.length - 1; i >= 1; i--) {
+      if (String(data[i][0]) === key || onceExpiresMs(data[i][2]) <= nowMs) sh.deleteRow(i + 1);
+    }
+    sh.appendRow(safeRow([key, raw, exp, now]));
+  });
+}
+
 function once(user, req, fn) {
   const rid = String(req.rid || '');
   if (!/^[\w-]{8,64}$/.test(rid)) return fn();          // 舊版前端沒有 rid：照舊執行
   const cache = CacheService.getScriptCache(), key = 'rid:' + user.userId + ':' + req.action + ':' + rid;
-  let hit = withLock(() => { const v = cache.get(key); if (!v) cache.put(key, ONCE_PENDING, 120); return v; });
-  for (let i = 0; hit === ONCE_PENDING && i < 40; i++) { Utilities.sleep(500); hit = cache.get(key); }   // 同一個請求正在處理：等它的結果
+  const claim = () => withLock(() => {
+    const v = cache.get(key);
+    if (v) return v;
+    const saved = findOnceRecord(key, Date.now());
+    if (saved) {
+      try { cache.put(key, saved, 600); } catch (e) {}
+      return saved;
+    }
+    cache.put(key, ONCE_PENDING, 120);
+    return null;
+  });
+  let hit = claim();
+  for (let i = 0; hit === ONCE_PENDING && i < 40; i++) {
+    Utilities.sleep(500);
+    hit = cache.get(key);
+    if (!hit) hit = claim();
+  }                                                       // 同一個請求正在處理：等它的結果
   if (hit === ONCE_PENDING) throw new Error('上一次的送出還在處理中，請稍候再試');
   if (hit) return JSON.parse(hit);
   try {
     const out = fn();
-    try { cache.put(key, JSON.stringify(out), 600); } catch (e) { cache.remove(key); }
+    const raw = JSON.stringify(out);
+    try { saveOnceRecord(key, raw); } catch (e) {}
+    try { cache.put(key, raw, 600); } catch (e) { cache.remove(key); }
     return out;
   } catch (err) {
     cache.remove(key);                                    // 失敗不記：重試時會真的再做一次
