@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { webcrypto } from 'node:crypto';
+const html = readFileSync('index.html', 'utf8');
+const code = html.slice(html.indexOf('async function requestRetryKey('), html.indexOf('/** 這些動作會改到資料'));
+const values = new Map(), calls = [];
+const storage = { getItem: k => values.get(k) || null, setItem: (k,v) => values.set(k,v), removeItem: k => values.delete(k) };
+let fail = true, count = 0;
+const ctx = { TextEncoder, Uint8Array, crypto: webcrypto, sessionStorage: storage, DEMO: false, PUBLIC: [], getSession: () => ({ token: 'session' }), navigator: { onLine: true }, AbortController, setTimeout, clearTimeout, GAS_URL: 'https://example.test', newRid: () => 'generated' + ++count, STALE_AFTER: [], fetch: async (url, opt) => { calls.push(JSON.parse(opt.body)); if (fail) throw Error('network'); return { json: async () => ({ ok: true }) }; } };
+runInNewContext(code + '\nthis.callApi = api;', ctx);
+await assert.rejects(ctx.callApi('uploadImage', { data: 'image-data', mime: 'image/jpeg', rid: 'initial1' }), /連線/);
+assert.ok(!JSON.stringify([...values]).includes('image-data'), 'storage contains no input');
+fail = false;
+await ctx.callApi('uploadImage', { data: 'image-data', mime: 'image/jpeg', rid: 'different' });
+assert.equal(calls[0].rid, calls[1].rid, 'retry reuses request id');
+assert.equal(values.size, 0, 'successful request clears retry record');
+console.log('request retry: 4 assertions passed');

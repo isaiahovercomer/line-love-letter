@@ -990,7 +990,7 @@ let VIEW = '';  // 目前畫面，背景資料回來時只更新還停在原畫�
 const LIFF_READY = DEMO ? Promise.resolve() : new Promise((res, rej) => {
   let started = false;
   const go = () => { if (started) return; started = true; liff.init({ liffId: LIFF_ID }).then(res, rej); };
-  if (window.liff) return go();
+  if (window.liff) go();
   const s = document.getElementById('liff-sdk');
   if (s) { s.addEventListener('load', go); s.addEventListener('error', () => rej(new Error('LINE 元件載入失敗，請重新整理'))); }
   const t = setInterval(() => { if (window.liff) { clearInterval(t); go(); } }, 100);
@@ -998,9 +998,22 @@ const LIFF_READY = DEMO ? Promise.resolve() : new Promise((res, rej) => {
 });
 LIFF_READY.catch(() => {});
 const liffOk = () => LIFF_READY;
+// 只保存請求內容的雜湊與編號，不保存輸入資料；同一分頁重新整理後可沿用編號。
+async function requestRetryKey(action, data) {
+  try {
+    const { rid, ...payload } = data;
+    const bytes = new TextEncoder().encode(JSON.stringify([action, payload]));
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+    return 'loveletter.retry.' + Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return null; }
+}
 async function api(action, data = {}) {
   if (DEMO) return demoApi(action, data);
   const body = { action, ...data };
+  const retryKey = data.rid ? await requestRetryKey(action, data) : null;
+  if (retryKey) {
+    try { const saved = JSON.parse(sessionStorage.getItem(retryKey) || 'null'); if (saved && saved.rid) body.rid = saved.rid; else { if (action !== 'markSent') body.rid = newRid(); sessionStorage.setItem(retryKey, JSON.stringify({ rid: body.rid })); } } catch (e) {}
+  }
   if (!PUBLIC.includes(action)) {
     const s = action === 'session' ? null : getSession();
     if (s) body.session = s.token; else { await liffOk(); body.idToken = liff.getIDToken(); }
@@ -1019,12 +1032,13 @@ async function api(action, data = {}) {
     if (j.error === 'SESSION_EXPIRED') {
       setSession(null);
       await liffOk();
-      if (liff.isLoggedIn()) return api(action, data);
+      if (liff.isLoggedIn()) return api(action, { ...data, rid: body.rid });
       liff.login({ redirectUri: location.href }); throw new Error('登入已過期，正在重新登入');
     }
     if (j.error === 'TOKEN_EXPIRED') { await liffOk(); liff.logout(); liff.login({ redirectUri: location.href }); throw new Error('登入已過期，正在重新登入'); }
     throw new Error(j.error);
   }
+  if (retryKey) { try { sessionStorage.removeItem(retryKey); } catch (e) {} }
   if (STALE_AFTER.includes(action)) dropStaleCaches();
   return j;
 }
@@ -1063,6 +1077,7 @@ async function main() {
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
       try { setSession(await api('session')); } catch (e) {}
     }
+    showPendingSent();
     if (route === 'letter') return letterFlow(await pre);
     if (route === 'write') {
       // 寫信頁：有上次存的資料就先顯示，背景拿到新的再悄悄更新（不重畫，免得打斷正在寫的字）
@@ -1100,7 +1115,7 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁"><img src="img/in-christ.svg" alt=""><h1>流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span></header>${DEMO ? '<div class="demo-note">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.22.1';
+const APP_VERSION = '1.22.2';
 const APP_DATE = '2026/12/01';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)">登出</button><div class="ver" id="app-ver">流通神聖的愛 v${APP_VERSION}（${APP_DATE}）</div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
@@ -1442,11 +1457,11 @@ async function drawMine() {
       <p class="small muted" style="margin:8px 0 0">對方收信後就不能再修改；刪除後，對方的信封會打不開。</p></div>`;
     box.querySelectorAll('[data-resend]').forEach(b => b.onclick = () => busy(b, async () => {
       const l = letters.find(x => x.id === b.dataset.resend);
-      if (await sendLetter({ ...l, actTitle: ACT.title, opened: ACT.opened, loved: ACT.loved, writers: ACT.writers })) { if (PENDING_SENT[l.id]) { LETTER = l; sentView(true); } else drawMine(); }
+      if (await sendLetter({ ...l, actTitle: ACT.title, opened: ACT.opened, loved: ACT.loved, writers: ACT.writers })) { if (pendingSent(l.id)) { LETTER = l; sentView(true); } else drawMine(); }
     }));
     box.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => busy(b, async () => {
       const l = letters.find(x => x.id === b.dataset.copy);
-      if (await copyLetterLink({ ...l, actTitle: ACT.title })) { if (!PENDING_SENT[l.id]) l.sent = true; else { LETTER = l; sentView(true); return; } drawMine(); }
+      if (await copyLetterLink({ ...l, actTitle: ACT.title })) { if (!pendingSent(l.id)) l.sent = true; else { LETTER = l; sentView(true); return; } drawMine(); }
     }));
     box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => writeForm(letters.find(x => x.id === b.dataset.edit)));
     box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => armThen(b, '確定刪除？', () => busy(b, async rid => {
@@ -1462,14 +1477,38 @@ async function copyLetterLink(l) {
   const text = `💌 有一封給「${l.to}」的信（${l.actTitle || '流通神聖的愛圖卡'}）\n點這裡收信：${letterUrl(l.id)}`;
   if (!(await copyText(text))) throw new Error('無法複製，請再試一次');
   await syncSent(l.id);
-  toast(PENDING_SENT[l.id] ? '連結已複製；送出紀錄尚未同步，請重試' : '已複製收信連結，到和對方的聊天室貼上就可以了');
+  toast(pendingSent(l.id) ? '連結已複製；送出紀錄尚未同步，請重試' : '已複製收信連結，到和對方的聊天室貼上就可以了');
   return true;
 }
-const PENDING_SENT = {};
+const PENDING_SENT_KEY = 'loveletter.pendingSent';
+function readPendingSent() {
+  try { const p = JSON.parse(localStorage.getItem(PENDING_SENT_KEY) || '{}'); return p && typeof p === 'object' && !Array.isArray(p) ? p : {}; } catch (e) { return {}; }
+}
+function pendingSent(id) { return !!readPendingSent()[id]; }
 async function syncSent(id) {
-  const rid = PENDING_SENT[id] || (PENDING_SENT[id] = newRid());
-  try { await api('markSent', { letterId: id, rid }); delete PENDING_SENT[id]; return true; }
-  catch (e) { return false; }
+  const p = readPendingSent();
+  const rid = p[id] || newRid();
+  p[id] = rid;
+  try { localStorage.setItem(PENDING_SENT_KEY, JSON.stringify(p)); } catch (e) { throw new Error('無法保存待同步紀錄，請檢查瀏覽器儲存空間後重試'); }
+  try {
+    await api('markSent', { letterId: id, rid });
+    const current = readPendingSent(); delete current[id];
+    localStorage.setItem(PENDING_SENT_KEY, JSON.stringify(current));
+    return true;
+  } catch (e) { showPendingSent(); return false; }
+}
+function showPendingSent() {
+  if (DEMO || !Object.keys(readPendingSent()).length || document.getElementById('pending-sent-banner')) return;
+  const box = document.createElement('div');
+  box.id = 'pending-sent-banner'; box.className = 'card center';
+  const message = document.createElement('span'); message.textContent = '有分享或複製成功的信，送出紀錄尚未同步。';
+  const button = document.createElement('button'); button.type = 'button'; button.textContent = '重試同步';
+  button.onclick = () => busy(button, async () => {
+    for (const id of Object.keys(readPendingSent())) await syncSent(id);
+    if (Object.keys(readPendingSent()).length) toast('部分送出紀錄尚未同步，請稍後重試');
+    else { box.remove(); toast('送出紀錄已同步'); }
+  });
+  box.append(message, button); document.body.prepend(box);
 }
 function sentView(ok) {
   view(`${topHtml(ME.name)}
@@ -1478,7 +1517,7 @@ function sentView(ok) {
       <h2>${ok ? '信送出了！' : '信已存好，還沒送出'}</h2>
       <p class="muted">${ok ? `等「${esc(LETTER.to)}」按下收信，就算神聖的愛流通成功。` : '按下面的按鈕，選擇要傳給哪位朋友或群組。'}</p>
     </div>
-    ${PENDING_SENT[LETTER.id] ? '<p class="center">分享或複製成功，但送出紀錄尚未同步。<button type="button" id="s-sync">重試同步</button></p>' : ''}
+    ${pendingSent(LETTER.id) ? '<p class="center">分享或複製成功，但送出紀錄尚未同步。<button type="button" id="s-sync">重試同步</button></p>' : ''}
     <div class="env-stage"><div class="env" style="${paperVars(LETTER.paper)}"><div class="flap"></div><div class="seal">${paperOf(LETTER.paper).sym}</div><div class="to"><small>To.</small><b>${esc(LETTER.to)}</b></div></div></div>
     <div class="btn-row">
       <button class="btn ${ok ? 'ghost' : 'gold'} block" id="s-again" type="button">${ok ? '再傳給其他人' : '選擇朋友或群組送出'}</button>

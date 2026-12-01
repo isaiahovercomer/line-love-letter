@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+const html = readFileSync('index.html', 'utf8');
+const code = html.slice(html.indexOf('const LIFF_READY ='), html.indexOf('const liffOk ='));
+let timeout;
+const ctx = { DEMO: false, window: { liff: true }, liff: { init: () => new Promise(() => {}) }, LIFF_ID: 'id', document: { getElementById: () => null }, setInterval: () => 1, clearInterval: () => {}, setTimeout: fn => { timeout = fn; } };
+runInNewContext(code + '\nthis.ready = LIFF_READY;', ctx);
+assert.equal(typeof timeout, 'function', 'initialization has timeout even if SDK already loaded');
+timeout();
+await assert.rejects(ctx.ready, /逾時/);
+console.log('LIFF timeout: 2 assertions passed');
