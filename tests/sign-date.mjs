@@ -10,7 +10,7 @@ const ok = (c, name, info = '') => { if (c) { pass++; console.log('✓ ' + name)
 const FULL = /^\d{4}年\d{1,2}月\d{1,2}日$/;
 
 const b = await chromium.launch();
-const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
+const pg = await b.newPage({ locale: 'zh-TW', viewport: { width: 390, height: 844 } });
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 await pg.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
 

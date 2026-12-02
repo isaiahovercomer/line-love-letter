@@ -11,7 +11,7 @@ const ok = (c, name, info = '') => { if (c) { pass++; console.log('✓ ' + name)
 
 const b = await chromium.launch();
 const newPage = async () => {
-  const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
+  const pg = await b.newPage({ locale: 'zh-TW', viewport: { width: 390, height: 844 } });
   pg.errs = []; pg.on('pageerror', e => pg.errs.push(String(e)));
   await pg.route('**/*', r => r.request().url().startsWith(BASE) || r.request().url().startsWith('data:') ? r.continue() : r.abort());
   return pg;

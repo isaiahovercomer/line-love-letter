@@ -9,7 +9,7 @@ let pass = 0, fail = 0;
 const ok = (c, name, info = '') => { if (c) { pass++; console.log('✓ ' + name); } else { fail++; console.log('✗ ' + name + (info ? '：' + info : '')); } };
 const b = await chromium.launch();
 async function run(allowFonts) {
-  const ctx = await b.newContext({ viewport: { width: 360, height: 800 }, acceptDownloads: true });
+  const ctx = await b.newContext({ locale: 'zh-TW', viewport: { width: 360, height: 800 }, acceptDownloads: true });
   const pg = await ctx.newPage();
   const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   await pg.route('**/*', r => { const u = r.request().url(); return (u.startsWith(BASE) || (allowFonts && /fonts\.(googleapis|gstatic)\.com/.test(u))) ? r.continue() : r.abort(); });

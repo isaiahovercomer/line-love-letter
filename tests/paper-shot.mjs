@@ -8,7 +8,7 @@ const BASE = process.env.BASE_URL || 'http://127.0.0.1:18765/';
 let pass = 0, fail = 0;
 const ok = (c, name, info = '') => { if (c) { pass++; console.log('✓ ' + name); } else { fail++; console.log('✗ ' + name + (info ? '：' + info : '')); } };
 const b = await chromium.launch();
-const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+const ctx = await b.newContext({ locale: 'zh-TW', viewport: { width: 390, height: 844 }, acceptDownloads: true });
 const pg = await ctx.newPage();
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 await pg.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());

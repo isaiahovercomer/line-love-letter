@@ -13,7 +13,7 @@ const ok = (c, name, info = '') => { if (c) { pass++; console.log('✓ ' + name)
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 const b = await chromium.launch();
-const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
+const pg = await b.newPage({ locale: 'zh-TW', viewport: { width: 390, height: 844 } });
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 await pg.route('**/*', r => r.request().url().startsWith(BASE) || r.request().url().startsWith('data:') ? r.continue() : r.abort());
 await pg.goto(BASE + '?demo&noguide'); await pg.waitForTimeout(800);

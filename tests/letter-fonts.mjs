@@ -8,7 +8,7 @@ const BASE = process.env.BASE_URL || 'http://127.0.0.1:18765/';
 let pass = 0, fail = 0;
 const ok = (c, name, info = '') => { if (c) { pass++; console.log('✓ ' + name); } else { fail++; console.log('✗ ' + name + (info ? '：' + info : '')); } };
 const b = await chromium.launch();
-const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+const ctx = await b.newContext({ locale: 'zh-TW', viewport: { width: 390, height: 844 }, acceptDownloads: true });
 const pg = await ctx.newPage();
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 const fontReqs = [];
@@ -30,7 +30,7 @@ ok(fontReqs.some(u => /slices\.json/.test(u)) && slices.length > 0 && slices.len
 ok(await pg.evaluate(() => document.fonts.check('17px "LL Thin Hand"', '謝謝你')), '字體已載入');
 ok(await pg.locator('#w-font-hint').isHidden(), '下載好之後不再佔版面顯示提示');
 const fh = (await pg.locator('.fonts').boundingBox()).height;
-ok(fh < 40, '字體選單只佔一列', Math.round(fh) + 'px');
+ok(fh >= 44 && fh < 50, '字體選單只佔一列且保留觸控高度', Math.round(fh) + 'px');
 ok(await pg.evaluate(() => localStorage.getItem('loveletter.font')) === 'luoyan', '記住這次選的字體');
 
 // 存成圖片：內嵌落雁體
