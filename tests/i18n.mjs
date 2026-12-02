@@ -26,10 +26,16 @@ try {
       const node = walker.currentNode;
       if (!node.parentElement || !node.parentElement.getClientRects().length) continue;
       if (node.parentElement.closest('.paper, .verse-picks, .actname, .lang-toggle')) continue;
-      if (/[\u3400-\u9fff]/.test(node.textContent)) found.push(node.textContent.trim());
+      // Demo names, activity title and description are user-supplied data.
+      const demoData = ['陳怡君', '冬天的第一個問候', '寫一封悄悄話給你想感謝的弟兄姊妹，可以附一張照片。12/24 前都可以寫。', '王小明', '林志豪'];
+      if (/[\u3400-\u9fff]/.test(node.textContent) && !demoData.includes(node.textContent.trim())) found.push(node.textContent.trim());
     }
     return found;
   });
   assert.equal(untranslated.length, 0, 'visible interface text should be translated (review excludes for user data)');
+  await page.goto(base + '?demo&noguide');
+  await page.waitForSelector('#h-new');
+  const homeText = await page.locator('#app').innerText();
+  assert.doesNotMatch(homeText, /還沒寫過信|開放寫信|已截止|已停止/, 'home interface statuses must be translated');
   console.log('i18n: passed');
 } finally { await browser.close(); }
