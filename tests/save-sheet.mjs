@@ -9,7 +9,7 @@ const ok = (c, name, info = '') => { if (c) { pass++; console.log('✓ ' + name)
 const b = await chromium.launch();
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/14.19.0';
 async function page(shareMode) {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, userAgent: UA, hasTouch: true, isMobile: true });
+  const ctx = await b.newContext({ locale: 'zh-TW', viewport: { width: 390, height: 844 }, userAgent: UA, hasTouch: true, isMobile: true });
   const pg = await ctx.newPage();
   pg.errs = []; pg.on('pageerror', e => pg.errs.push(String(e)));
   await pg.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());

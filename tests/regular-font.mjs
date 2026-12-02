@@ -11,7 +11,7 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const head = html.slice(0, html.indexOf('</head>'));
 ok(/Noto\+Serif\+TC:wght@700;900/.test(head) && !/wght@400/.test(head), '第一次進入只載入粗體，不載一般粗細');
 const b = await chromium.launch();
-const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
+const pg = await b.newPage({ locale: 'zh-TW', viewport: { width: 390, height: 844 } });
 const fontReqs = [];
 pg.on('request', r => { if (/fonts\.googleapis\.com\/css2.*wght@400/.test(r.url())) fontReqs.push(Date.now()); });
 await pg.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());

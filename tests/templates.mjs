@@ -10,7 +10,7 @@ let pass = 0, fail = 0;
 const ok = (c, name, info = '') => { if (c) { pass++; console.log('✓ ' + name); } else { fail++; console.log('✗ ' + name + (info ? '：' + info : '')); } };
 
 const b = await chromium.launch();
-const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
+const pg = await b.newPage({ locale: 'zh-TW', viewport: { width: 390, height: 844 } });
 const errs = []; pg.on('pageerror', e => errs.push(String(e)));
 await pg.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
 await pg.goto(BASE + '?demo&noguide'); await pg.waitForTimeout(900);
@@ -48,7 +48,7 @@ ok(await pg.locator('#d-tpl').count() === 1, '活動後台有「存成範本」'
 await pg.click('#d-tpl'); await pg.waitForTimeout(200);
 ok(await pg.locator('#d-tpl-form').isVisible(), '按下後展開存範本表單');
 const hint = await pg.innerText('#d-tpl-form');
-ok(hint.includes('不含截止時間、信件、收信人或名單') && hint.includes('確認說明裡沒有個人資料'), '提醒範本內容與分享前確認個資');
+ok(hint.includes('不含截止時間、信件、收信人或名單') && hint.includes('確認說明裏沒有個人資料'), '提醒範本內容與分享前確認個資');
 ok(!(await pg.isChecked('#t-shared')), '預設不分享');
 await pg.fill('#t-name', '我的冬季範本');
 await pg.click('#t-save'); await pg.waitForTimeout(500);

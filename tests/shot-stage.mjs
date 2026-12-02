@@ -9,7 +9,7 @@ const ok = (c, name, info = '') => { if (c) { pass++; console.log('✓ ' + name)
 const b = await chromium.launch();
 const sizes = [];
 for (const w of [320, 412]) {
-  const ctx = await b.newContext({ viewport: { width: w, height: 800 }, acceptDownloads: true });
+  const ctx = await b.newContext({ locale: 'zh-TW', viewport: { width: w, height: 800 }, acceptDownloads: true });
   const pg = await ctx.newPage();
   const errs = []; pg.on('pageerror', e => errs.push(String(e)));
   await pg.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());

@@ -360,6 +360,16 @@
   .co-cands button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--sky-2); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
   .co-cands button .via { font-size: 12px; font-weight: 500; color: var(--ink-2); }
   .co-cands button:disabled { opacity: .55; cursor: default; }
+  /* Comfortable targets for controls on touch screens. */
+  button { min-width: 44px; min-height: 44px; }
+  .tabs button, .shot-btn, .save-sheet .ss-btns .btn, .cover-pick .btn { min-height: 44px; }
+  .papers .pg-grid button, .photo-pick { height: auto; min-height: 44px; }
+  .photo-x, .cover-thumb .photo-x, .tpl-x { width: 44px; height: 44px; }
+  .verse-picks { gap: 0; }
+  .verse-picks .vp-tabs { margin-bottom: 0; }
+  .verse-picks .vg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .verse-picks .vg button { min-width: 0; white-space: normal; overflow-wrap: anywhere; padding: 5px 4px; line-height: 1.25; }
+  @media (max-width: 480px) { .tpl-save .btn-row, .profile-edit .btn-row, .guide .btn-row { flex-direction: column; } .tpl-save .btn-row .btn, .profile-edit .btn-row .btn, .guide .btn-row .btn { flex: none; width: 100%; } }
 </style>
 </head>
 <body>
@@ -377,7 +387,7 @@ const I18N = {
   zh: { language: '切換語言', title: 'LINE流通神聖的愛圖卡建立平台', brand: '流通神聖的愛圖卡', home: '回首頁', demo: '預覽模式：使用範例資料，不會真的送出。', saveSend: '儲存並送出 ✉️', saveEdit: '儲存修改', dear: '親愛的', recipient: '收信人的名字', message: '寫下想對他說的悄悄話…', messageLabel: '悄悄話', verseTitle: '📖 我想送給你的聖經經文（可不填）', versePicks: '備選經文', verseRef: '經文出處', verseRefHint: '出處，例如：約翰福音 3:16', verseText: '經文內容', verseTextHint: '經文內容（可自己填寫，或點上面的備選經文）', signature: '署名（可以修改）', signatureHint: '點一下可以修改署名' },
   en: { language: 'Change language', title: 'LINE Circulating the Divine Love Cards', brand: 'Circulating the Divine Love', home: 'Home', demo: 'Preview mode: sample data only; nothing will be sent.', saveSend: 'Save and send ✉️', saveEdit: 'Save changes', dear: 'Dear', recipient: 'Recipient’s name', message: 'Write a personal message…', messageLabel: 'Personal message', verseTitle: '📖 A Bible verse for you (optional)', versePicks: 'Suggested verses', verseRef: 'Verse reference', verseRefHint: 'Reference, e.g. John 3:16', verseText: 'Verse text', verseTextHint: 'Enter a verse or choose one above', signature: 'Signature (editable)', signatureHint: 'Click to edit your signature' }
 };
-Object.assign(I18N.zh, {'guide': '使用說明', 'myLetters': '我寫過的信', 'myProfile': '我的個人資料', 'logout': '登出', 'homeTitle': '我的流通神聖的愛活動', 'homeIntro': '建立活動 → 把寫信入口發到群組 → 大家寫信、傳給收信人 → 在這裡看神聖的愛流通。', 'newActivity': '＋ 建立流通神聖的愛活動', 'install': '📲 安裝到手機桌面', 'overview': '登記總覽', 'deleteSelected': '刪除已選', 'done': '完成', 'select': '☐ 選取', 'selectHint': '要一次刪除多個活動，按「選取」', 'emptyActivities': '還沒有流通神聖的愛活動，按上面的按鈕建立第一個。', 'received': '我收過的信', 'receivedDesc': '別人寫給你、你拆開過的信', 'choosePaper': '選信紙', 'paperCategories': '信紙分類', 'chooseFont': '選字體', 'font': '字體', 'lockNote': '🔒 信封上只寫「To. 收信人」，內容要拆開才看得到。對方按下「收信」並用 LINE 登入就能拆開，請把信私訊給收信人本人。'});
+Object.assign(I18N.zh, {'guide': '使用說明', 'myLetters': '我寫過的信', 'myProfile': '我的個人資料', 'logout': '登出', 'homeTitle': '我的流通神聖的愛活動', 'homeIntro': '建立活動 → 把寫信入口發到群組 → 大家寫信、傳給收信人 → 在這裏看神聖的愛流通。', 'newActivity': '＋ 建立流通神聖的愛活動', 'install': '📲 安裝到手機桌面', 'overview': '登記總覽', 'deleteSelected': '刪除已選', 'done': '完成', 'select': '☐ 選取', 'selectHint': '要一次刪除多個活動，按「選取」', 'emptyActivities': '還沒有流通神聖的愛活動，按上面的按鈕建立第一個。', 'received': '我收過的信', 'receivedDesc': '別人寫給你、你拆開過的信', 'choosePaper': '選信紙', 'paperCategories': '信紙分類', 'chooseFont': '選字體', 'font': '字體', 'lockNote': '🔒 信封上只寫「To. 收信人」，內容要拆開才看得到。對方按下「收信」並用 LINE 登入就能拆開，請把信私訊給收信人本人。'});
 Object.assign(I18N.en, {'guide': 'Guide', 'myLetters': 'Letters I wrote', 'myProfile': 'My profile', 'logout': 'Log out', 'homeTitle': 'My Circulating the Divine Love activities', 'homeIntro': 'Create an activity → share it with a group → write and send letters → see the divine love circulate here.', 'newActivity': '＋ Create an activity', 'install': '📲 Install on your device', 'overview': 'Registration overview', 'deleteSelected': 'Delete selected', 'done': 'Done', 'select': '☐ Select', 'selectHint': 'To delete multiple activities, choose Select.', 'emptyActivities': 'There are no activities yet. Use the button above to create one.', 'received': 'Letters I received', 'receivedDesc': 'Letters others wrote to you and you have opened', 'choosePaper': 'Choose stationery', 'paperCategories': 'Stationery categories', 'chooseFont': 'Choose a font', 'font': 'Font', 'lockNote': '🔒 The envelope shows only the recipient’s name. The recipient can open it after choosing Receive and signing in with LINE. Send the letter privately to the intended recipient.'});
 
 
@@ -404,7 +414,45 @@ Object.assign(I18N.en, { activityLetters: 'Letters I wrote in this activity', to
 Object.assign(I18N.zh, { stateOpen: '開放寫信', stateEnded: '已截止', stateClosed: '已停止', homeMineHint: '查看你在各個活動寫給過誰', noWritten: '還沒寫過信', letters: '封信', loveCirculated: '神聖的愛流通成功', due: '截止', coManaged: '共同管理', createdBy: '建立' });
 Object.assign(I18N.en, { stateOpen: 'Open', stateEnded: 'Ended', stateClosed: 'Stopped', homeMineHint: 'See whom you have written to in each activity', noWritten: 'No letters written yet', letters: 'letters', loveCirculated: 'Divine love circulated', due: 'Due', coManaged: 'Co-managed', createdBy: 'Created by' });
 Object.assign(I18N.zh, {"back": "‹ 返回", "actName": "活動名稱", "actNameHint": "例如：冬天的第一個問候", "actDesc": "說明（可不填）", "actDescHint": "例如：寫一封悄悄話給你想感謝的人。", "actDeadline": "寫信截止時間（可不填）", "defaultPaper": "預設信紙主題", "defaultPaperHint": "寫信的人打開時會先用這款信紙，也可以自己換。", "cover": "封面圖片（可不填）", "uploadImage": "📷 上傳圖片", "imageUrlHint": "或貼上網路圖片連結 https://…", "imageHint": "建議用橫式圖片（約 3:2）。網路圖片請貼「圖片本身」的網址，通常結尾是 .jpg 或 .png。", "cardButton": "卡片按鈕文字", "preview": "群組卡片預覽", "previewTitle": "👀 群組卡片預覽", "previewHint": "發到 LINE 群組會長這樣", "createActivity": "建立流通神聖的愛活動", "editActivity": "編輯流通神聖的愛活動", "save": "儲存", "createShare": "建立並發到群組", "paperDefaultButton": "書寫一封溫暖的問候", "defaultButtonHint": "不填就用預設的「{button}」，最多 20 字。"});
-Object.assign(I18N.en, {"back": "‹ Back", "actName": "Activity name", "actNameHint": "For example: A winter greeting", "actDesc": "Description (optional)", "actDescHint": "For example: Write a letter to someone you appreciate.", "actDeadline": "Writing deadline (optional)", "defaultPaper": "Default stationery theme", "defaultPaperHint": "Writers will see this stationery first and can choose another.", "cover": "Cover image (optional)", "uploadImage": "📷 Upload image", "imageUrlHint": "Or paste an image URL: https://…", "imageHint": "A landscape image (about 3:2) is recommended. Use a direct image URL, usually ending in .jpg or .png.", "cardButton": "Card button text", "preview": "Group card preview", "previewTitle": "👀 Group card preview", "previewHint": "This is how it will look in a LINE group", "createActivity": "Create an activity", "editActivity": "Edit activity", "save": "Save", "createShare": "Create and share to group", "paperDefaultButton": "Write a warm greeting", "defaultButtonHint": "Leave blank to use the default Chinese button text; maximum 20 characters."});
+Object.assign(I18N.en, {"back": "‹ Back", "actName": "Activity name", "actNameHint": "For example: A winter greeting", "actDesc": "Description (optional)", "actDescHint": "For example: Write a letter to someone you appreciate.", "actDeadline": "Writing deadline (optional)", "defaultPaper": "Default stationery theme", "defaultPaperHint": "Writers will see this stationery first and can choose another.", "cover": "Cover image (optional)", "uploadImage": "📷 Upload image", "imageUrlHint": "Or paste an image URL: https://…", "imageHint": "A landscape image (about 3:2) is recommended. Use a direct image URL, usually ending in .jpg or .png.", "cardButton": "Card button text", "preview": "Group card preview", "previewTitle": "👀 Group card preview", "previewHint": "This is how it will look in a LINE group", "createActivity": "Create an activity", "editActivity": "Edit activity", "save": "Save", "createShare": "Create and share to group", "paperDefaultButton": "Write a warm greeting", "defaultButtonHint": "Leave blank to use “{button}”; maximum 20 characters."});
+Object.assign(I18N.zh, { letterMissing: '找不到這封信，可能已經被刪除。', letterFor: '有一封給「{name}」的信', openHint: '按「收信」用 LINE 開啟就能拆開，不用填任何資料', receiveLetter: '收信', ownLetter: '這是你寫的信', recipientOpened: '・對方已收信 🕊️', recipientPending: '・對方還沒收信', receivedSuccess: '🕊️ 收信成功！', alreadyReceived: '你已經收過這封信了', writerPhoto: '寫信人附上的照片', replyTo: '✉️ 回信給 {name}', passLove: '🕊️ 繼續把愛傳下去', passLoveHint: '「繼續把愛傳下去」：寫一封新的信給另一個人。' });
+Object.assign(I18N.en, { letterMissing: 'This letter could not be found. It may have been deleted.', letterFor: 'A letter for {name}', openHint: 'Open with LINE to receive this letter. No information is required.', receiveLetter: 'Receive letter', ownLetter: 'You wrote this letter', recipientOpened: ' · Recipient has opened it 🕊️', recipientPending: ' · Recipient has not opened it', receivedSuccess: '🕊️ Letter received!', alreadyReceived: 'You have already received this letter', writerPhoto: 'Photo attached by the writer', replyTo: '✉️ Reply to {name}', passLove: '🕊️ Pass the love on', passLoveHint: 'Write a new letter to someone else to pass the love on.' });
+Object.assign(I18N.zh, { editProfile: '✏️ 編輯我的資料', cancel: '取消', lineName: 'LINE 名稱', noProfile: '目前沒有你的資料。', viewWritten: '查看我寫過的信', viewReceived: '查看我收過的信', writeLetter: '我要寫信', sharedDevice: '用公用電腦或別人的手機？用完記得登出，下一個人就看不到你的資料。登出不會刪掉你的資料，下次登入就回來。', deleteProfileHint: '刪除後，你的姓名手機、你寫的信（含照片連結）與收信紀錄都會刪掉，下次使用要重新填寫。', deleteProfile: '刪除我的資料', profileWarning: '改了姓名之後，別人用舊名字「{name}」寫給你的信會拆不開，要請他用新名字再寄。你寫過的信，署名會一起改成新名字。', myActivities: '我參加過的活動', goWrite: '去寫信 ›', viewMyLetters: '看我的信 ›' });
+Object.assign(I18N.en, { editProfile: '✏️ Edit my profile', cancel: 'Cancel', lineName: 'LINE name', noProfile: 'No profile found.', viewWritten: 'View letters I wrote', viewReceived: 'View letters I received', writeLetter: 'Write a letter', sharedDevice: 'Using a shared computer or someone else’s phone? Log out when finished to keep your information private. Your data will be available when you sign in again.', deleteProfileHint: 'Deleting removes your name and mobile number, letters you wrote (including photo links), and received-letter history. You will need to register again.', deleteProfile: 'Delete my data', profileWarning: 'After changing your name, letters addressed to your old name “{name}” cannot be opened. Ask the writer to send them again using your new name. The signatures on your letters will also change.', myActivities: 'Activities I joined', goWrite: 'Write a letter ›', viewMyLetters: 'View my letters ›' });
+Object.assign(I18N.zh, { mineActivity: '我在「{name}」寫的信', allActivities: '看全部活動寫過的信 ›', writtenCount: '你已寫信給 {n} 位', writtenEmpty: '你還沒寫過信。從活動的寫信入口寫第一封吧。', receivedCount: '你收過 {n} 封信，來自 {count} 位', receivedEmpty: '還沒有收過信。別人寫給你的信，你按「收信」拆開後就會出現在這裏。', noLetters: '還沒有信件', fromName: '來自 {name}', writtenAt: '寫於', receivedAt: '收於', activity: '活動', recipientOpenedChip: '對方已收信 🕊️', sent: '已送出', continueEdit: '未送出・繼續編輯 ›', openRead: '打開看 ›', backReceived: '‹ 我收過的信', backWritten: '‹ 我寫過的信', letterBy: '{name} 寫給你的信', receivedOn: '・你在 {name} 收信', sentPending: '・已送出，對方還沒收信', notSent: '・還沒送出' });
+Object.assign(I18N.en, { mineActivity: 'Letters I wrote in {name}', allActivities: 'View letters from all activities ›', writtenCount: 'You have written to {n} people', writtenEmpty: 'You have not written any letters yet. Open an activity to write your first.', receivedCount: 'You received {n} letters from {count} people', receivedEmpty: 'No letters received yet. Letters appear here after you open them.', noLetters: 'No letters yet', fromName: 'From {name}', writtenAt: 'Written', receivedAt: 'Received', activity: 'Activity', recipientOpenedChip: 'Opened 🕊️', sent: 'Sent', continueEdit: 'Unsent · Continue editing ›', openRead: 'Open ›', backReceived: '‹ Letters I received', backWritten: '‹ Letters I wrote', letterBy: 'A letter from {name}', receivedOn: ' · Received {name}', sentPending: ' · Sent, not yet opened', notSent: ' · Not sent' });
+Object.assign(I18N.zh, { backActivities: '‹ 我的流通神聖的愛活動', activityAdmin: '活動後台', loadingActivity: '正在載入活動後台…信件多的活動要等幾秒', lettersLabel: '信件', circulated: '神聖的愛流通成功', awaiting: '待收信', shareWriting: '發寫信入口到群組', writeToo: '我也寫一封', filter: '篩選', all: '全部', privacyNote: '🔒 信件內容使用者可見。這裏只顯示誰寫給誰、是否已送出與收信。', selectLettersHint: '點信件可展開；要一次刪除多封，按「選取」', notOpened: '未收信', unsentShort: '未送出', deleteLetter: '刪除這封信', emptyFilter: '這裏沒有信', emptyActivity: '還沒有人寫信。把寫信入口發到群組吧！', saveTemplate: '存成範本', stopWriting: '停止寫信', reopenWriting: '重新開放寫信', deleteActivity: '刪除活動', selectedLetters: '已選 {n} 封', openedByAt: '{name} 於 {count} 收信', wroteOn: '寫於 {name}' });
+Object.assign(I18N.en, { backActivities: '‹ My activities', activityAdmin: 'Manage activity', loadingActivity: 'Loading activity… Activities with many letters may take a few seconds.', lettersLabel: 'Letters', circulated: 'Divine love circulated', awaiting: 'Not opened', shareWriting: 'Share writing link to group', writeToo: 'Write a letter', filter: 'Filter', all: 'All', privacyNote: '🔒 Letter contents are visible to users. Here you can see the sender, recipient, and delivery status.', selectLettersHint: 'Select a letter to expand it. Choose Select to delete multiple letters.', notOpened: 'Not opened', unsentShort: 'Not sent', deleteLetter: 'Delete letter', emptyFilter: 'No letters here', emptyActivity: 'No letters yet. Share the writing link with a group!', saveTemplate: 'Save as template', stopWriting: 'Stop writing', reopenWriting: 'Reopen writing', deleteActivity: 'Delete activity', selectedLetters: '{n} letters selected', openedByAt: 'Opened by {name} on {count}', wroteOn: 'Written {name}' });
+Object.assign(I18N.zh, { recipients: '收信人名單（{n} 人）', copy: '複製', screenshot: '截圖', rosterInfo: '已送出信件的不重複收信人，與「已有 {n} 人收到關心」相同。其中 {count} 人已收信。只列名字與封數，不含信件內容。', rosterEmpty: '還沒有已送出的收信人。送出後會列在這裏，不含信件內容。', noRecipients: '還沒有已送出的收信人', coManagers: '共同管理者（{n}）', coDescription: '共同管理者和建立者一樣可以看後台、編輯活動、停止或重新開放寫信、刪除信件；看不到信件內容。只有活動建立者可以新增或移除共同管理者，以及刪除活動。', remove: '移除', noCoManagers: '還沒有共同管理者', coCandidates: '點選名字即可新增。名單來自這個活動裏已經寫信或已經收信的人。', noCandidates: '目前沒有可新增的人', coUnopened: '還沒打開信的收信人還不能新增（尚未連結 LINE 帳號）。', coCreatorOnly: '只有活動建立者可以新增或移除共同管理者。', viaWrote: '寫過信', viaReceived: '已收信', viaBoth: '寫過信・已收信', rosterOpened: '已收信', rosterPending: '已送出未收', rosterMixed: '已收信 {n}、已送出未收 {count}', rosterLine: '{n} 封・{name}' });
+Object.assign(I18N.en, { recipients: 'Recipients ({n})', copy: 'Copy', screenshot: 'Save image', rosterInfo: 'Distinct recipients of sent letters: {n} people received care, and {count} have opened a letter. Only names and letter counts are shown.', rosterEmpty: 'Sent letter recipients will appear here. Letter contents are not included.', noRecipients: 'No sent letter recipients yet', coManagers: 'Co-managers ({n})', coDescription: 'Co-managers can view the activity, edit it, stop or reopen writing, and delete letters. They cannot see letter contents. Only the creator can add or remove co-managers or delete the activity.', remove: 'Remove', noCoManagers: 'No co-managers yet', coCandidates: 'Select a name to add a co-manager. This list contains people who wrote or received letters in this activity.', noCandidates: 'No one available to add', coUnopened: 'Recipients who have not opened a letter cannot yet be added because their LINE account is not linked.', coCreatorOnly: 'Only the creator can add or remove co-managers.', viaWrote: 'Wrote a letter', viaReceived: 'Received a letter', viaBoth: 'Wrote and received', rosterOpened: 'Opened', rosterPending: 'Sent, not opened', rosterMixed: 'Opened: {n}, not opened: {count}', rosterLine: '{n} letters · {name}' });
+Object.assign(I18N.zh, { templateName: '範本名稱', templateInfo: '範本只存活動名稱、說明、信紙主題、封面圖片和按鈕文字；不含截止時間、信件、收信人或名單。', templateShare: '分享給所有建立活動的人', templatePrivacy: '分享前請確認說明裏沒有個人資料（電話、地址等）。', startTemplate: '📋 從範本開始（點一下套用）', templateDelete: '刪除範本', myShared: '我的・已分享', myTemplate: '我的', sharedBy: '共享・{name}' });
+Object.assign(I18N.en, { templateName: 'Template name', templateInfo: 'A template saves the activity name, description, stationery, cover image and button text. It does not include deadlines, letters, recipients or lists.', templateShare: 'Share with everyone creating activities', templatePrivacy: 'Before sharing, check that the description contains no personal information such as phone numbers or addresses.', startTemplate: '📋 Start from a template', templateDelete: 'Delete template', myShared: 'Mine · shared', myTemplate: 'Mine', sharedBy: 'Shared · {name}' });
+Object.assign(I18N.zh, { copyAlt: '好友清單裏找不到對方？對方可能在 LINE 關掉了「外部應用程式存取」。可以複製收信連結，到和他的聊天室貼上。', copyLetterLink: '🔗 複製收信連結', letterSent: '信送出了！', letterSaved: '信已存好，還沒送出', sentHint: '等「{name}」按下收信，就算神聖的愛流通成功。', savedHint: '按下面的按鈕，選擇要傳給哪位朋友或群組。', sendAgain: '再傳給其他人', chooseSend: '選擇朋友或群組送出', writeAnother: '再寫一封' });
+Object.assign(I18N.en, { copyAlt: 'Cannot find the recipient in your friends list? They may have disabled external app access in LINE. Copy the link and paste it into your chat with them.', copyLetterLink: '🔗 Copy letter link', letterSent: 'Letter sent!', letterSaved: 'Letter saved, but not sent yet', sentHint: 'When {name} opens the letter, the divine love has circulated.', savedHint: 'Choose a friend or group to send the letter.', sendAgain: 'Send to someone else', chooseSend: 'Choose a friend or group', writeAnother: 'Write another letter' });
+Object.assign(I18N.zh, { installIntro: '把平台放到手機桌面，像 App 一樣一點就開。', alreadyInstalled: '已經安裝好了，從桌面的圖示打開即可。', installButton: '安裝到手機桌面', installLogin: '第一次從桌面打開時，會請你用 LINE 帳號登入一次。', openPlatform: '前往平台', iosStep1: '用 Safari 開啟這個頁面', iosStep2: '點下方的「分享」按鈕', iosStep3: '往下滑，點「加入主畫面」', iosStep4: '按右上角「新增」', androidStep1: '點上面的「安裝到手機桌面」', androidStep2: '如果沒有反應：點瀏覽器右上角「⋮」選單', androidStep3: '選「安裝應用程式」或「加到主畫面」', newVersion: '有新版本', refresh: '重新整理' });
+Object.assign(I18N.en, { installIntro: 'Add the platform to your home screen for quick access like an app.', alreadyInstalled: 'Already installed. Open it from your home screen.', installButton: 'Install on home screen', installLogin: 'The first time you open it from your home screen, sign in with LINE.', openPlatform: 'Open platform', iosStep1: 'Open this page in Safari', iosStep2: 'Tap the Share button below', iosStep3: 'Scroll down and tap Add to Home Screen', iosStep4: 'Tap Add at the top right', androidStep1: 'Tap Install on home screen above', androidStep2: 'If nothing happens, open the browser menu (⋮)', androidStep3: 'Choose Install app or Add to Home screen', newVersion: 'A new version is available', refresh: 'Refresh' });
+Object.assign(I18N.zh, { confirmCoAdd: '確定新增「{name}」為共同管理者？', confirmCoRemove: '確定移除「{name}」？', person: '這位', confirmDeleteAct: '確定刪除？{n} 封信會一起刪掉', confirmDeleteLetters: '確定刪除這 {n} 封信？刪了無法復原', deletedLetters: '已刪除 {n} 封信', deletedActivities: '已刪除 {n} 個活動', confirmDeleteActivities: '確定刪除 {n} 個活動？{name}', deleteIncluded: '裏面 {n} 封信也會一起刪掉', irreversible: '刪了無法復原', savedTemplate: '已存成範本「{name}」，建立新活動時可以套用', appliedTemplate: '已套用範本「{name}」，可以再修改', renamed: '已改成「{name}」' });
+Object.assign(I18N.en, { confirmCoAdd: 'Confirm adding {name} as a co-manager?', confirmCoRemove: 'Confirm removal of {name}?', person: 'this person', confirmDeleteAct: 'Confirm deletion? {n} letters will also be deleted.', confirmDeleteLetters: 'Delete these {n} letters? This cannot be undone.', deletedLetters: '{n} letters deleted', deletedActivities: '{n} activities deleted', confirmDeleteActivities: 'Delete {n} activities? {name}', deleteIncluded: '{n} letters will also be deleted.', irreversible: 'This cannot be undone.', savedTemplate: 'Template “{name}” saved for use in new activities.', appliedTemplate: 'Template “{name}” applied. You can edit it.', renamed: 'Name changed to “{name}”' });
+Object.assign(I18N.zh, { registeredTotal: '共 {n} 人已登記', registeredAt: '登記於 {name}', noRegistrations: '還沒有人登記', noPermission: '沒有權限', overviewPermission: '只有網站總管理者可以看登記總覽。', outdatedBackend: '後端尚未更新', loadFailed: '讀取失敗', overviewUnavailable: '後端尚未更新，暫時看不到登記總覽。', receivedUnavailable: '後端尚未更新，暫時看不到收過的信。' });
+Object.assign(I18N.en, { registeredTotal: '{n} people registered', registeredAt: 'Registered {name}', noRegistrations: 'No registrations yet', noPermission: 'Access denied', overviewPermission: 'Only the site administrator can view the registration overview.', outdatedBackend: 'Backend update required', loadFailed: 'Could not load', overviewUnavailable: 'The registration overview is unavailable until the backend is updated.', receivedUnavailable: 'Received letters are unavailable until the backend is updated.' });
+Object.assign(I18N.zh, { verseDisplay: '📖 我想送給你的聖經經文', verifyIdentity: '寫信前先核對身份', verifyHint: '收信的人會看到你的名字。為了確認信真的是你本人寫的、讓對方安心拆信，第一次寫信請填姓名和手機（只要填一次）。', verseCategories: '經文分類', verseGreetings: '問候', verseBlessing: '祝福', verseGospel: '福音', verseShepherd: '牧養', verseComfort: '安慰', verseSupply: '供應', verseLove: '愛', verseThanks: '感恩', verseBirthday: '生日・新年', verseGraduation: '畢業・前途', verseDistance: '思念・遠方', verseChurch: '召會生活', verseOther: '其他', writeNew: '‹ 改寫一封新的信', cancelEdit: '‹ 取消修改', resumeFor: '繼續寫給「{name}」的信', editFor: '修改寫給「{name}」的信', resumeNote: '📝 你在這個活動還有一封信沒送出，先幫你打開接著寫。改好後按「儲存並送出」，選擇要傳給哪位朋友或群組。', unsentNote: '📝 這封信還沒送出。改好後按「儲存並送出」，選擇要傳給哪位朋友或群組。' });
+Object.assign(I18N.en, { verseDisplay: '📖 A Bible verse for you', verifyIdentity: 'Verify your identity before writing', verifyHint: 'The recipient will see your name. To verify that the letter is from you, enter your name and mobile number the first time you write.', verseCategories: 'Verse categories', verseGreetings: 'Greetings', verseBlessing: 'Blessing', verseGospel: 'The gospel', verseShepherd: 'Shepherding', verseComfort: 'Comfort', verseSupply: 'Supply', verseLove: 'Love', verseThanks: 'Thanksgiving', verseBirthday: 'Birthday and New Year', verseGraduation: 'Graduation and future', verseDistance: 'Missing you and distance', verseChurch: 'The church life', verseOther: 'Other', writeNew: '‹ Write a new letter', cancelEdit: '‹ Cancel editing', resumeFor: 'Continue writing to {name}', editFor: 'Edit letter to {name}', resumeNote: '📝 You have an unsent letter in this activity. It is open for you to continue. When finished, choose Save and send, then select a friend or group.', unsentNote: '📝 This letter is unsent. When finished, choose Save and send, then select a friend or group.' });
+Object.assign(I18N.zh, { cardBrand: '✉️ 流通神聖的愛圖卡', forwardOthers: '轉傳給其他群組或朋友', forwardLetter: '把這封給「{name}」的信轉傳出去', forwardActivity: '轉傳「{name}」的寫信入口', chooseFriends: '選擇朋友或群組', activityMissing: '找不到這個流通神聖的愛活動。', shortLetterMissing: '找不到這封信。', coverAlt: '封面圖片' });
+Object.assign(I18N.en, { cardBrand: '✉️ Circulating the Divine Love', forwardOthers: 'Share again', forwardLetter: 'Forward the letter for {name}', forwardActivity: 'Forward the writing link for {name}', chooseFriends: 'Choose friends or a group', activityMissing: 'This activity could not be found.', shortLetterMissing: 'This letter could not be found.', coverAlt: 'Cover image' });
+Object.assign(I18N.zh, { coverInvalid: '圖片網址要是 https:// 開頭的完整網址。', coverFailed: '這張圖片打不開，請換一個網址或改用上傳。', removeCover: '移除封面圖片', imageUploading: '圖片上傳中…', uploadFailed: '上傳失敗：{name}' });
+Object.assign(I18N.en, { coverInvalid: 'Enter a complete image URL beginning with https://.', coverFailed: 'This image could not be opened. Try another URL or upload an image.', removeCover: 'Remove cover image', imageUploading: 'Uploading image…', uploadFailed: 'Upload failed: {name}' });
+Object.assign(I18N.zh, { selectAll: '☐ 全選', deselectAll: '☑ 取消全選', selectedActivities: '已選 {n} 個活動', deletePermission: '只有活動建立者（或網站總管理者）能刪除；別人建立的活動不能勾選。' });
+Object.assign(I18N.en, { selectAll: '☐ Select all', deselectAll: '☑ Deselect all', selectedActivities: '{n} activities selected', deletePermission: 'Only the activity creator or site administrator can delete an activity. Activities created by others cannot be selected.' });
+Object.assign(I18N.zh, { activityGone: '找不到這個流通神聖的愛活動，可能已經被刪除。', activityEnded: '這個流通神聖的愛活動已經截止寫信了。', activityStopped: '主辦人已經停止這個活動的寫信。', reopenLine: '請關閉後從 LINE 重新開啟一次。', fontLoading: '正在下載「{name}」…（只要第一次）' });
+Object.assign(I18N.en, { activityGone: 'This activity could not be found. It may have been deleted.', activityEnded: 'The writing deadline for this activity has passed.', activityStopped: 'The organizer has stopped writing for this activity.', reopenLine: 'Close this page and reopen it from LINE.', fontLoading: 'Downloading {name}… (first use only)' });
+Object.assign(I18N.zh, { imageDialog: '存成圖片', imageTip: '長按下面的圖片，選「儲存圖片」或「加入照片」，就會存到手機相簿。', shareSave: '分享／儲存', download: '下載', close: '關閉' });
+Object.assign(I18N.en, { imageDialog: 'Save image', imageTip: 'Press and hold the image, then choose Save Image or Add to Photos to save it to your device.', shareSave: 'Share or save', download: 'Download', close: 'Close' });
+Object.assign(I18N.zh, { flexLetter: '✉️ 有一封給 {name} 的信', flexLetterBrand: '流通神聖的愛信', flexLetterHint: '給你的悄悄話，按「收信」拆開', forwardFriend: '轉傳給其他朋友', shareFailed: '傳送失敗：{name}' });
+Object.assign(I18N.en, { flexLetter: '✉️ A letter for {name}', flexLetterBrand: 'Circulating the Divine Love', flexLetterHint: 'A personal message for you. Select Receive letter to open it.', forwardFriend: 'Forward to a friend', shareFailed: 'Could not send: {name}', paperDefaultButton: 'Write a letter' });
+Object.assign(I18N.zh, { rosterSummary: '收信人名單（{n} 人），其中 {count} 人已收信', rosterEmptyExport: '（還沒有已送出的收信人）', rosterLineOne: '{n} 封・{name}', rosterFile: '收信人名單', copyLetterMessage: '💌 有一封給「{name}」的信（{count}）\n點這裏收信：{url}', installHelp: '請依照下面的步驟，從瀏覽器選單安裝', installed: '安裝完成，可以從桌面打開了', updateFailed: '無法更新：{name}', detailIncomplete: '活動資料讀取不完整，請稍後再試一次（{name}）' });
+Object.assign(I18N.en, { rosterSummary: 'Recipients: {n}; opened: {count}', rosterEmptyExport: '(No sent letter recipients yet)', rosterLineOne: '{n} letter · {name}', rosterFile: 'Recipients', copyLetterMessage: '💌 A letter for {name} ({count})\nOpen it here: {url}', installHelp: 'Follow the steps below to install from your browser menu.', installed: 'Installed. You can open it from your home screen.', updateFailed: 'Could not update: {name}', detailIncomplete: 'Activity data is incomplete. Please try again later ({name}).' });
+Object.assign(I18N.zh, { overviewExport: '登記總覽（{n} 人）', overviewColumns: '姓名\t手機\tLINE名稱\t寫過\t收過\t登記時間', overviewCopied: '已複製登記總覽' });
+Object.assign(I18N.en, { overviewExport: 'Registration overview ({n})', overviewColumns: 'Name\tMobile number\tLINE name\tWritten\tReceived\tRegistered', overviewCopied: 'Registration overview copied' });
 const BACKEND_ERRORS_EN = {
   "上一次的送出還在處理中，請稍候再試": "The previous request is still processing. Please try again shortly.",
   "只有活動建立者可以做這個動作": "Only the activity creator can do this.",
@@ -436,8 +484,17 @@ const BACKEND_ERRORS_EN = {
   "這組姓名和手機已經綁定另一個 LINE 帳號，請聯絡主辦人": "This name and mobile number are linked to another LINE account. Contact the organizer.",
   "還沒有你的登記資料，請先寫一封信或收一次信完成登記": "No registration was found. Write or receive a letter first."
 };
+Object.assign(BACKEND_ERRORS_EN, {
+  '確定登出？再按一次': 'Confirm log out? Press again', '確定登出？': 'Confirm log out?', '確定刪除？': 'Confirm deletion?', '刪除？': 'Delete?', '確定刪除？刪了無法復原': 'Confirm deletion? This cannot be undone.', '再按一次確定刪除': 'Press again to confirm deletion',
+  '已刪除這封信': 'Letter deleted', '已儲存修改': 'Changes saved', '已儲存': 'Saved', '已刪除': 'Deleted', '已刪除範本': 'Template deleted', '已刪除你的資料': 'Your data was deleted', '已取消': 'Cancelled', '已取消安裝': 'Installation cancelled', '已移除': 'Removed', '已不在名單中': 'Already removed', '已新增共同管理者': 'Co-manager added', '已經是共同管理者': 'Already a co-manager',
+  '請填寫姓名': 'Enter your name', '請填寫完整手機號碼': 'Enter your complete mobile number', '圖片還在上傳，請稍等一下': 'The image is still uploading. Please wait.', '無法複製，請再試一次': 'Could not copy. Please try again.', '無法複製，請手動選取文字': 'Could not copy. Select the text manually.', '已複製收信人名單': 'Recipient list copied', '已複製信的文字': 'Letter text copied', '已存成圖片': 'Image saved', '已打開分享': 'Share menu opened', '無法產生圖片': 'Could not create image', '找不到信紙': 'Stationery not found', '找不到這封信': 'Letter not found', '先寫一些話，再存成圖片': 'Write a message before saving an image.', '無法讀取這張照片': 'Could not read this photo', '截圖工具載入失敗': 'Could not load the screenshot tool', '截圖工具載入失敗，請再試一次': 'Could not load the screenshot tool. Please try again.',
+  '找不到這個活動，可能已經被刪除': 'Activity not found. It may have been deleted.',
+  'LINE 元件載入失敗，請重新整理': 'Could not load LINE. Refresh the page.', '目前沒有網路連線，請連上網路後再試一次': 'You are offline. Connect to the internet and try again.', '連線不穩，請稍後再試一次': 'Connection unavailable. Please try again later.', '登入已過期，正在重新登入': 'Your session expired. Signing in again.', '需要先登入 LINE 一次': 'Sign in to LINE first.', '無法開啟選單，請確認 LIFF 已開啟 Share target picker': 'Could not open the menu. Check that the LIFF share target picker is enabled.', '預覽模式：正式版會在這裏跳出朋友／群組選單': 'Preview mode: the live app opens a friends or groups menu here.', '信已送出': 'Letter sent', '已發到群組': 'Shared to the group',
+  '已複製收信連結，到和對方的聊天室貼上就可以了': 'Letter link copied. Paste it into your chat with the recipient.', '已打開分享，可以存到手機或傳給朋友': 'Share menu opened. Save to your device or send to a friend.', '這個瀏覽器不能直接分享，請長按圖片儲存': 'This browser cannot share directly. Press and hold the image to save it.', '已儲存修改，還是同一封信。已送出的信封仍是原本的名字，對方一樣能拆開': 'Changes saved to the same letter. The sent envelope retains the original name and can still be opened.'
+});
 const translateBackendError = message => language === 'en' ? (BACKEND_ERRORS_EN[message] || message) : message;
 const t = key => I18N[language][key] ?? I18N.zh[key] ?? key;
+const formatI18n = (key, values = {}) => t(key).replace(/\{(\w+)\}/g, (_, k) => String(values[k] ?? ''));
 const paperGroupKey = { daily: 'paperDaily', festival: 'paperFestival', season: 'paperSeason', scene: 'paperScene', church: 'paperChurch' };
 const fontTagKey = { serif: 'fontDefault', wenkai: 'fontAdult', luoyan: 'fontYoung', naikai: 'fontChild', huninn: 'fontCute' };
 
@@ -447,13 +504,22 @@ if (language !== 'zh' && language !== 'en') language = /^en/i.test(navigator.lan
 function applyLanguage() {
   document.documentElement.lang = language === 'en' ? 'en' : 'zh-Hant';
   document.title = I18N[language].title;
-  document.querySelectorAll('[data-i18n]').forEach(el => { const value = I18N[language][el.dataset.i18n]; if (value != null) el.textContent = value; });
+  document.querySelectorAll('[data-i18n]').forEach(el => { if (el.dataset.busy) { el.textContent = t('processing'); return; } const value = I18N[language][el.dataset.i18n]; if (value != null) el.textContent = value; });
+  document.querySelectorAll('[data-busy]').forEach(el => { el.textContent = t('processing'); });
+  document.querySelectorAll('[data-lcopy-zh]').forEach(el => { el.dataset.lcopy = el.dataset[language === 'en' ? 'lcopyEn' : 'lcopyZh']; });
+  document.querySelectorAll('[data-activity-count]').forEach(el => { const bits = []; if (+el.dataset.written) bits.push(language === 'en' ? `Wrote ${el.dataset.written}` : `寫了 ${el.dataset.written} 封`); if (+el.dataset.received) bits.push(language === 'en' ? `Received ${el.dataset.received}` : `收到 ${el.dataset.received} 封`); if (el.dataset.last) bits.push(el.dataset.last); el.textContent = bits.join('・'); });
+  document.querySelectorAll('[data-display-date]').forEach(el => { el.textContent = sigDate(el.dataset.displayDate); });
+  document.querySelectorAll('[data-roster-total]').forEach(el => { const opened = Number(el.dataset.rosterOpened), unopened = Number(el.dataset.rosterUnopened); const status = !unopened ? t('rosterOpened') : !opened ? t('rosterPending') : t('rosterMixed').replace('{n}', opened).replace('{count}', unopened); el.textContent = t(Number(el.dataset.rosterTotal) === 1 ? 'rosterLineOne' : 'rosterLine').replace('{n}', el.dataset.rosterTotal).replace('{name}', status); });
+  document.querySelectorAll('[data-profile-count]').forEach(el => { el.textContent = language === 'en' ? `Written: ${el.dataset.sent} · Received: ${el.dataset.received}` : `寫過 ${el.dataset.sent} 封信・收過 ${el.dataset.received} 封信`; });
+  document.querySelectorAll('[data-i18n-template]').forEach(el => { el.textContent = t(el.dataset.i18nTemplate).replace(/\{(name|n|count)\}/g, (_, key) => el.dataset[key] || ''); });
   document.querySelectorAll('[data-paper-option]').forEach(el => { const p = paperOf(el.dataset.paperOption); el.textContent = `${p.sym} ${t(el.dataset.paperOption)}`; });
   document.querySelectorAll('[data-default-button-hint]').forEach(el => { el.textContent = t('defaultButtonHint').replace('{button}', t('paperDefaultButton')); });
   document.querySelectorAll('[data-i18n-count]').forEach(el => { const n = Number(el.dataset.count); el.textContent = language === 'en' ? (el.dataset.i18nCount === 'writers' ? `${n} ${n === 1 ? 'person has' : 'people have'} written` : `${n} ${n === 1 ? 'person has' : 'people have'} received care`) : (el.dataset.i18nCount === 'writers' ? `已有 ${n} 人寫信` : `已有 ${n} 人收到關心`); });
+  for (const attr of ['placeholder', 'title', 'aria-label']) document.querySelectorAll(`[data-i18n-${attr}]`).forEach(el => { const value = I18N[language][el.getAttribute(`data-i18n-${attr}`)]; if (value != null) el.setAttribute(attr, value); });
   document.querySelectorAll('[data-i18n-attr]').forEach(el => { el.dataset.i18nAttr.split(',').forEach(pair => { const [attr, key] = pair.split(':'); if (I18N[language][key] != null) el.setAttribute(attr, I18N[language][key]); }); });
 }
 function toggleLanguage() {
+  document.querySelectorAll('.armed').forEach(btn => { if (btn._armOriginal != null) btn.innerHTML = btn._armOriginal; delete btn._armOriginal; delete btn._armToken; btn.classList.remove('armed'); });
   language = language === 'zh' ? 'en' : 'zh';
   try { localStorage.setItem('lang', language); } catch (_) {}
   applyLanguage();
@@ -479,16 +545,16 @@ const shareUrl = id => `${liffBase}?share=${encodeURIComponent(id)}`;
 const STATE_TEXT = { open: '開放寫信', ended: '已截止', closed: '已停止' };
 const stateChip = s => `<span class="chip ${s}" data-i18n="${{open: 'stateOpen', ended: 'stateEnded', closed: 'stateClosed'}[s] || ''}">${STATE_TEXT[s] || ''}</span>`;
 /** 信末署名下的日期：一律「2026年11月11日」（含年份、不含時間）。舊信也用存好的寫信時間換算 */
-const sigDate = t => {
+const sigDate = (t, lang = language) => {
   if (t instanceof Date) t = `${t.getFullYear()}/${t.getMonth() + 1}/${t.getDate()}`;
   const m = /^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/.exec(String(t || ''));
-  return m ? `${m[1]}年${+m[2]}月${+m[3]}日` : String(t || '');
+  return m ? (lang === 'en' ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : `${m[1]}年${+m[2]}月${+m[3]}日`) : String(t || '');
 };
 const shortTime = s => { const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s || ''); return m ? `${+m[2]}/${+m[3]} ${m[4]}:${m[5]}` : ''; };
 
 let toastTimer;
 function toast(msg) {
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  const t = $('toast'); t.textContent = translateBackendError(msg); t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
 }
 
@@ -782,16 +848,17 @@ let VERSES = VERSE_REFS;
 /** 試算表裡經文欄還空著的（例如還沒執行 resetVerseRefs），用內建的恢復本補上 */
 const withText = list => list.map(v => v.text ? v : { ...v, text: (VERSE_REFS.find(x => x.ref === v.ref) || {}).text || '' });
 /** 經文分類的順序（寫信祝福常用的在前）；試算表自訂的分類排在後面 */
+const verseCatKey = { '問候': 'verseGreetings', '祝福': 'verseBlessing', '福音': 'verseGospel', '牧養': 'verseShepherd', '安慰': 'verseComfort', '供應': 'verseSupply', '愛': 'verseLove', '感恩': 'verseThanks', '生日・新年': 'verseBirthday', '畢業・前途': 'verseGraduation', '思念・遠方': 'verseDistance', '召會生活': 'verseChurch', '其他': 'verseOther' };
 const VERSE_CATS = ['問候', '祝福', '福音', '牧養', '安慰', '供應', '愛', '感恩', '生日・新年', '畢業・前途', '思念・遠方', '召會生活'];
 function versePicks(vref) {
   const catOf = v => v.cat || '其他';
   const cats = [...VERSE_CATS.filter(c => VERSES.some(v => catOf(v) === c)), ...new Set(VERSES.map(catOf).filter(c => !VERSE_CATS.includes(c)))];
   const sel = VERSES.find(v => v.ref === vref), cur = sel ? catOf(sel) : cats[0];
-  return `<div class="vp-tabs" role="tablist" aria-label="經文分類">${cats.map(c => `<button type="button" role="tab" data-vtab="${esc(c)}" aria-selected="${c === cur}">${esc(c)}${sel && c === cur ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`).join('')}</div>` +
+  return `<div class="vp-tabs" role="tablist" aria-label="經文分類" data-i18n-attr="aria-label:verseCategories">${cats.map(c => `<button type="button" role="tab" data-vtab="${esc(c)}" aria-selected="${c === cur}"><span ${verseCatKey[c] ? `data-i18n="${verseCatKey[c]}"` : ''}>${esc(c)}</span>${sel && c === cur ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`).join('')}</div>` +
     cats.map(c => `<div class="vg" data-vcat="${esc(c)}" role="tabpanel" ${c === cur ? '' : 'hidden'}>${VERSES.map((v, i) => catOf(v) === c ? `<button type="button" data-v="${i}" aria-pressed="${v.ref === vref}">${esc(v.ref)}</button>` : '').join('')}</div>`).join('');
 }
 const loadVerses = () => api('verses').then(r => { if (r.verses && r.verses.length) VERSES = withText(r.verses); }).catch(() => {});
-const verseShow = l => l.vref || l.vtext ? `<div class="verse-show"><div class="ref">📖 我想送給你的聖經經文${l.vref ? '：' + esc(l.vref) : ''}</div>${l.vtext ? `<div class="vt">${esc(l.vtext)}</div>` : ''}</div>` : '';
+const verseShow = l => l.vref || l.vtext ? `<div class="verse-show"><div class="ref"><span data-i18n="verseDisplay">📖 我想送給你的聖經經文</span>${l.vref ? '：' + esc(l.vref) : ''}</div>${l.vtext ? `<div class="vt">${esc(l.vtext)}</div>` : ''}</div>` : '';
 
 /* ================= 預覽模式用的假資料 ================= */
 const demo = {
@@ -1067,7 +1134,7 @@ async function logout() {
 }
 
 function loggedOutView() {
-  view(`<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁"><img src="img/in-christ.svg" alt=""><h1>流通神聖的愛圖卡</h1></a></header>
+  view(`<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a></header>
     <div class="card center" style="margin-top:24px">
       <div class="big-emoji">👋</div>
       <h2>已經登出</h2>
@@ -1188,14 +1255,14 @@ async function main() {
     if (route === 'overview') return overviewFlow();
     return homeFlow(pre);
   } catch (e) {
-    view(`${topHtml()}<div class="card center"><p>${esc(e.message)}</p><p class="muted small">請關閉後從 LINE 重新開啟一次。</p></div>`);
+    view(`${topHtml()}<div class="card center"><p>${esc(translateBackendError(e.message))}</p><p class="muted small" data-i18n="reopenLine">請關閉後從 LINE 重新開啟一次。</p></div>`);
   }
 }
 
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.25.1';
+const APP_VERSION = '1.26.0';
 const APP_DATE = '2026/12/02';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver" id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
@@ -1211,8 +1278,8 @@ const GUIDES = {
     ['📤', '按一次，等它送出', '按「儲存並送出」一次就好，請等它處理完。選好朋友或群組後，對方會收到只寫著「To. 他名字」的信封（信封上不顯示人數；「已有 XX 人寫信」「已有 XX 人收到關心」只出現在寫信入口圖卡）。', [['gold', '儲存並送出']]],
     ['🕊️', '收信＝神聖的愛流通成功', '對方按「收信」並登入就能拆信。你寫的信列在頁面下方，可以重新送出；對方收信前可以編輯或刪除。信件內容：寫信的人看得到自己寫的，收信人拆開後看得到那封，網站總管理者看得到全部；活動建立者與共同管理者只看得到誰寫給誰，看不到內容。', [['gold', '收信'], ['ghost', '編輯'], ['danger', '刪除']]],
     ['📷', '信紙存成圖片', '拆開的信、我寫過的信、寫信頁的信紙下方都有「存成圖片」。按一下就把信紙存成 PNG 圖片，可以存到手機相簿或分享給朋友（只有信紙，不含畫面其他部分）。', [['ghost', '📷 存成圖片']]],
-    ['💌', '我收過的信', '首頁最下面有「我收過的信」，「我的個人資料」裡也找得到。別人寫給你、你按「收信」拆開過的信都會留在這裡，可以再打開來看、存成圖片或回信。', [['ghost', '我收過的信']]],
-    ['📜', '我寫過的信', '首頁最下面有「我寫過的信」，「我的個人資料」裡也可以查看，並列出你在各個活動寫給過誰、是否已送出或對方已收信。在個人資料頁按「我要寫信」，會回到進行中的活動繼續寫。', [['ghost', '查看我寫過的信'], ['gold', '我要寫信']]],
+    ['💌', '我收過的信', '首頁最下面有「我收過的信」，「我的個人資料」裏也找得到。別人寫給你、你按「收信」拆開過的信都會留在這裏，可以再打開來看、存成圖片或回信。', [['ghost', '我收過的信']]],
+    ['📜', '我寫過的信', '首頁最下面有「我寫過的信」，「我的個人資料」裏也可以查看，並列出你在各個活動寫給過誰、是否已送出或對方已收信。在個人資料頁按「我要寫信」，會回到進行中的活動繼續寫。', [['ghost', '查看我寫過的信'], ['gold', '我要寫信']]],
   ],
   host: [
     ['📮', '建立流通神聖的愛活動', '按「建立」填活動名稱、說明和寫信截止時間，也可以選預設信紙（含中秋、端午、除夕、寒假、暑假等場合）。活動卡片和頁面會帶上淡淡的色調、花邊與背景浮水印。建立後會跳出選單，把寫信入口發到群組。', [['gold', '建立並發到群組']]],
@@ -1281,9 +1348,9 @@ function openGuide(kind, force) {
 /** 兩段式確認：第一次按變成「再按一次確認」 */
 function armThen(btn, label, fn) {
   if (btn.disabled || btn.dataset.busy) return;
-  if (btn.classList.contains('armed')) { btn.classList.remove('armed'); return fn(); }
-  const old = btn.textContent; btn.textContent = label; btn.classList.add('armed');
-  setTimeout(() => { if (btn.isConnected && btn.classList.contains('armed')) { btn.classList.remove('armed'); btn.textContent = old; } }, 4000);
+  if (btn.classList.contains('armed')) { btn.classList.remove('armed'); delete btn._armOriginal; delete btn._armToken; return fn(); }
+  const old = btn.innerHTML, token = {}; btn._armOriginal = old; btn._armToken = token; btn.textContent = translateBackendError(label); btn.classList.add('armed');
+  setTimeout(() => { if (btn.isConnected && btn.classList.contains('armed') && btn._armToken === token) { btn.classList.remove('armed'); btn.innerHTML = old; delete btn._armOriginal; delete btn._armToken; applyLanguage(); } }, 4000);
 }
 /** 請求編號：同一次動作連點或重試都送同一個，後端據此只做一次 */
 const newRid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
@@ -1295,14 +1362,14 @@ async function busy(btn, fn) {
   const old = btn.innerHTML; btn.disabled = true; btn.textContent = t('processing');
   try { const r = await fn(rid); delete btn.dataset.rid; return r; }
   catch (e) { toast(e.message); }
-  finally { delete btn.dataset.busy; if (btn.isConnected) { btn.disabled = false; btn.innerHTML = old; } }
+  finally { delete btn.dataset.busy; if (btn.isConnected) { btn.disabled = false; btn.innerHTML = old; applyLanguage(); } }
 }
 
 /* ================= 第一次登入：姓名＋手機 ================= */
 function bindView(title, hint, done, preset = '') {
   view(`${topHtml()}
-    <h2>${esc(title)}</h2>
-    <p class="muted small">${hint}</p>
+    <h2 data-i18n="verifyIdentity">${esc(title)}</h2>
+    <p class="muted small" data-i18n="verifyHint">${hint}</p>
     <div class="card">
       <label class="f" for="b-name" data-i18n="name">姓名</label>
       <input class="in" id="b-name" autocomplete="name" maxlength="30" value="${esc(preset)}" placeholder="例如：陳怡君" data-i18n-attr="placeholder:nameHint">
@@ -1358,7 +1425,7 @@ async function writeFlow(pre, actId) {
   });
   ACT = pre.act;
   if (ACT && ACT.id && ACT.state === 'open') rememberAct(ACT.id);
-  if (!ACT) return view(`${topHtml()}<div class="card center"><div class="big-emoji">📭</div><p>找不到這個流通神聖的愛活動，可能已經被刪除。</p></div>`);
+  if (!ACT) return view(`${topHtml()}<div class="card center"><div class="big-emoji">📭</div><p data-i18n="activityGone">找不到這個流通神聖的愛活動，可能已經被刪除。</p></div>`);
   ME = pre.me;
   if (pre.verses && pre.verses.length) VERSES = withText(pre.verses);
   MINE = pre.letters || null;
@@ -1374,17 +1441,19 @@ async function writeFlow(pre, actId) {
 function writeForm(edit, presetTo, resume) {
   const unsent = !!(edit && !edit.sent);   // 還沒送出的信：存好就接著選朋友送出
   if (ACT.state !== 'open') {
-    return view(`${topHtml(ME.name)}${writeNav()}<div class="card center"><div class="big-emoji">⏳</div><h2>${esc(ACT.title)}</h2>${actCountBadges(ACT, 'center')}<p>${ACT.state === 'ended' ? '這個流通神聖的愛活動已經截止寫信了。' : '主辦人已經停止這個活動的寫信。'}</p></div>${footHtml()}`, 'write', themeOf(ACT));
+    return view(`${topHtml(ME.name)}${writeNav()}<div class="card center"><div class="big-emoji">⏳</div><h2>${esc(ACT.title)}</h2>${actCountBadges(ACT, 'center')}<p data-i18n="${ACT.state === 'ended' ? 'activityEnded' : 'activityStopped'}"></p></div>${footHtml()}`, 'write', themeOf(ACT));
   }
   const d = edit || readDraft(ACT.id);
   const paper = d.paper || ACT.paper || 'rose';
   const font = LETTER_FONTS[d.font] ? d.font : (!edit && LETTER_FONTS[lsGet('loveletter.font')] ? lsGet('loveletter.font') : 'serif');
   PHOTO = d.photo || d.image || '';
   const to = edit ? edit.to : presetTo !== undefined ? presetTo : PARAMS.get('to') || d.to || '';
-  const today = sigDate(new Date());
+  const now = new Date();
+  const dateValue = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
+  const today = sigDate(dateValue);
   view(`${topHtml(ME.name)}${writeNav()}
-    ${edit ? `<button class="back" type="button" id="w-cancel">${unsent ? '‹ 改寫一封新的信' : '‹ 取消修改'}</button><h2>${unsent ? `繼續寫給「${esc(edit.to)}」的信` : `修改寫給「${esc(edit.to)}」的信`}</h2>` : `<h2>${esc(ACT.title)}</h2>`}
-    ${unsent ? `<div class="resume-note" id="w-resume">📝 ${resume ? '你在這個活動還有一封信沒送出，先幫你打開接著寫。' : '這封信還沒送出。'}改好後按「儲存並送出」，選擇要傳給哪位朋友或群組。</div>` : ''}
+    ${edit ? `<button class="back" type="button" id="w-cancel" data-i18n="${unsent ? 'writeNew' : 'cancelEdit'}"></button><h2 data-i18n-template="${unsent ? 'resumeFor' : 'editFor'}" data-name="${esc(edit.to)}"></h2>` : `<h2>${esc(ACT.title)}</h2>`}
+    ${unsent ? `<div class="resume-note" id="w-resume" data-i18n="${resume ? 'resumeNote' : 'unsentNote'}"></div>` : ''}
     ${actCountBadges(ACT)}
     ${edit ? '' : ACT.desc ? `<p class="muted small" style="white-space:pre-wrap">${esc(ACT.desc)}</p>` : ''}
     ${ACT.deadline ? `<p class="small muted"><span data-i18n="deadline">寫信截止：</span>${esc(shortTime(ACT.deadline))}</p>` : ''}
@@ -1411,7 +1480,7 @@ function writeForm(edit, presetTo, resume) {
         <textarea id="v-text" maxlength="500" placeholder="經文內容（可自己填寫，或點上面的備選經文）" aria-label="經文內容" data-i18n-attr="placeholder:verseTextHint,aria-label:verseText">${esc(d.vtext || '')}</textarea>
       </div>
       <div class="sign editable">— <input id="w-sign" maxlength="30" value="${esc((d.sign || '').trim() || ME.name)}" placeholder="${esc(ME.name)}" aria-label="署名（可以修改）" data-i18n-attr="aria-label:signature"><label class="pen" for="w-sign" title="點一下可以修改署名" data-i18n-attr="title:signatureHint">✎</label></div>
-      <div class="date">${esc(today)}</div>
+      <div class="date" data-display-date="${esc(dateValue)}">${esc(today)}</div>
     </div>
     ${shotBtn('w-shot', '', 'center')}
     <p class="lock-note" data-i18n="lockNote">🔒 信封上只寫「To. 收信人」，內容要拆開才看得到。對方按下「收信」並用 LINE 登入就能拆開，請把信私訊給收信人本人。</p>
@@ -1442,7 +1511,7 @@ function writeForm(edit, presetTo, resume) {
     lsSet('loveletter.font', curFont);
     const f = fontOf(curFont);
     const h = $('w-font-hint'); if (h) h.hidden = true;
-    if (f) { const pick = curFont, t = setTimeout(() => { const h1 = $('w-font-hint'); if (h1 && curFont === pick) { h1.textContent = `正在下載「${f.name}」…（只要第一次）`; h1.hidden = false; } }, 400);
+    if (f) { const pick = curFont, t = setTimeout(() => { const h1 = $('w-font-hint'); if (h1 && curFont === pick) { h1.textContent = formatI18n('fontLoading', { name: t(curFont) }); h1.hidden = false; } }, 400);
       letterFontReady(curFont, [...$('paper').querySelectorAll('input, textarea')].map(x => x.value).join('') + '親愛的：— ' + today).then(() => { clearTimeout(t); const h2 = $('w-font-hint'); if (h2 && curFont === pick) h2.hidden = true; }); }
   });
   bindWriterMusic();
@@ -1516,7 +1585,7 @@ function drawPhoto(keep) {
         const data = await shrinkImage(f, 1200, 0.85);
         PHOTO = (await api('uploadImage', { data, mime: 'image/jpeg', rid: newRid() })).url;
         drawPhoto(keep); keep();
-      } catch (err) { toast('上傳失敗：' + err.message); drawPhoto(keep); }
+      } catch (err) { toast(formatI18n('uploadFailed', { name: translateBackendError(err.message) })); drawPhoto(keep); }
       finally { UPLOADING = false; }
     };
   }
@@ -1551,7 +1620,7 @@ async function drawMine() {
         <div class="row" style="border:0"><span><span data-i18n="to">給</span> <b>${esc(l.to)}</b></span>${l.openedAt ? `<span class="chip paired" data-i18n="opened">🕊️ 已收信</span>`
           : l.sent ? `<span class="chip pending" data-i18n="pending">已送出・未收</span>` : `<span class="chip" data-i18n="unsent">還沒送出</span>`}</div>
         <div class="mine-acts">
-          ${l.sent ? '' : `<button class="btn gold" type="button" data-resend="${esc(l.id)}" data-i18n="send">送出</button>`}
+          ${l.sent ? '' : `<button class="btn ghost" type="button" data-resend="${esc(l.id)}" data-i18n="send">送出</button>`}
           ${l.openedAt ? '' : `<button class="btn ghost" type="button" data-copy="${esc(l.id)}" data-i18n="copyLink">🔗 複製連結</button>`}
           ${l.openedAt ? '' : `<button class="btn ghost" type="button" data-edit="${esc(l.id)}" data-i18n="edit">編輯</button>`}
           <button class="btn danger" type="button" data-del="${esc(l.id)}" data-i18n="delete">刪除</button>
@@ -1575,10 +1644,10 @@ async function drawMine() {
 }
 
 /** 好友清單裡找不到對方時的備用方式：複製收信連結，自己貼到和對方的聊天室 */
-const copyLinkHtml = id => `<div class="copy-alt"><p class="small muted">好友清單裡找不到對方？對方可能在 LINE 關掉了「外部應用程式存取」。可以複製收信連結，到和他的聊天室貼上。</p>
-    <button class="btn ghost block" id="${id}" type="button">🔗 複製收信連結</button></div>`;
+const copyLinkHtml = id => `<div class="copy-alt"><p class="small muted" data-i18n="copyAlt">好友清單裏找不到對方？對方可能在 LINE 關掉了「外部應用程式存取」。可以複製收信連結，到和他的聊天室貼上。</p>
+    <button class="btn ghost block" id="${id}" type="button" data-i18n="copyLetterLink">🔗 複製收信連結</button></div>`;
 async function copyLetterLink(l) {
-  const text = `💌 有一封給「${l.to}」的信（${l.actTitle || '流通神聖的愛圖卡'}）\n點這裡收信：${letterUrl(l.id)}`;
+  const text = formatI18n('copyLetterMessage', { name: l.to, count: l.actTitle || t('brand'), url: letterUrl(l.id) });
   if (!(await copyText(text))) throw new Error('無法複製，請再試一次');
   try { await api('markSent', { letterId: l.id, rid: newRid() }); } catch (e) {}
   toast('已複製收信連結，到和對方的聊天室貼上就可以了');
@@ -1588,13 +1657,13 @@ function sentView(ok) {
   view(`${topHtml(ME.name)}
     <div class="center fade-up">
       <div class="big-emoji">${ok ? '✉️' : '📝'}</div>
-      <h2>${ok ? '信送出了！' : '信已存好，還沒送出'}</h2>
-      <p class="muted">${ok ? `等「${esc(LETTER.to)}」按下收信，就算神聖的愛流通成功。` : '按下面的按鈕，選擇要傳給哪位朋友或群組。'}</p>
+      <h2 data-i18n="${ok ? 'letterSent' : 'letterSaved'}"></h2>
+      <p class="muted" ${ok ? `data-i18n-template="sentHint" data-name="${esc(LETTER.to)}"` : 'data-i18n="savedHint"'}></p>
     </div>
     <div class="env-stage"><div class="env" style="${paperVars(LETTER.paper)}"><div class="flap"></div><div class="seal">${paperOf(LETTER.paper).sym}</div><div class="to"><small>To.</small><b>${esc(LETTER.to)}</b></div></div></div>
     <div class="btn-row">
-      <button class="btn ${ok ? 'ghost' : 'gold'} block" id="s-again" type="button">${ok ? '再傳給其他人' : '選擇朋友或群組送出'}</button>
-      <button class="btn block" id="s-new" type="button">再寫一封</button>
+      <button class="btn ${ok ? 'ghost' : 'gold'} block" id="s-again" type="button" data-i18n="${ok ? 'sendAgain' : 'chooseSend'}"></button>
+      <button class="btn ${ok ? 'gold' : 'ghost'} block" id="s-new" type="button" data-i18n="writeAnother">再寫一封</button>
     </div>
     ${copyLinkHtml('s-copy')}${footHtml()}`, 'write', themeOf(ACT));
   $('s-again').onclick = e => busy(e.currentTarget, async () => { if (await sendLetter(LETTER)) sentView(true); });
@@ -1606,15 +1675,15 @@ function sentView(ok) {
 async function letterFlow(pre) {
   GUIDE_KIND = 'writer';
   const card = pre && pre.card;
-  if (!card) return view(`${topHtml()}<div class="card center"><div class="big-emoji">📭</div><p>找不到這封信，可能已經被刪除。</p></div>`);
+  if (!card) return view(`${topHtml()}<div class="card center"><div class="big-emoji">📭</div><p data-i18n="letterMissing">找不到這封信，可能已經被刪除。</p></div>`);
   LETTER_ACT_THEME = themeOf({ title: card.actTitle, paper: card.actPaper });
   view(`${topHtml()}
     <p class="center muted small" style="margin-top:20px">${esc(card.actTitle)}</p>
-    <h2 class="center">有一封給「${esc(card.to)}」的信</h2>
+    <h2 class="center" data-i18n-template="letterFor" data-name="${esc(card.to)}">有一封給「${esc(card.to)}」的信</h2>
     <div class="env-stage"><div class="env" id="env" style="${paperVars(card.paper)}"><div class="flap"></div><div class="seal">${paperOf(card.paper).sym}</div><div class="to"><small>To.</small><b>${esc(card.to)}</b></div></div></div>
-    <p class="center muted small">按「收信」用 LINE 開啟就能拆開，不用填任何資料</p>
-    <p class="music-hint center"><button type="button" class="link" id="l-music">🔈 打開聲音聆聽</button></p>
-    <button class="btn block gold" id="l-open" type="button" style="margin-top:12px">收信</button>
+    <p class="center muted small" data-i18n="openHint">按「收信」用 LINE 開啟就能拆開，不用填任何資料</p>
+    <p class="music-hint center"><button type="button" class="link" id="l-music" data-i18n="listenMusic">🔈 打開聲音聆聽</button></p>
+    <button class="btn block gold" id="l-open" type="button" style="margin-top:12px" data-i18n="receiveLetter">收信</button>
     ${footHtml()}`, 'letter', LETTER_ACT_THEME);
   if (card.actId) api('act', { actId: card.actId }).then(r => {
     if (r && r.act) { LETTER_ACT_THEME = themeOf(r.act); if (VIEW === 'letter') applyActTheme(LETTER_ACT_THEME); }
@@ -1653,24 +1722,24 @@ function drawLetter(r) {
   const l = r.letter;
   ME = ME || {};
   view(`${topHtml()}
-    <p class="center small" style="margin:18px 0 4px;color:var(--ok)">${r.status === 'mine' ? '這是你寫的信' + (r.openedAt ? '・對方已收信 🕊️' : '・對方還沒收信') : r.first ? '🕊️ 收信成功！' : '你已經收過這封信了'}</p>
+    <p class="center small" style="margin:18px 0 4px;color:var(--ok)">${r.status === 'mine' ? `<span data-i18n="ownLetter">${t('ownLetter')}</span><span data-i18n="${r.openedAt ? 'recipientOpened' : 'recipientPending'}">${t(r.openedAt ? 'recipientOpened' : 'recipientPending')}</span>` : `<span data-i18n="${r.first ? 'receivedSuccess' : 'alreadyReceived'}">${t(r.first ? 'receivedSuccess' : 'alreadyReceived')}</span>`}</p>
     <div class="paper fade-up" id="l-paper" style="${paperVars(l.paper, l.font)}">
       <div class="stampmark" aria-hidden="true">${paperOf(l.paper).sym}</div>
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
-      <div class="dear"><span>親愛的 <b>${esc(l.to)}</b>：</span></div>
+      <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
-      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片"></div>` : ''}
+      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}
       ${verseShow(l)}
       <div class="sign">— ${esc(l.sign || l.from)}</div>
-      <div class="date">${esc(sigDate(l.time))}</div>
+      <div class="date" data-display-date="${esc(l.time)}">${esc(sigDate(l.time))}</div>
     </div>
     ${shotBtn('l-paper', shotName(l.to, l.time), 'center', l)}
-    <p class="music-hint center"><button type="button" class="link" id="l-music">🔈 打開聲音聆聽</button></p>
+    <p class="music-hint center"><button type="button" class="link" id="l-music" data-i18n="listenMusic">🔈 打開聲音聆聽</button></p>
     <div class="btn-row col" style="margin-top:20px">
-      ${r.status === 'mine' ? '' : `<button class="btn gold" type="button" id="l-reply">✉️ 回信給 ${esc(l.from)}</button>`}
-      <button class="btn ${r.status === 'mine' ? 'gold' : 'ghost'}" type="button" id="l-pass">🕊️ 繼續把愛傳下去</button>
+      ${r.status === 'mine' ? '' : `<button class="btn gold" type="button" id="l-reply" data-i18n-template="replyTo" data-name="${esc(l.from)}">✉️ 回信給 ${esc(l.from)}</button>`}
+      <button class="btn ${r.status === 'mine' ? 'gold' : 'ghost'}" type="button" id="l-pass" data-i18n="passLove">🕊️ 繼續把愛傳下去</button>
     </div>
-    <p class="small muted center">「繼續把愛傳下去」：寫一封新的信給另一個人。</p>${footHtml()}`, 'letter', LETTER_ACT_THEME || themeOf({ title: l.actTitle }));
+    <p class="small muted center" data-i18n="passLoveHint">「繼續把愛傳下去」：寫一封新的信給另一個人。</p>${footHtml()}`, 'letter', LETTER_ACT_THEME || themeOf({ title: l.actTitle }));
   bindListenHint(l.paper);
   if ($('l-reply')) $('l-reply').onclick = e => busy(e.currentTarget, () => writeFrom(l.actId, l.from));
   $('l-pass').onclick = e => busy(e.currentTarget, () => writeFrom(l.actId, ''));
@@ -1679,17 +1748,17 @@ function drawLetter(r) {
 /* ================= 轉傳 ================= */
 async function forwardLetterFlow(id) {
   const { card } = await api('letterCard', { letterId: id });
-  if (!card) return view(`${topHtml()}<div class="card center"><p>找不到這封信。</p></div>`);
-  view(`${topHtml()}<div class="card center"><div class="big-emoji">✉️</div><p>把這封給「${esc(card.to)}」的信轉傳出去</p>
-    <button class="btn block gold" id="f-go" type="button">選擇朋友或群組</button></div>`);
+  if (!card) return view(`${topHtml()}<div class="card center"><p data-i18n="shortLetterMissing">找不到這封信。</p></div>`);
+  view(`${topHtml()}<div class="card center"><div class="big-emoji">✉️</div><p data-i18n-template="forwardLetter" data-name="${esc(card.to)}"></p>
+    <button class="btn block gold" id="f-go" type="button" data-i18n="chooseFriends">選擇朋友或群組</button></div>`);
   $('f-go').onclick = e => busy(e.currentTarget, async () => { if (await sendLetter(card) && liff.isInClient()) liff.closeWindow(); });
 }
 
 async function forwardActFlow(id) {
   const { act } = await api('act', { actId: id });
-  if (!act) return view(`${topHtml()}<div class="card center"><p>找不到這個流通神聖的愛活動。</p></div>`);
-  view(`${topHtml()}<div class="card center"><div class="big-emoji">✉️</div><p>轉傳「${esc(act.title)}」的寫信入口</p>
-    <button class="btn block gold" id="f-go" type="button">選擇朋友或群組</button></div>`, '', themeOf(act));
+  if (!act) return view(`${topHtml()}<div class="card center"><p data-i18n="activityMissing">找不到這個流通神聖的愛活動。</p></div>`);
+  view(`${topHtml()}<div class="card center"><div class="big-emoji">✉️</div><p data-i18n-template="forwardActivity" data-name="${esc(act.title)}"></p>
+    <button class="btn block gold" id="f-go" type="button" data-i18n="chooseFriends">選擇朋友或群組</button></div>`, '', themeOf(act));
   $('f-go').onclick = e => busy(e.currentTarget, async () => { if (await sendAct(act) && liff.isInClient()) liff.closeWindow(); });
 }
 
@@ -1709,25 +1778,25 @@ function startInstall() {
 function installFlow() {
   document.title = '安裝「流通神聖的愛」';
   const steps = isIOS()
-    ? `<ol class="install-steps"><li>用 <b>Safari</b> 開啟這個頁面</li><li>點下方的「分享」按鈕 <span aria-hidden="true">⬆︎</span></li><li>往下滑，點「<b>加入主畫面</b>」</li><li>按右上角「新增」</li></ol>`
-    : `<ol class="install-steps"><li>點上面的「安裝到手機桌面」</li><li>如果沒有反應：點瀏覽器右上角「⋮」選單</li><li>選「<b>安裝應用程式</b>」或「<b>加到主畫面</b>」</li></ol>`;
-  view(`<section class="install">
+    ? `<ol class="install-steps"><li data-i18n="iosStep1"></li><li data-i18n="iosStep2"></li><li data-i18n="iosStep3"></li><li data-i18n="iosStep4"></li></ol>`
+    : `<ol class="install-steps"><li data-i18n="androidStep1"></li><li data-i18n="androidStep2"></li><li data-i18n="androidStep3"></li></ol>`;
+  view(`${topHtml()}<section class="install">
     <img class="app-icon" src="icons/icon-192.png" alt="" width="96" height="96">
-    <h1>流通神聖的愛圖卡</h1>
-    <p class="muted">把平台放到手機桌面，像 App 一樣一點就開。</p>
-    ${isStandalone() ? '<p>已經安裝好了，從桌面的圖示打開即可。</p>' : `
-      <button class="btn block gold" id="do-install" type="button" ${isIOS() ? 'hidden' : ''}>安裝到手機桌面</button>
+    <h1 data-i18n="brand">流通神聖的愛圖卡</h1>
+    <p class="muted" data-i18n="installIntro">把平台放到手機桌面，像 App 一樣一點就開。</p>
+    ${isStandalone() ? '<p data-i18n="alreadyInstalled">已經安裝好了，從桌面的圖示打開即可。</p>' : `
+      <button class="btn block gold" id="do-install" type="button" ${isIOS() ? 'hidden' : ''} data-i18n="installButton">安裝到手機桌面</button>
       ${steps}`}
-    <p class="muted small">第一次從桌面打開時，會請你用 LINE 帳號登入一次。</p>
-    <button class="btn ghost block" id="go-platform" type="button" style="margin-top:14px">前往平台</button>
+    <p class="muted small" data-i18n="installLogin">第一次從桌面打開時，會請你用 LINE 帳號登入一次。</p>
+    <button class="btn ghost block" id="go-platform" type="button" style="margin-top:14px" data-i18n="openPlatform">前往平台</button>
   </section>`);
   const btn = $('do-install');
   if (btn) btn.onclick = async () => {
-    if (!installPrompt) { toast('請依照下面的步驟，從瀏覽器選單安裝'); return; }
+    if (!installPrompt) { toast(t('installHelp')); return; }
     installPrompt.prompt();
     const r = await installPrompt.userChoice.catch(() => null);
     installPrompt = null;
-    toast(r && r.outcome === 'accepted' ? '安裝完成，可以從桌面打開了' : '已取消安裝');
+    toast(r && r.outcome === 'accepted' ? t('installed') : translateBackendError('已取消安裝'));
   };
   $('go-platform').onclick = () => { location.href = `${location.origin}${location.pathname}?pwa=1${DEMO ? '&demo' : ''}`; };
 }
@@ -1739,9 +1808,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
     if (!e.data || e.data.type !== 'updated' || document.getElementById('upd-bar')) return;
     const bar = document.createElement('div');
     bar.id = 'upd-bar'; bar.className = 'upd-bar';
-    bar.innerHTML = '<span>有新版本</span><button type="button" class="link">重新整理</button>';
+    bar.innerHTML = '<span data-i18n="newVersion">有新版本</span><button type="button" class="link" data-i18n="refresh">重新整理</button>';
     bar.querySelector('button').onclick = () => location.reload();
-    document.body.appendChild(bar);
+    document.body.appendChild(bar); applyLanguage();
   });
 }
 
@@ -1789,25 +1858,25 @@ function renderHome() {
   const allOn = deletable.length && deletable.every(a => HOME_SEL.has(a.id));
   view(`${topHtml(ME.name || ME.displayName)}
     <h2 data-i18n="homeTitle">我的流通神聖的愛活動</h2>
-    <p class="muted small" data-i18n="homeIntro">建立活動 → 把寫信入口發到群組 → 大家寫信、傳給收信人 → 在這裡看神聖的愛流通。</p>
+    <p class="muted small" data-i18n="homeIntro">建立活動 → 把寫信入口發到群組 → 大家寫信、傳給收信人 → 在這裏看神聖的愛流通。</p>
     <button class="btn block gold" id="h-new" type="button" data-i18n="newActivity">＋ 建立流通神聖的愛活動</button>
     ${isStandalone() ? '' : '<button class="btn ghost block" id="h-install" type="button" style="margin-top:10px" data-i18n="install">📲 安裝到手機桌面</button>'}
     ${ME && ME.isSuper ? '<button class="btn ghost block" id="h-overview" type="button" style="margin-top:10px" data-i18n="overview">登記總覽</button>' : ''}
     ${deletable.length ? (HOME_SELECT ? `<div class="sel-bar" id="h-selbar">
-        <button type="button" class="btn ghost" id="h-selall">${allOn ? '☑ 取消全選' : '☐ 全選'}</button>
-        <span class="sel-count" id="h-selcount">已選 ${HOME_SEL.size} 個活動</span>
+        <button type="button" class="btn ghost" id="h-selall"><span data-i18n="${allOn ? 'deselectAll' : 'selectAll'}"></span></button>
+        <span class="sel-count" id="h-selcount" data-i18n-template="selectedActivities" data-n="${HOME_SEL.size}"></span>
         <button type="button" class="btn danger" id="h-seldel" ${HOME_SEL.size ? '' : 'disabled'} data-i18n="deleteSelected">刪除已選</button>
         <button type="button" class="btn ghost" id="h-seldone" data-i18n="done">完成</button>
-      </div>${deletable.length < ACTS.length ? '<p class="small muted" style="margin:0 0 6px">只有活動建立者（或網站總管理者）能刪除；別人建立的活動不能勾選。</p>' : ''}` : `<div class="sel-bar" style="margin-top:14px"><span class="small muted" data-i18n="selectHint">要一次刪除多個活動，按「選取」</span><button type="button" class="btn ghost" id="h-sel" data-i18n="select">☐ 選取</button></div>`) : ''}
+      </div>${deletable.length < ACTS.length ? '<p class="small muted" style="margin:0 0 6px" data-i18n="deletePermission">只有活動建立者（或網站總管理者）能刪除；別人建立的活動不能勾選。</p>' : ''}` : `<div class="sel-bar" style="margin-top:14px"><span class="small muted" data-i18n="selectHint">要一次刪除多個活動，按「選取」</span><button type="button" class="btn ghost" id="h-sel" data-i18n="select">☐ 選取</button></div>`) : ''}
     ${ACTS.length ? ACTS.map(a => `
       <button class="card act theme-card${HOME_SELECT ? ' picking' : ''}${HOME_SELECT && HOME_SEL.has(a.id) ? ' picked' : ''}${HOME_SELECT && !canDel(a) ? ' nopick' : ''}" type="button" ${HOME_SELECT ? (canDel(a) ? `data-hpick="${esc(a.id)}" role="checkbox" aria-checked="${HOME_SEL.has(a.id)}"` : 'disabled aria-disabled="true"') : `data-act="${esc(a.id)}"`} data-theme="${esc(themeOf(a))}" style="${themeVars(themeOf(a))}">
         <div class="t">${HOME_SELECT ? `<span class="tick" aria-hidden="true">${HOME_SEL.has(a.id) ? '✓' : ''}</span>` : ''}<h3>${esc(a.title)}</h3>${stateChip(a.state)}</div>
         ${actCountBadges(a)}
-        <div class="s"><span class="nowrap">✉️ ${a.letters} <span data-i18n="letters">封信</span></span>・<span class="nowrap">🕊️ <span data-i18n="loveCirculated">神聖的愛流通成功</span> ${a.opened}</span>${a.deadline ? `・<span class="nowrap"><span data-i18n="due">截止</span> ${esc(shortTime(a.deadline))}</span>` : ''}${a.coadmin ? '・共同管理' : ''}${a.mine === false ? `・${esc(a.creator)} 建立` : ''}</div>
-      </button>`).join('') : `<div class="card empty"><div class="big-emoji">✉️</div>還沒有流通神聖的愛活動，按上面的按鈕建立第一個。</div>`}
+        <div class="s"><span class="nowrap">✉️ ${a.letters} <span data-i18n="letters">封信</span></span>・<span class="nowrap">🕊️ <span data-i18n="loveCirculated">神聖的愛流通成功</span> ${a.opened}</span>${a.deadline ? `・<span class="nowrap"><span data-i18n="due">截止</span> ${esc(shortTime(a.deadline))}</span>` : ''}${a.coadmin ? '・<span data-i18n="coManaged">共同管理</span>' : ''}${a.mine === false ? `・${esc(a.creator)} <span data-i18n="createdBy">建立</span>` : ''}</div>
+      </button>`).join('') : `<div class="card empty"><div class="big-emoji">✉️</div><span data-i18n="emptyActivities">還沒有流通神聖的愛活動，按上面的按鈕建立第一個。</span></div>`}
     <button class="card mine-entry" type="button" id="h-mine">
       <div class="t"><h3 data-i18n="myLetters">我寫過的信</h3><span aria-hidden="true">✉️</span></div>
-      <div class="s" id="h-mine-sum">${MY_LETTERS ? (MY_LETTERS.length ? `你已寫信給 ${distinctRecipients(MY_LETTERS)} 位` : t('noWritten')) : t('homeMineHint')}</div>
+      <div class="s" id="h-mine-sum" ${MY_LETTERS && MY_LETTERS.length ? `data-i18n-template="writtenCount" data-n="${distinctRecipients(MY_LETTERS)}"` : `data-i18n="${MY_LETTERS ? 'noWritten' : 'homeMineHint'}"`}></div>
     </button>
     <button class="card mine-entry" type="button" id="h-received">
       <div class="t"><h3 data-i18n="received">我收過的信</h3><span aria-hidden="true">💌</span></div>
@@ -1827,33 +1896,32 @@ function renderHome() {
   document.querySelectorAll('[data-hpick]').forEach(b => b.onclick = () => { const id = b.dataset.hpick; HOME_SEL.has(id) ? HOME_SEL.delete(id) : HOME_SEL.add(id); redraw(); });
   if ($('h-seldel')) {
     const picked = ACTS.filter(a => HOME_SEL.has(a.id)), n = picked.reduce((s, a) => s + (+a.letters || 0), 0);
-    $('h-seldel').onclick = e => armThen(e.currentTarget, `確定刪除 ${picked.length} 個活動？${n ? `裡面 ${n} 封信也會一起刪掉` : '刪了無法復原'}`, () => busy(e.currentTarget, async rid => {
+    $('h-seldel').onclick = e => armThen(e.currentTarget, formatI18n('confirmDeleteActivities', { n: picked.length, name: n ? formatI18n('deleteIncluded', { n }) : t('irreversible') }), () => busy(e.currentTarget, async rid => {
       const r = await api('deleteActs', { actIds: picked.map(a => a.id), rid });
       const gone = new Set(r.ids || picked.map(a => a.id));
       ACTS = ACTS.filter(a => !gone.has(a.id)); gone.forEach(id => cacheDel('detail:' + id)); saveHome();
-      HOME_SELECT = false; HOME_SEL = new Set(); toast(`已刪除 ${gone.size} 個活動`); redraw();
+      HOME_SELECT = false; HOME_SEL = new Set(); toast(formatI18n('deletedActivities', { n: gone.size })); redraw();
     }));
   }
 }
 
 const DEFAULT_BTN = '書寫一封溫暖的問候';
-const btnLabel = a => String((a && a.button) || '').trim().slice(0, 20) || DEFAULT_BTN;
+const btnLabel = a => String((a && a.button) || '').trim().slice(0, 20) || (language === 'en' ? t('paperDefaultButton') : DEFAULT_BTN);
 
 /** 建立活動頁下方的「群組卡片預覽」：照著 actFlex 的版面用 HTML 畫出來 */
 function actCardPreview(a) {
   const p = paperOf(a.paper);
-  const chips = actCountParts(a.writers, a.loved);
   const vars = `--pv-paper:${p.paper};--pv-ink:${p.ink};--pv-accent:${p.accent};--pv-line:${p.line}`;
   return `<div class="pv-card" style="${vars}">
-    ${imgOk(a.image) ? `<div class="pv-hero"><img src="${esc(a.image)}" alt="封面圖片" id="pv-img"></div>` : ''}
+    ${imgOk(a.image) ? `<div class="pv-hero"><img src="${esc(a.image)}" alt="封面圖片" data-i18n-attr="alt:coverAlt" id="pv-img"></div>` : ''}
     <div class="pv-body">
-      <div class="pv-label">✉️ 流通神聖的愛圖卡</div>
-      <div class="pv-name${a.title ? '' : ' empty'}">${esc(a.title || '活動名稱')}</div>
-      ${chips.map(t => `<span class="pv-chip">${esc(t)}</span>`).join(' ')}
+      <div class="pv-label" data-i18n="cardBrand">✉️ 流通神聖的愛圖卡</div>
+      <div class="pv-name${a.title ? '' : ' empty'}" ${a.title ? '' : 'data-i18n="actName"'}>${esc(a.title || '活動名稱')}</div>
+      ${+a.writers > 0 ? `<span class="pv-chip" data-i18n-count="writers" data-count="${+a.writers}"></span>` : ''}${+a.loved > 0 ? `<span class="pv-chip" data-i18n-count="loved" data-count="${+a.loved}"></span>` : ''}
       ${a.desc ? `<div class="pv-desc">${esc(a.desc.length > 160 ? a.desc.slice(0, 158) + '…' : a.desc)}</div>` : ''}
-      ${shortTime(a.deadline) ? `<div class="pv-dl">寫信截止 ${esc(shortTime(a.deadline))}</div>` : ''}
+      ${shortTime(a.deadline) ? `<div class="pv-dl"><span data-i18n="deadline">寫信截止：</span> ${esc(shortTime(a.deadline))}</div>` : ''}
     </div>
-    <div class="pv-foot"><span class="pv-btn">${esc(btnLabel(a))}</span><span class="pv-link">轉傳給其他群組或朋友</span></div>
+    <div class="pv-foot"><span class="pv-btn" ${a.button ? '' : 'data-i18n="paperDefaultButton"'}>${esc(btnLabel(a))}</span><span class="pv-link" data-i18n="forwardOthers">轉傳給其他群組或朋友</span></div>
   </div>`;
 }
 
@@ -1867,25 +1935,29 @@ async function drawTemplates({ fill }) {
   let picked = '';
   const draw = () => {
     box.hidden = false;
-    box.innerHTML = `<p class="tpl-head">📋 從範本開始（點一下套用）</p><div class="tpl-list">${TEMPLATES.map(t => {
+    box.innerHTML = `<p class="tpl-head" data-i18n="startTemplate">📋 從範本開始（點一下套用）</p><div class="tpl-list">${TEMPLATES.map(t => {
       const p = paperOf(t.paper);
       return `<button type="button" class="tpl" data-tpl="${esc(t.id)}" aria-pressed="${t.id === picked}" style="--tp-env:${p.env};--tp-accent:${p.accent}">
         <div class="tpl-img">${imgOk(t.image) ? `<img src="${esc(t.image)}" alt="" loading="lazy">` : esc(p.sym)}</div>
         <div class="tpl-name">${esc(t.name)}</div>
-        <div class="tpl-meta">${t.mine ? (t.shared ? '我的・已分享' : '我的') : '共享・' + esc(t.creator)}</div>
-        ${t.mine || (ME && (ME.isAdmin || ME.isSuper)) ? `<span class="tpl-x" role="button" tabindex="0" data-tdel="${esc(t.id)}" aria-label="刪除範本">×</span>` : ''}
+        <div class="tpl-meta">${t.mine ? `<span data-i18n="${t.shared ? 'myShared' : 'myTemplate'}"></span>` : `<span data-i18n-template="sharedBy" data-name="${esc(t.creator)}"></span>`}</div>
+        ${t.mine || (ME && (ME.isAdmin || ME.isSuper)) ? `<span class="tpl-x" role="button" tabindex="0" data-tdel="${esc(t.id)}" aria-label="刪除範本" data-i18n-attr="aria-label:templateDelete">×</span>` : ''}
       </button>`; }).join('')}</div>`;
+    applyLanguage();
     box.querySelectorAll('[data-tpl]').forEach(b => b.onclick = ev => {
       if (ev.target.closest('[data-tdel]')) return;
       const t = TEMPLATES.find(x => x.id === b.dataset.tpl); picked = t.id; draw(); fill(t);
     });
-    box.querySelectorAll('[data-tdel]').forEach(x => x.onclick = ev => {
-      ev.stopPropagation();
-      armThen(x, '刪除？', () => busy(x, async rid => {
-        await api('deleteTemplate', { templateId: x.dataset.tdel, rid });
-        TEMPLATES = TEMPLATES.filter(t => t.id !== x.dataset.tdel); toast('已刪除範本');
-        if (TEMPLATES.length) draw(); else box.hidden = true;
-      }));
+    box.querySelectorAll('[data-tdel]').forEach(x => {
+      x.onclick = ev => {
+        ev.stopPropagation();
+        armThen(x, '刪除？', () => busy(x, async rid => {
+          await api('deleteTemplate', { templateId: x.dataset.tdel, rid });
+          TEMPLATES = TEMPLATES.filter(t => t.id !== x.dataset.tdel); toast('已刪除範本');
+          if (TEMPLATES.length) draw(); else box.hidden = true;
+        }));
+      };
+      x.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); x.click(); } };
     });
   };
   draw();
@@ -1894,23 +1966,25 @@ async function drawTemplates({ fill }) {
 /** 活動後台「存成範本」：只存活動設定，不含截止時間、信件與名單 */
 function templateSaveForm(a) {
   const box = $('d-tpl-form');
-  if (!box.hidden) { box.hidden = true; return; }
-  box.hidden = false;
+  const setFormOpen = on => { box.hidden = !on; const share = $('d-share'); if (share) { share.classList.toggle('gold', !on); share.classList.toggle('ghost', on); } };
+  if (!box.hidden) { setFormOpen(false); return; }
+  setFormOpen(true);
   box.innerHTML = `<div class="card tpl-save">
-    <label class="f" for="t-name" style="margin-top:0">範本名稱</label>
+    <label class="f" for="t-name" style="margin-top:0" data-i18n="templateName">範本名稱</label>
     <input class="in" id="t-name" maxlength="30" value="${esc(a.title)}">
-    <p class="f-hint">範本只存活動名稱、說明、信紙主題、封面圖片和按鈕文字；不含截止時間、信件、收信人或名單。</p>
+    <p class="f-hint" data-i18n="templateInfo">範本只存活動名稱、說明、信紙主題、封面圖片和按鈕文字；不含截止時間、信件、收信人或名單。</p>
     <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:15px"><input type="checkbox" id="t-shared" style="width:20px;height:20px;margin-top:2px">
-      <span>分享給所有建立活動的人<br><span class="f-hint">分享前請確認說明裡沒有個人資料（電話、地址等）。</span></span></label>
-    <div class="btn-row"><button class="btn ghost" id="t-cancel" type="button">取消</button><button class="btn gold" id="t-save" type="button">存成範本</button></div>
+      <span><span data-i18n="templateShare">分享給所有建立活動的人</span><br><span class="f-hint" data-i18n="templatePrivacy">分享前請確認說明裏沒有個人資料（電話、地址等）。</span></span></label>
+    <div class="btn-row"><button class="btn ghost" id="t-cancel" type="button" data-i18n="cancel">取消</button><button class="btn gold" id="t-save" type="button" data-i18n="saveTemplate">存成範本</button></div>
   </div>`;
+  applyLanguage();
   $('t-name').focus();
-  $('t-cancel').onclick = () => { box.hidden = true; };
+  $('t-cancel').onclick = () => setFormOpen(false);
   $('t-save').onclick = e => busy(e.currentTarget, async rid => {
     const r = await api('saveTemplate', { actId: a.id, name: $('t-name').value.trim(), shared: $('t-shared').checked, rid });
     if (TEMPLATES) TEMPLATES.unshift(r.template);
-    box.hidden = true;
-    toast(`已存成範本「${r.template.name}」，建立新活動時可以套用`);
+    setFormOpen(false);
+    toast(formatI18n('savedTemplate', { name: r.template.name }));
   });
 }
 
@@ -1956,17 +2030,17 @@ function renderActForm(a) {
     const box = $('a-cover');
     COVER_BAD = !!url && !isHttps(url) && !/^data:image\//.test(url);
     if (!url) box.innerHTML = '';
-    else if (COVER_BAD) box.innerHTML = '<p class="cover-err">圖片網址要是 https:// 開頭的完整網址。</p>';
+    else if (COVER_BAD) box.innerHTML = '<p class="cover-err" data-i18n="coverInvalid">圖片網址要是 https:// 開頭的完整網址。</p>';
     else {
-      box.innerHTML = `<div class="cover-thumb"><img src="${esc(url)}" alt="封面圖片" id="a-thumb"><button class="photo-x" id="a-img-x" type="button" aria-label="移除封面圖片">×</button></div>`;
-      $('a-thumb').onerror = () => { box.insertAdjacentHTML('beforeend', '<p class="cover-err">這張圖片打不開，請換一個網址或改用上傳。</p>'); };
+      box.innerHTML = `<div class="cover-thumb"><img src="${esc(url)}" alt="封面圖片" data-i18n-attr="alt:coverAlt" id="a-thumb"><button class="photo-x" id="a-img-x" type="button" aria-label="移除封面圖片" data-i18n-attr="aria-label:removeCover">×</button></div>`;
+      $('a-thumb').onerror = () => { box.insertAdjacentHTML('beforeend', '<p class="cover-err" data-i18n="coverFailed">這張圖片打不開，請換一個網址或改用上傳。</p>'); applyLanguage(); };
       $('a-img-x').onclick = () => { $('a-img').value = ''; drawCover(); drawPreview(); };
     }
   };
   const drawPreview = () => {
     const input = formInput();
     if (COVER_BAD) input.image = '';
-    $('a-preview').innerHTML = actCardPreview({ ...input, writers: a && a.writers, loved: a && a.loved });
+    $('a-preview').innerHTML = actCardPreview({ ...input, writers: a && a.writers, loved: a && a.loved }); applyLanguage();
   };
   ['a-title', 'a-desc', 'a-dl', 'a-paper', 'a-btn'].forEach(id => { $(id).addEventListener('input', drawPreview); $(id).addEventListener('change', drawPreview); });
   $('a-img').addEventListener('input', () => { drawCover(); drawPreview(); });
@@ -1975,20 +2049,20 @@ function renderActForm(a) {
     const f = e.target.files && e.target.files[0]; e.target.value = '';
     if (!f || UPLOADING) return;
     UPLOADING = true;
-    const btn = $('a-upload'); btn.textContent = '圖片上傳中…'; btn.disabled = true;
+    const btn = $('a-upload'); btn.textContent = t('imageUploading'); btn.disabled = true;
     try {
       const data = await shrinkImage(f, 1200, 0.85);
       const url = (await api('uploadImage', { data, mime: 'image/jpeg', rid: newRid() })).url;
       if (!$('a-img')) return;
       $('a-img').value = url; drawCover(); drawPreview();
-    } catch (err) { toast('上傳失敗：' + err.message); }
-    finally { UPLOADING = false; if (btn.isConnected) { btn.textContent = '📷 上傳圖片'; btn.disabled = false; } }
+    } catch (err) { toast(formatI18n('uploadFailed', { name: translateBackendError(err.message) })); }
+    finally { UPLOADING = false; if (btn.isConnected) { btn.textContent = t('uploadImage'); btn.disabled = false; } }
   };
   drawCover(); drawPreview();
   if (!a) drawTemplates({ fill: t => {
     $('a-title').value = t.title || ''; $('a-desc').value = t.desc || ''; $('a-paper').value = t.paper || 'rose';
     $('a-img').value = t.image || ''; $('a-btn').value = t.button || '';
-    drawCover(); drawPreview(); toast(`已套用範本「${t.name}」，可以再修改`);
+    drawCover(); drawPreview(); toast(formatI18n('appliedTemplate', { name: t.name }));
   } });
   $('f-back').onclick = () => a ? renderDetail(a.id) : renderHome();
   $('a-save').onclick = e => busy(e.currentTarget, async rid => {
@@ -2011,7 +2085,7 @@ const detailOk = d => !!(d && d.act && d.act.id && Array.isArray(d.list));
 async function fetchDetail(id) {
   let d = await api('actDetail', { actId: id });
   if (!detailOk(d)) d = await api('actDetail', { actId: id });   // 偶爾不完整：再讀一次
-  if (!detailOk(d)) throw new Error('活動資料讀取不完整，請稍後再試一次（' + Object.keys(d || {}).join(',') + '）');
+  if (!detailOk(d)) throw new Error(formatI18n('detailIncomplete', { name: Object.keys(d || {}).join(',') }));
   return d;
 }
 async function renderDetail(id) {
@@ -2022,14 +2096,14 @@ async function renderDetail(id) {
   if (cached && !detailOk(cached)) { cacheDel('detail:' + id); cached = null; }
   if (cached) { DETAIL = cached; drawDetail(); }
   else {
-    view(`${topHtml(ME.name || ME.displayName)}<button class="back" type="button" id="d-back">‹ 我的流通神聖的愛活動</button>
-      <h2>${esc((known && known.title) || '活動後台')}</h2>
-      <p class="muted small center" style="margin-top:24px">正在載入活動後台…信件多的活動要等幾秒</p>${loading()}`, 'detail:' + id, themeOf(known || {}));
+    view(`${topHtml(ME.name || ME.displayName)}<button class="back" type="button" id="d-back" data-i18n="backActivities">‹ 我的流通神聖的愛活動</button>
+      <h2>${esc((known && known.title) || t('activityAdmin'))}</h2>
+      <p class="muted small center" style="margin-top:24px" data-i18n="loadingActivity">正在載入活動後台…信件多的活動要等幾秒</p>${loading()}`, 'detail:' + id, themeOf(known || {}));
     $('d-back').onclick = () => renderHome();
   }
   let fresh;
   try { fresh = await fetchDetail(id); }
-  catch (e) { if (cached) { toast('無法更新：' + e.message); return; } throw e; }
+  catch (e) { if (cached) { toast(formatI18n('updateFailed', { name: translateBackendError(e.message) })); return; } throw e; }
   cacheSet('detail:' + id, fresh);
   const i = ACTS.findIndex(x => x.id === id); if (i >= 0) { ACTS[i] = { ...ACTS[i], ...fresh.act }; saveHome(); }
   if (VIEW !== 'detail:' + id) return;                       // 已經離開這一頁
@@ -2047,54 +2121,54 @@ function drawDetail() {
   const shown = FILTER === 'paired' ? paired : FILTER === 'pending' ? list.filter(l => !l.openedAt) : list;
   const theme = themeOf(a);
   view(`${topHtml(ME.name || ME.displayName)}
-    <button class="back" type="button" id="d-back">‹ 我的流通神聖的愛活動</button>
+    <button class="back" type="button" id="d-back" data-i18n="backActivities">‹ 我的流通神聖的愛活動</button>
     <div class="theme-hero" style="${themeVars(theme)}">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2>${esc(a.title)}</h2>${stateChip(a.state)}</div>
     ${actCountBadges(a)}
-    ${a.deadline ? `<p class="small muted" style="margin:0">寫信截止：${esc(shortTime(a.deadline))}</p>` : ''}
+    ${a.deadline ? `<p class="small muted" style="margin:0"><span data-i18n="deadline">寫信截止：</span>${esc(shortTime(a.deadline))}</p>` : ''}
     </div>
     <div class="stats">
-      <div class="stat"><b>${list.length}</b><span>信件</span></div>
-      <div class="stat"><b style="color:var(--ok)">${paired.length}</b><span>神聖的愛<br>流通成功</span></div>
-      <div class="stat"><b style="color:var(--gold-text)">${list.length - paired.length}</b><span>待收信</span></div>
+      <div class="stat"><b>${list.length}</b><span data-i18n="lettersLabel">信件</span></div>
+      <div class="stat"><b style="color:var(--ok)">${paired.length}</b><span data-i18n="circulated">神聖的愛流通成功</span></div>
+      <div class="stat"><b style="color:var(--gold-text)">${list.length - paired.length}</b><span data-i18n="awaiting">待收信</span></div>
     </div>
     <div class="btn-row">
-      <button class="btn gold" id="d-share" type="button">發寫信入口到群組</button>
-      <a class="btn ghost" href="${esc(DEMO ? ('?demo=write&act=' + a.id) : actUrl(a.id))}">我也寫一封</a>
+      <button class="btn gold" id="d-share" type="button" data-i18n="shareWriting">發寫信入口到群組</button>
+      <a class="btn ghost" href="${esc(DEMO ? ('?demo=write&act=' + a.id) : actUrl(a.id))}" data-i18n="writeToo">我也寫一封</a>
     </div>
-    <div class="tabs" role="group" aria-label="篩選">
-      <button type="button" data-f="all" aria-pressed="${FILTER === 'all'}">全部 ${list.length}</button>
-      <button type="button" data-f="paired" aria-pressed="${FILTER === 'paired'}">神聖的愛流通成功 ${paired.length}</button>
-      <button type="button" data-f="pending" aria-pressed="${FILTER === 'pending'}">待收信 ${list.length - paired.length}</button>
+    <div class="tabs" role="group" aria-label="篩選" data-i18n-attr="aria-label:filter">
+      <button type="button" data-f="all" aria-pressed="${FILTER === 'all'}"> <span data-i18n="all">全部</span> ${list.length}</button>
+      <button type="button" data-f="paired" aria-pressed="${FILTER === 'paired'}"> <span data-i18n="circulated">神聖的愛流通成功</span> ${paired.length}</button>
+      <button type="button" data-f="pending" aria-pressed="${FILTER === 'pending'}"> <span data-i18n="awaiting">待收信</span> ${list.length - paired.length}</button>
     </div>
-    ${full ? '' : '<p class="lock-note" id="d-privacy">🔒 信件內容使用者可見。這裡只顯示誰寫給誰、是否已送出與收信。</p>'}
+    ${full ? '' : '<p class="lock-note" id="d-privacy" data-i18n="privacyNote">🔒 信件內容使用者可見。這裏只顯示誰寫給誰、是否已送出與收信。</p>'}
     ${list.length ? (SELECT_MODE ? `<div class="sel-bar" id="d-selbar">
-        <button type="button" class="btn ghost" id="d-selall">${shown.length && shown.every(l => SELECTED.has(l.id)) ? '☑ 取消全選' : '☐ 全選'}</button>
-        <span class="sel-count" id="d-selcount">已選 ${SELECTED.size} 封</span>
+        <button type="button" class="btn ghost" id="d-selall"><span data-i18n="${shown.length && shown.every(l => SELECTED.has(l.id)) ? 'deselectAll' : 'selectAll'}"></span></button>
+        <span class="sel-count" id="d-selcount" data-i18n-template="selectedLetters" data-n="${SELECTED.size}"></span>
         <button type="button" class="btn danger" id="d-seldel" ${SELECTED.size ? '' : 'disabled'} data-i18n="deleteSelected">刪除已選</button>
         <button type="button" class="btn ghost" id="d-seldone" data-i18n="done">完成</button>
-      </div>` : `<div class="sel-bar"><span class="small muted">點信件可展開；要一次刪除多封，按「選取」</span><button type="button" class="btn ghost" id="d-sel" data-i18n="select">☐ 選取</button></div>`) : ''}
+      </div>` : `<div class="sel-bar"><span class="small muted" data-i18n="selectLettersHint">點信件可展開；要一次刪除多封，按「選取」</span><button type="button" class="btn ghost" id="d-sel" data-i18n="select">☐ 選取</button></div>`) : ''}
     <div class="card" style="padding:4px 14px">
       ${shown.length ? shown.map(l => `
         <div class="pair${SELECT_MODE && SELECTED.has(l.id) ? ' selected' : ''}">
           <button type="button" ${SELECT_MODE ? `data-pick="${esc(l.id)}" role="checkbox" aria-checked="${SELECTED.has(l.id)}"` : `data-row="${esc(l.id)}" aria-expanded="${OPENED_ROW === l.id}"`}>
             ${SELECT_MODE ? `<span class="tick" aria-hidden="true">${SELECTED.has(l.id) ? '✓' : ''}</span>` : ''}
             <span style="min-width:0;flex:1"><span class="names">${esc(l.from)}<span class="arrow">→</span>${esc(l.to)}</span>
-              <span class="when" style="display:block">${l.openedAt ? `${esc(l.openedBy)} 於 ${esc(l.openedAt)} 收信` : `寫於 ${esc(l.time)}`}</span></span>
-            ${l.openedAt ? '<span class="chip paired">🕊️ 神聖的愛流通成功</span>' : l.sent ? '<span class="chip pending">未收信</span>' : '<span class="chip">未送出</span>'}
+              <span class="when" style="display:block">${l.openedAt ? `<span data-i18n-template="openedByAt" data-name="${esc(l.openedBy)}" data-count="${esc(l.openedAt)}"></span>` : `<span data-i18n-template="wroteOn" data-name="${esc(l.time)}"></span>`}</span></span>
+            ${l.openedAt ? '<span class="chip paired" data-i18n="circulated">神聖的愛流通成功</span>' : l.sent ? '<span class="chip pending" data-i18n="notOpened">未收信</span>' : '<span class="chip" data-i18n="unsentShort">未送出</span>'}
           </button>
           ${!SELECT_MODE && OPENED_ROW === l.id ? `<div class="body">${full ? `<div class="paper mini" id="dp-${esc(l.id)}" style="${paperVars(l.paper, l.font)}"><div class="text">${esc(l.text)}</div>
-            ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="附上的照片" style="max-height:220px"></div>` : ''}${verseShow(l)}</div>` : ''}
-            <div class="btn-row" style="margin:8px 0 0">${full ? `<button class="btn ghost" type="button" data-shot="dp-${esc(l.id)}" data-name="${esc(shotName(l.to, l.time))}" style="min-height:38px">📷 存成圖片</button>` : ''}<button class="btn danger" type="button" data-ldel="${esc(l.id)}" style="min-height:38px">刪除這封信</button></div></div>` : ''}
-        </div>`).join('') : `<div class="empty small">${list.length ? '這裡沒有信' : '還沒有人寫信。把寫信入口發到群組吧！'}</div>`}
+            ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="附上的照片" data-i18n-attr="alt:photoAlt" style="max-height:220px"></div>` : ''}${verseShow(l)}</div>` : ''}
+            <div class="btn-row" style="margin:8px 0 0">${full ? `<button class="btn ghost" type="button" data-shot="dp-${esc(l.id)}" data-name="${esc(shotName(l.to, l.time))}" style="min-height:44px" data-i18n="saveImage">📷 存成圖片</button>` : ''}<button class="btn danger" type="button" data-ldel="${esc(l.id)}" style="min-height:44px" data-i18n="deleteLetter">刪除這封信</button></div></div>` : ''}
+        </div>`).join('') : `<div class="empty small" data-i18n="${list.length ? 'emptyFilter' : 'emptyActivity'}"></div>`}
     </div>
     ${rosterHtml(a, list)}
     ${coAdminHtml(DETAIL)}
     <div class="btn-row">
-      <button class="btn ghost" id="d-edit" type="button">編輯</button>
-      <button class="btn ghost" id="d-tpl" type="button">存成範本</button>
-      <button class="btn ghost" id="d-open" type="button">${a.open ? '停止寫信' : '重新開放寫信'}</button>
-      ${DETAIL.canDeleteAct === true ? '<button class="btn danger" id="d-del" type="button">刪除活動</button>' : ''}
+      <button class="btn ghost" id="d-edit" type="button" data-i18n="edit">編輯</button>
+      <button class="btn ghost" id="d-tpl" type="button" data-i18n="saveTemplate">存成範本</button>
+      <button class="btn ghost" id="d-open" type="button" data-i18n="${a.open ? 'stopWriting' : 'reopenWriting'}">${t(a.open ? 'stopWriting' : 'reopenWriting')}</button>
+      ${DETAIL.canDeleteAct === true ? '<button class="btn danger" id="d-del" type="button" data-i18n="deleteActivity">刪除活動</button>' : ''}
     </div>
     <div id="d-tpl-form" hidden></div>${footHtml()}`, 'detail:' + a.id, theme);
   $('d-back').onclick = () => renderHome();
@@ -2102,7 +2176,7 @@ function drawDetail() {
   $('d-edit').onclick = () => renderActForm(a);
   $('d-tpl').onclick = () => templateSaveForm(a);
   $('d-open').onclick = e => busy(e.currentTarget, async rid => { DETAIL.act = (await api('setOpen', { actId: a.id, open: !a.open, rid })).act; redrawDetail(); });
-  if ($('d-del')) $('d-del').onclick = e => armThen(e.currentTarget, `確定刪除？${list.length} 封信會一起刪掉`, () => busy(e.currentTarget, async rid => {
+  if ($('d-del')) $('d-del').onclick = e => armThen(e.currentTarget, formatI18n('confirmDeleteAct', { n: list.length }), () => busy(e.currentTarget, async rid => {
     await api('deleteAct', { actId: a.id, rid }); ACTS = ACTS.filter(x => x.id !== a.id); saveHome(); cacheDel('detail:' + a.id); toast('已刪除'); renderHome();
   }));
   document.querySelectorAll('[data-ldel]').forEach(b => b.onclick = () => armThen(b, '確定刪除？刪了無法復原', () => busy(b, async rid => {
@@ -2122,7 +2196,7 @@ function drawDetail() {
     shown.forEach(l => all ? SELECTED.delete(l.id) : SELECTED.add(l.id)); redraw();
   };
   document.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { const id = b.dataset.pick; SELECTED.has(id) ? SELECTED.delete(id) : SELECTED.add(id); redraw(); });
-  if ($('d-seldel')) $('d-seldel').onclick = e => armThen(e.currentTarget, `確定刪除這 ${SELECTED.size} 封信？刪了無法復原`, () => busy(e.currentTarget, async rid => {
+  if ($('d-seldel')) $('d-seldel').onclick = e => armThen(e.currentTarget, formatI18n('confirmDeleteLetters', { n: SELECTED.size }), () => busy(e.currentTarget, async rid => {
     const ids = [...SELECTED].filter(id => DETAIL.list.some(x => x.id === id));
     const r = await api('deleteLetters', { actId: a.id, letterIds: ids, rid });
     const gone = new Set(r.ids || ids);
@@ -2130,7 +2204,7 @@ function drawDetail() {
     DETAIL.list = DETAIL.list.filter(x => !gone.has(x.id));
     DETAIL.act = { ...DETAIL.act, letters: Math.max(0, DETAIL.act.letters - gone.size), opened: Math.max(0, DETAIL.act.opened - openedGone) };
     const i = ACTS.findIndex(x => x.id === DETAIL.act.id); if (i >= 0) ACTS[i] = { ...ACTS[i], ...DETAIL.act };
-    SELECTED = new Set(); SELECT_MODE = false; toast(`已刪除 ${gone.size} 封信`); redraw();
+    SELECTED = new Set(); SELECT_MODE = false; toast(formatI18n('deletedLetters', { n: gone.size })); redraw();
   }));
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTER = b.dataset.f; redrawDetail(); });
   document.querySelectorAll('[data-row]').forEach(b => b.onclick = () => { OPENED_ROW = OPENED_ROW === b.dataset.row ? '' : b.dataset.row; const y = scrollY; drawDetail(); scrollTo(0, y); });
@@ -2177,21 +2251,21 @@ function rosterOf(list) {
   });
 }
 function rosterStatus(g) {
-  if (g.unopened === 0) return '已收信';
-  if (g.opened === 0) return '已送出未收';
-  return `已收信 ${g.opened}、已送出未收 ${g.unopened}`;
+  if (g.unopened === 0) return t('rosterOpened');
+  if (g.opened === 0) return t('rosterPending');
+  return formatI18n('rosterMixed', { n: g.opened, count: g.unopened });
 }
 function rosterText(act, roster) {
   const openedPeople = roster.filter(g => g.opened > 0).length;
   const today = new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'numeric', day: 'numeric' });
   const lines = [
-    (act && act.title) || '流通神聖的愛活動',
+    (act && act.title) || t('activity'),
     today,
-    `收信人名單（${roster.length} 人），其中 ${openedPeople} 人已收信`,
+    formatI18n('rosterSummary', { n: roster.length, count: openedPeople }),
     '',
   ];
-  if (roster.length) roster.forEach(g => lines.push(`${g.name}　${g.total} 封・${rosterStatus(g)}`));
-  else lines.push('（還沒有已送出的收信人）');
+  if (roster.length) roster.forEach(g => lines.push(`${g.name}　${formatI18n(g.total === 1 ? 'rosterLineOne' : 'rosterLine', { n: g.total, name: rosterStatus(g) })}`));
+  else lines.push(t('rosterEmptyExport'));
   return lines.join('\n');
 }
 function rosterHtml(act, list) {
@@ -2199,15 +2273,15 @@ function rosterHtml(act, list) {
   const openedPeople = roster.filter(g => g.opened > 0).length;
   return `<section id="d-roster" class="roster">
     <div class="roster-head">
-      <h3>收信人名單（${roster.length} 人）</h3>
+      <h3 data-i18n-template="recipients" data-n="${roster.length}"></h3>
       <div class="roster-acts">
-        <button class="btn ghost" type="button" id="d-copy">複製</button>
-        <button class="btn ghost" type="button" id="d-shot">截圖</button>
+        <button class="btn ghost" type="button" id="d-copy" data-i18n="copy">複製</button>
+        <button class="btn ghost" type="button" id="d-shot" data-i18n="screenshot">截圖</button>
       </div>
     </div>
-    <p class="muted small" id="d-roster-note">${roster.length ? `已送出信件的不重複收信人，與「已有 ${roster.length} 人收到關心」相同。其中 ${openedPeople} 人已收信。只列名字與封數，不含信件內容。` : '還沒有已送出的收信人。送出後會列在這裡，不含信件內容。'}</p>
+    <p class="muted small" id="d-roster-note" ${roster.length ? `data-i18n-template="rosterInfo" data-n="${roster.length}" data-count="${openedPeople}"` : 'data-i18n="rosterEmpty"'}></p>
     <div class="card roster-list" style="padding:4px 14px">
-      ${roster.length ? roster.map(g => `<div class="row"><span class="nm">${esc(g.name)}</span><span class="st">${g.total} 封・${esc(rosterStatus(g))}</span></div>`).join('') : '<div class="empty small">還沒有已送出的收信人</div>'}
+      ${roster.length ? roster.map(g => `<div class="row"><span class="nm">${esc(g.name)}</span><span class="st" data-roster-total="${g.total}" data-roster-opened="${g.opened}" data-roster-unopened="${g.unopened}"></span></div>`).join('') : '<div class="empty small" data-i18n="noRecipients">還沒有已送出的收信人</div>'}
     </div>
   </section>`;
 }
@@ -2215,16 +2289,16 @@ function coAdminHtml(d) {
   const list = (d && d.coAdmins) || [];
   const cands = (d && d.candidates) || [];
   const manage = d && d.canManageAdmins === true;
-  const viaLabel = { wrote: '寫過信', received: '已收信', both: '寫過信・已收信' };
+  const viaLabel = { wrote: 'viaWrote', received: 'viaReceived', both: 'viaBoth' };
   return `<section id="d-coadmins">
-    <div class="coadmin-head"><h3>共同管理者（${list.length}）</h3></div>
-    <p class="muted small">共同管理者和建立者一樣可以看後台、編輯活動、停止或重新開放寫信、刪除信件；看不到信件內容。只有活動建立者可以新增或移除共同管理者，以及刪除活動。</p>
+    <div class="coadmin-head"><h3 data-i18n-template="coManagers" data-n="${list.length}"></h3></div>
+    <p class="muted small" data-i18n="coDescription">共同管理者和建立者一樣可以看後台、編輯活動、停止或重新開放寫信、刪除信件；看不到信件內容。只有活動建立者可以新增或移除共同管理者，以及刪除活動。</p>
     <div class="card co-list" style="padding:4px 14px">
-      ${list.length ? list.map(c => `<div class="row"><span class="nm">${esc(c.name)}</span>${manage ? `<button class="btn danger" type="button" data-corem="${esc(c.key)}" style="min-height:36px;padding:4px 12px">移除</button>` : ''}</div>`).join('') : '<div class="empty small">還沒有共同管理者</div>'}
+      ${list.length ? list.map(c => `<div class="row"><span class="nm">${esc(c.name)}</span>${manage ? `<button class="btn danger" type="button" data-corem="${esc(c.key)}" style="min-height:44px;padding:4px 12px" data-i18n="remove">移除</button>` : ''}</div>`).join('') : '<div class="empty small" data-i18n="noCoManagers">還沒有共同管理者</div>'}
     </div>
-    ${manage ? `<p class="muted small" style="margin:14px 0 4px">點選名字即可新增。名單來自這個活動裡已經寫信或已經收信的人。</p>
-      <div class="co-cands">${cands.length ? cands.map(c => `<button type="button" data-coadd="${esc(c.key)}">${esc(c.name)}<span class="via">${esc(viaLabel[c.via] || '')}</span></button>`).join('') : '<span class="muted small">目前沒有可新增的人</span>'}</div>
-      <p class="muted small">還沒打開信的收信人還不能新增（尚未連結 LINE 帳號）。</p>` : '<p class="muted small">只有活動建立者可以新增或移除共同管理者。</p>'}
+    ${manage ? `<p class="muted small" style="margin:14px 0 4px" data-i18n="coCandidates">點選名字即可新增。名單來自這個活動裏已經寫信或已經收信的人。</p>
+      <div class="co-cands">${cands.length ? cands.map(c => `<button type="button" data-coadd="${esc(c.key)}">${esc(c.name)}<span class="via" data-i18n="${viaLabel[c.via] || ''}">${viaLabel[c.via] ? t(viaLabel[c.via]) : ''}</span></button>`).join('') : '<span class="muted small" data-i18n="noCandidates">目前沒有可新增的人</span>'}</div>
+      <p class="muted small" data-i18n="coUnopened">還沒打開信的收信人還不能新增（尚未連結 LINE 帳號）。</p>` : '<p class="muted small" data-i18n="coCreatorOnly">只有活動建立者可以新增或移除共同管理者。</p>'}
   </section>`;
 }
 /** 在活動後台原地更新（新增共同管理者、停止寫信、刪信、切換篩選等），畫面停在原來的位置 */
@@ -2232,7 +2306,7 @@ function redrawDetail() { const y = scrollY; drawDetail(); scrollTo(0, y); }
 function bindCoAdminActions() {
   document.querySelectorAll('[data-coadd]').forEach(b => b.onclick = () => {
     const name = (b.childNodes[0] && b.childNodes[0].textContent || '').trim();
-    armThen(b, `確定新增「${name || '這位'}」為共同管理者？`, () => busy(b, async rid => {
+    armThen(b, formatI18n('confirmCoAdd', { name: name || t('person') }), () => busy(b, async rid => {
       const r = await api('addCoAdmin', { actId: DETAIL.act.id, key: b.dataset.coadd, rid });
       DETAIL.coAdmins = r.coAdmins; DETAIL.candidates = r.candidates;
       toast(r.added === false ? '已經是共同管理者' : '已新增共同管理者');
@@ -2242,7 +2316,7 @@ function bindCoAdminActions() {
   document.querySelectorAll('[data-corem]').forEach(b => b.onclick = () => {
     const row = b.closest('.row');
     const name = row && row.querySelector('.nm') ? row.querySelector('.nm').textContent : '這位';
-    armThen(b, `確定移除「${name}」？`, () => busy(b, async rid => {
+    armThen(b, formatI18n('confirmCoRemove', { name }), () => busy(b, async rid => {
       const r = await api('removeCoAdmin', { actId: DETAIL.act.id, key: b.dataset.corem, rid });
       DETAIL.coAdmins = r.coAdmins; DETAIL.candidates = r.candidates;
       toast(r.removed ? '已移除' : '已不在名單中');
@@ -2282,10 +2356,10 @@ async function copyText(text) {
   } catch (e) { return false; }
 }
 function rosterPng(act, roster) {
-  const title = (act && act.title) || '流通神聖的愛活動';
+  const title = (act && act.title) || t('activity');
   const openedPeople = roster.filter(g => g.opened > 0).length;
-  const sub = roster.length ? `收信人名單（${roster.length} 人），其中 ${openedPeople} 人已收信` : '收信人名單（0 人）';
-  const rows = roster.length ? roster.map(g => ({ name: g.name, st: `${g.total} 封・${rosterStatus(g)}` })) : [{ name: '還沒有已送出的收信人', st: '' }];
+  const sub = formatI18n('rosterSummary', { n: roster.length, count: openedPeople });
+  const rows = roster.length ? roster.map(g => ({ name: g.name, st: formatI18n(g.total === 1 ? 'rosterLineOne' : 'rosterLine', { n: g.total, name: rosterStatus(g) }) })) : [{ name: t('noRecipients'), st: '' }];
   return sheetPng(title, sub, rows);
 }
 function sheetPng(title, sub, rows) {
@@ -2351,7 +2425,7 @@ function sheetPng(title, sub, rows) {
   });
   ctx.font = '13px -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif';
   ctx.fillStyle = '#A9824E';
-  ctx.fillText('流通神聖的愛圖卡', x + 28, H - 24 - 16);
+  ctx.fillText(t('brand'), x + 28, H - 24 - 16);
   return new Promise((resolve, reject) => canvas.toBlob(b => b ? resolve(b) : reject(new Error('無法產生圖片')), 'image/png'));
 }
 /** 手機（含 LINE 內建瀏覽器）：<a download> 常常沒反應、截圖後再呼叫分享也可能被擋，所以改成在畫面上打開圖片，
@@ -2383,15 +2457,15 @@ function showSaveSheet(blob, file, filename) {
       document.querySelectorAll('.save-sheet').forEach(x => x.remove());
       const canShareFile = !!(navigator.canShare && navigator.share && (() => { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })());
       const box = document.createElement('div');
-      box.className = 'save-sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '存成圖片');
+      box.className = 'save-sheet'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '存成圖片'); box.dataset.i18nAttr = 'aria-label:imageDialog';
       box.innerHTML = `<div class="ss-panel">
-          <p class="ss-tip"><b>長按下面的圖片</b>，選「儲存圖片」或「加入照片」，就會存到手機相簿。</p>
+          <p class="ss-tip" data-i18n="imageTip">長按下面的圖片，選「儲存圖片」或「加入照片」，就會存到手機相簿。</p>
           <img class="ss-img" alt="${esc(filename)}" src="${r.result}">
-          <div class="ss-btns">${canShareFile ? '<button type="button" class="btn gold" id="ss-share">分享／儲存</button>' : ''}
-            <a class="btn ghost" id="ss-dl" href="${r.result}" download="${esc(filename)}">下載</a>
-            <button type="button" class="btn ghost" id="ss-close">關閉</button></div>
+          <div class="ss-btns">${canShareFile ? '<button type="button" class="btn gold" id="ss-share" data-i18n="shareSave">分享／儲存</button>' : ''}
+            <a class="btn ghost" id="ss-dl" href="${r.result}" download="${esc(filename)}" data-i18n="download">下載</a>
+            <button type="button" class="btn ghost" id="ss-close" data-i18n="close">關閉</button></div>
         </div>`;
-      document.body.appendChild(box);
+      document.body.appendChild(box); applyLanguage();
       const close = () => { box.remove(); };
       box.addEventListener('click', e => { if (e.target === box) close(); });
       box.querySelector('#ss-close').onclick = close;
@@ -2416,9 +2490,9 @@ function loadShotLib() {
 }
 const shotName = (to, time) => `流通神聖的愛-給${String(to || '').replace(/[\\/:*?"<>|\s]+/g, '').slice(0, 20) || '你'}-${sigDate(time || new Date())}.png`;
 /** 信紙下方的「存成圖片」按鈕；target 是信紙的 id */
-const shotBtn = (target, name, extra = '', copyLetter = null) => `<p class="shot-row ${extra}">${copyLetter ? `<button class="btn ghost shot-btn" type="button" data-lcopy="${esc(letterText(copyLetter))}" data-i18n="copyText">複製文字</button> ` : ''}<button class="btn ghost shot-btn" type="button" data-shot="${esc(target)}" data-name="${esc(name)}" data-i18n="saveImage">📷 存成圖片</button></p>`;
+const shotBtn = (target, name, extra = '', copyLetter = null) => `<p class="shot-row ${extra}">${copyLetter ? `<button class="btn ghost shot-btn" type="button" data-lcopy="${esc(letterText(copyLetter))}" data-lcopy-zh="${esc(letterText(copyLetter, 'zh'))}" data-lcopy-en="${esc(letterText(copyLetter, 'en'))}" data-i18n="copyText">複製文字</button> ` : ''}<button class="btn ghost shot-btn" type="button" data-shot="${esc(target)}" data-name="${esc(name)}" data-i18n="saveImage">📷 存成圖片</button></p>`;
 /** 信的文字版：親愛的…、內容、經文、署名、日期 */
-const letterText = l => [`親愛的 ${l.to}：`, '', l.text || '', ...(l.vtext || l.vref ? ['', `${l.vtext || ''}${l.vref ? `（${l.vref}）` : ''}`] : []), '', `— ${l.sign || l.from || ''}`, sigDate(l.time || new Date())].join('\n');
+const letterText = (l, lang = language) => [`${I18N[lang].dear} ${l.to}：`, '', l.text || '', ...(l.vtext || l.vref ? ['', `${l.vtext || ''}${l.vref ? `（${l.vref}）` : ''}`] : []), '', `— ${l.sign || l.from || ''}`, sigDate(l.time || new Date(), lang)].join('\n');
 /** 把信紙用到的字從 Google Fonts 只抓那幾個字（text= 子集，通常幾十 KB），做成內嵌字型給圖片用，
  *  圖片裡的字就跟網頁上的「思源宋體」一樣。抓不到就回傳空字串（改用手機內建字型）。 */
 const WEBFONT_CSS = 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900';
@@ -2498,7 +2572,7 @@ function writePreviewPaper() {
   box.innerHTML = `<div class="paper" id="w-shot-paper" style="${paperVars(paper, l.font)}">
       <div class="stampmark" aria-hidden="true">${paperOf(paper).sym}</div>
       <div class="actname">${esc(ACT ? actLabel(ACT.id, ACT.title) : '')}</div>
-      <div class="dear"><span>親愛的 <b>${esc(l.to)}</b>：</span></div>
+      <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
       ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt=""></div>` : ''}
       ${verseShow(l)}
@@ -2571,7 +2645,7 @@ async function prefetchMyLetters() {
     const r = await api('myLetters', {});
     MY_LETTERS = r.letters || [];
     const el = $('h-mine-sum');
-    if (el) el.textContent = MY_LETTERS.length ? `你已寫信給 ${distinctRecipients(MY_LETTERS)} 位` : '還沒寫過信';
+    if (el) { if (MY_LETTERS.length) { delete el.dataset.i18n; el.dataset.i18nTemplate = 'writtenCount'; el.dataset.n = distinctRecipients(MY_LETTERS); } else { delete el.dataset.i18nTemplate; el.dataset.i18n = 'noWritten'; } applyLanguage(); }
   } catch (e) {}
 }
 async function myLettersFlow() {
@@ -2598,7 +2672,7 @@ async function myLettersFlow() {
     if (me && (me.name || me.displayName || me.userId)) ME = { ...(ME || {}), ...me };
   } catch (e) {
     if (VIEW !== 'mine') return;
-    return view(`${topHtml()}<div class="card center"><p>${esc(e.message)}</p></div>${footHtml()}`, 'mine');
+    return view(`${topHtml()}<div class="card center"><p>${esc(translateBackendError(e.message))}</p></div>${footHtml()}`, 'mine');
   }
   if (VIEW !== 'mine') return;
   renderMyLetters();
@@ -2610,19 +2684,19 @@ function renderMyLetters() {
   const n = distinctRecipients(letters);
   const who = (ME && (ME.name || ME.displayName)) || '';
   view(`${topHtml(who)}
-    <button class="back" type="button" id="ml-back">‹ 返回</button>
-    <h2>${actTitle ? `我在「${esc(actTitle)}」寫的信` : '我寫過的信'}</h2>
-    ${onlyAct ? `<p class="small" style="margin:0"><a href="?mine${DEMO ? '&demo=mine' : ''}">看全部活動寫過的信 ›</a></p>` : ''}
-    <p class="muted small" id="ml-sum">${letters.length ? `你已寫信給 ${n} 位` : '你還沒寫過信。從活動的寫信入口寫第一封吧。'}</p>
+    <button class="back" type="button" id="ml-back" data-i18n="back">‹ 返回</button>
+    <h2 ${actTitle ? `data-i18n-template="mineActivity" data-name="${esc(actTitle)}"` : 'data-i18n="myLetters"'}></h2>
+    ${onlyAct ? `<p class="small" style="margin:0"><a href="?mine${DEMO ? '&demo=mine' : ''}" data-i18n="allActivities">看全部活動寫過的信 ›</a></p>` : ''}
+    <p class="muted small" id="ml-sum" ${letters.length ? `data-i18n-template="writtenCount" data-n="${n}"` : 'data-i18n="writtenEmpty"'}></p>
     <div class="card" id="ml-list" style="padding:4px 14px">
       ${letters.length ? letters.map(l => `
         <button type="button" class="letter-row" ${!l.sent && !l.openedAt ? `data-mledit="${esc(l.id)}"` : `data-ml="${esc(l.id)}"`}>
           <span style="min-width:0">
-            <span class="who">給 ${esc(l.to)}</span>
-            <span class="meta" style="display:block">${esc(l.actTitle || '活動')}　寫於 ${esc(l.time)}</span>
+            <span class="who"><span data-i18n="to">給</span> ${esc(l.to)}</span>
+            <span class="meta" style="display:block">${esc(l.actTitle || t('activity'))}　<span data-i18n="writtenAt">寫於</span> ${esc(l.time)}</span>
           </span>
-          ${l.openedAt ? '<span class="chip paired">對方已收信 🕊️</span>' : l.sent ? '<span class="chip pending">已送出</span>' : '<span class="chip unsent">未送出・繼續編輯 ›</span>'}
-        </button>`).join('') : '<div class="empty small">還沒有信件</div>'}
+          ${l.openedAt ? '<span class="chip paired" data-i18n="recipientOpenedChip">對方已收信 🕊️</span>' : l.sent ? '<span class="chip pending" data-i18n="sent">已送出</span>' : '<span class="chip unsent" data-i18n="continueEdit">未送出・繼續編輯 ›</span>'}
+        </button>`).join('') : '<div class="empty small" data-i18n="noLetters">還沒有信件</div>'}
     </div>
     ${footHtml()}`, 'mine');
   $('ml-back').onclick = () => { location.href = DEMO ? '?demo&noguide' : './'; };
@@ -2659,7 +2733,7 @@ async function receivedFlow() {
   } catch (e) {
     if (VIEW !== 'received') return;
     const stale = /未知的動作|Unknown action/.test(e.message || '');
-    return view(`${topHtml()}<div class="card center"><p>${stale ? '後端尚未更新，暫時看不到收過的信。' : esc(e.message)}</p></div>${footHtml()}`, 'received');
+    return view(`${topHtml()}<div class="card center"><p>${stale ? t('receivedUnavailable') : esc(e.message)}</p></div>${footHtml()}`, 'received');
   }
   if (VIEW !== 'received') return;
   renderReceived();
@@ -2669,18 +2743,18 @@ function renderReceived() {
   const who = (ME && (ME.name || ME.displayName)) || '';
   const senders = new Set(letters.map(l => normKey(l.from))).size;
   view(`${topHtml(who)}
-    <button class="back" type="button" id="rv-back">‹ 返回</button>
+    <button class="back" type="button" id="rv-back" data-i18n="back">‹ 返回</button>
     <h2 data-i18n="received">我收過的信</h2>
-    <p class="muted small" id="rv-sum">${letters.length ? `你收過 ${letters.length} 封信，來自 ${senders} 位` : '還沒有收過信。別人寫給你的信，你按「收信」拆開後就會出現在這裡。'}</p>
+    <p class="muted small" id="rv-sum" ${letters.length ? `data-i18n-template="receivedCount" data-n="${letters.length}" data-count="${senders}"` : 'data-i18n="receivedEmpty"'}></p>
     <div class="card" id="rv-list" style="padding:4px 14px">
       ${letters.length ? letters.map(l => `
         <button type="button" class="letter-row" data-rv="${esc(l.id)}">
           <span style="min-width:0">
-            <span class="who">來自 ${esc(l.sign || l.from)}</span>
-            <span class="meta" style="display:block">${esc(l.actTitle || '活動')}　收於 ${esc(l.openedAt || l.time)}</span>
+            <span class="who" data-i18n-template="fromName" data-name="${esc(l.sign || l.from)}"></span>
+            <span class="meta" style="display:block">${esc(l.actTitle || t('activity'))}　<span data-i18n="receivedAt">收於</span> ${esc(l.openedAt || l.time)}</span>
           </span>
-          <span class="chip paired">打開看 ›</span>
-        </button>`).join('') : '<div class="empty small">還沒有信件</div>'}
+          <span class="chip paired" data-i18n="openRead">打開看 ›</span>
+        </button>`).join('') : '<div class="empty small" data-i18n="noLetters">還沒有信件</div>'}
     </div>
     ${footHtml()}`, 'received');
   $('rv-back').onclick = () => { location.href = DEMO ? '?demo&noguide' : './'; };
@@ -2691,21 +2765,21 @@ function showReceived(id) {
   if (!l) return toast('找不到這封信');
   const who = (ME && (ME.name || ME.displayName)) || '';
   view(`${topHtml(who)}
-    <button class="back" type="button" id="rv-back">‹ 我收過的信</button>
-    <p class="center small" style="margin:18px 0 4px;color:var(--ok)">${esc(l.sign || l.from)} 寫給你的信${l.openedAt ? `・你在 ${esc(l.openedAt)} 收信` : ''}</p>
+    <button class="back" type="button" id="rv-back" data-i18n="backReceived">‹ 我收過的信</button>
+    <p class="center small" style="margin:18px 0 4px;color:var(--ok)"><span data-i18n-template="letterBy" data-name="${esc(l.sign || l.from)}"></span>${l.openedAt ? `<span data-i18n-template="receivedOn" data-name="${esc(l.openedAt)}"></span>` : ''}</p>
     <div class="paper fade-up" id="rv-paper" style="${paperVars(l.paper, l.font)}">
       <div class="stampmark" aria-hidden="true">${paperOf(l.paper).sym}</div>
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
-      <div class="dear"><span>親愛的 <b>${esc(l.to)}</b>：</span></div>
+      <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
-      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片"></div>` : ''}
+      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}
       ${verseShow(l)}
       <div class="sign">— ${esc(l.sign || l.from)}</div>
-      <div class="date">${esc(sigDate(l.time))}</div>
+      <div class="date" data-display-date="${esc(l.time)}">${esc(sigDate(l.time))}</div>
     </div>
     ${shotBtn('rv-paper', shotName(l.to, l.time), 'center', l)}
     <div class="btn-row col" style="margin-top:14px">
-      <a class="btn gold block" id="rv-reply" href="${esc(writeHref(l.actId) + '&to=' + encodeURIComponent(l.from))}">✉️ 回信給 ${esc(l.from)}</a>
+      <a class="btn gold block" id="rv-reply" href="${esc(writeHref(l.actId) + '&to=' + encodeURIComponent(l.from))}" data-i18n-template="replyTo" data-name="${esc(l.from)}">✉️ 回信給 ${esc(l.from)}</a>
     </div>
     ${footHtml()}`, 'received-letter', themeOf({ paper: l.paper, title: l.actTitle }));
   $('rv-back').onclick = () => renderReceived();
@@ -2715,17 +2789,17 @@ function showMyLetter(id) {
   if (!l) return toast('找不到這封信');
   const who = (ME && (ME.name || ME.displayName)) || l.from || '';
   view(`${topHtml(who)}
-    <button class="back" type="button" id="ml-back">‹ 我寫過的信</button>
-    <p class="center small" id="ml-status" style="margin:18px 0 4px;color:var(--ok)">這是你寫的信${l.openedAt ? '・對方已收信 🕊️' : l.sent ? '・已送出，對方還沒收信' : '・還沒送出'}</p>
+    <button class="back" type="button" id="ml-back" data-i18n="backWritten">‹ 我寫過的信</button>
+    <p class="center small" id="ml-status" style="margin:18px 0 4px;color:var(--ok)"><span data-i18n="ownLetter"></span><span data-i18n="${l.openedAt ? 'recipientOpened' : l.sent ? 'sentPending' : 'notSent'}"></span></p>
     <div class="paper fade-up" id="ml-paper" style="${paperVars(l.paper, l.font)}">
       <div class="stampmark" aria-hidden="true">${paperOf(l.paper).sym}</div>
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
-      <div class="dear"><span>親愛的 <b>${esc(l.to)}</b>：</span></div>
+      <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
-      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片"></div>` : ''}
+      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}
       ${verseShow(l)}
       <div class="sign">— ${esc(l.sign || l.from || who)}</div>
-      <div class="date">${esc(sigDate(l.time))}</div>
+      <div class="date" data-display-date="${esc(l.time)}">${esc(sigDate(l.time))}</div>
     </div>
     ${shotBtn('ml-paper', shotName(l.to, l.time), 'center', { ...l, sign: l.sign || l.from || who })}
     ${footHtml()}`, 'mine-letter');
@@ -2738,7 +2812,7 @@ async function overviewFlow() {
   let me = ME;
   try { if (!me) { const r = await api('me'); me = r; ME = r; } } catch (e) {}
   if (me && me.isSuper === false) {
-    return view(`${topHtml(me.name || me.displayName)}<div class="card center"><h2>沒有權限</h2><p>只有網站總管理者可以看登記總覽。</p></div>${footHtml()}`);
+    return view(`${topHtml(me.name || me.displayName)}<div class="card center"><h2 data-i18n="noPermission">沒有權限</h2><p data-i18n="overviewPermission">只有網站總管理者可以看登記總覽。</p></div>${footHtml()}`);
   }
   try {
     const r = await api('overview');
@@ -2746,14 +2820,14 @@ async function overviewFlow() {
   } catch (e) {
     const stale = /未知的動作|Unknown action/.test(e.message || '');
     view(`${topHtml(me && (me.name || me.displayName) || '')}
-      <button class="back" type="button" id="ov-back">‹ 返回</button>
-      <div class="card center"><h2>${stale ? '後端尚未更新' : '讀取失敗'}</h2>
-      <p>${stale ? '後端尚未更新，暫時看不到登記總覽。' : esc(e.message)}</p></div>${footHtml()}`);
+      <button class="back" type="button" id="ov-back" data-i18n="back">‹ 返回</button>
+      <div class="card center"><h2>${stale ? t('outdatedBackend') : t('loadFailed')}</h2>
+      <p>${stale ? t('overviewUnavailable') : esc(e.message)}</p></div>${footHtml()}`);
     $('ov-back').onclick = () => { location.href = DEMO ? '?demo=admin&noguide' : './'; };
   }
 }
 function overviewText(people) {
-  const lines = [`登記總覽（${people.length} 人）`, '姓名\t手機\tLINE名稱\t寫過\t收過\t登記時間'];
+  const lines = [formatI18n('overviewExport', { n: people.length }), t('overviewColumns')];
   people.forEach(p => lines.push([p.name || '', p.phone || '', p.lineName || '', p.written || 0, p.received || 0, p.time || ''].join('\t')));
   return lines.join('\n');
 }
@@ -2761,21 +2835,21 @@ function renderOverview(r) {
   const people = r.people || [];
   const total = r.total != null ? r.total : people.length;
   view(`${topHtml(ME && (ME.name || ME.displayName) || '')}
-    <button class="back" type="button" id="ov-back">‹ 返回</button>
+    <button class="back" type="button" id="ov-back" data-i18n="back">‹ 返回</button>
     <div class="roster-head">
       <h2 class="overview-sum" data-i18n="overview">登記總覽</h2>
       <div class="roster-acts">
-        <button class="btn ghost" type="button" id="ov-copy">複製</button>
-        <button class="btn ghost" type="button" id="ov-shot">截圖</button>
+        <button class="btn ghost" type="button" id="ov-copy" data-i18n="copy">複製</button>
+        <button class="btn ghost" type="button" id="ov-shot" data-i18n="screenshot">截圖</button>
       </div>
     </div>
-    <p class="muted" id="ov-total">共 ${total} 人已登記</p>
+    <p class="muted" id="ov-total" data-i18n-template="registeredTotal" data-n="${total}"></p>
     <div class="card overview-list" id="ov-list">
       ${people.length ? people.map(p => `<div class="row">
         <div><div class="nm">${esc(p.name || '')}</div>
-          <div class="meta">${esc(p.phone || '')}${p.lineName ? `　LINE：${esc(p.lineName)}` : ''}${p.time ? `　登記於 ${esc(p.time)}` : ''}</div></div>
-        <div class="st">寫過 ${p.written || 0} 封・收過 ${p.received || 0} 封</div>
-      </div>`).join('') : '<div class="empty small">還沒有人登記</div>'}
+          <div class="meta">${esc(p.phone || '')}${p.lineName ? `　LINE：${esc(p.lineName)}` : ''}${p.time ? `　<span data-i18n-template="registeredAt" data-name="${esc(p.time)}"></span>` : ''}</div></div>
+        <div class="st" data-profile-count data-sent="${Number(p.written) || 0}" data-received="${Number(p.received) || 0}"></div>
+      </div>`).join('') : '<div class="empty small" data-i18n="noRegistrations">還沒有人登記</div>'}
     </div>
     ${footHtml()}`);
   $('ov-back').onclick = () => { location.href = DEMO ? '?demo=admin&noguide' : './'; };
@@ -2783,12 +2857,12 @@ function renderOverview(r) {
   if (copy) copy.onclick = e => busy(e.currentTarget, async () => {
     const ok = await copyText(overviewText(people));
     if (!ok) throw new Error('無法複製，請手動選取文字');
-    toast('已複製登記總覽');
+    toast(t('overviewCopied'));
   });
   if (shot) shot.onclick = e => busy(e.currentTarget, async () => {
-    const blob = await sheetPng('登記總覽', `共 ${total} 人已登記`, people.length
-      ? people.map(p => ({ name: p.name || '', st: `寫過 ${p.written || 0} 封・收過 ${p.received || 0} 封` }))
-      : [{ name: '還沒有人登記', st: '' }]);
+    const blob = await sheetPng(t('overview'), formatI18n('registeredTotal', { n: total }), people.length
+      ? people.map(p => ({ name: p.name || '', st: language === 'en' ? `Written: ${p.written || 0} · Received: ${p.received || 0}` : `寫過 ${p.written || 0} 封・收過 ${p.received || 0} 封` }))
+      : [{ name: t('noRegistrations'), st: '' }]);
     const res = await shareOrDownloadPng(blob, '登記總覽.png');
     if (res === 'cancelled' || res === 'preview') return;
     toast(res === 'shared' ? '已打開分享' : '已存成圖片');
@@ -2800,17 +2874,13 @@ function renderOverview(r) {
 /** 個人資料頁「我參加過的活動」：寫過或收過信的活動，結束了也留著 */
 function myActsHtml(acts) {
   if (!acts.length) return '';
-  return `<section class="myacts" aria-label="我參加過的活動"><h3>我參加過的活動</h3>${acts.map(a => {
+  return `<section class="myacts" aria-label="我參加過的活動" data-i18n-attr="aria-label:myActivities"><h3 data-i18n="myActivities">我參加過的活動</h3>${acts.map(a => {
     const p = paperOf(a.paper);
-    const bits = [];
-    if (a.written) bits.push(`寫了 ${a.written} 封`);
-    if (a.received) bits.push(`收到 ${a.received} 封`);
-    if (a.last) bits.push(a.last);
     return `<button type="button" class="myact" data-myact="${esc(a.id)}" style="--ma-accent:${p.accent};--ma-env:${p.env}">
       <span class="ma-img">${imgOk(a.image) ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : esc(p.sym)}</span>
       <span class="ma-main"><span class="ma-title" style="display:block">${esc(a.title)}</span>
-        <span class="ma-meta" style="display:block">${stateChip(a.state)} ${esc(bits.join('・'))}</span></span>
-      <span class="ma-go">${a.state === 'open' ? '去寫信 ›' : '看我的信 ›'}</span>
+        <span class="ma-meta" style="display:block">${stateChip(a.state)} <span data-activity-count data-written="${Number(a.written) || 0}" data-received="${Number(a.received) || 0}" data-last="${esc(a.last || '')}"></span></span></span>
+      <span class="ma-go" data-i18n="${a.state === 'open' ? 'goWrite' : 'viewMyLetters'}">${t(a.state === 'open' ? 'goWrite' : 'viewMyLetters')}</span>
     </button>`; }).join('')}</section>`;
 }
 
@@ -2833,33 +2903,33 @@ async function myDataFlow() {
 }
 async function myDataRender(d) {
   view(`${topHtml(d.name)}
-    <button class="back" type="button" onclick="location.href='./${DEMO ? '?demo' : ''}'">‹ 返回</button>
+    <button class="back" type="button" onclick="location.href='./${DEMO ? '?demo' : ''}'" data-i18n="back">‹ 返回</button>
     <h2 data-i18n="myProfile">我的個人資料</h2>
     <div class="card">${d.found ? `
-      <p>姓名：<b>${esc(d.name)}</b><br>手機：${esc(d.phone)}<br>LINE 名稱：${esc(d.lineName)}</p>
-      <p class="small muted">寫過 ${d.sent} 封信・收過 ${d.received} 封信</p>
-      <button class="btn ghost block" id="m-edit" type="button" aria-expanded="false">✏️ 編輯我的資料</button>
+      <p><span data-i18n="name">姓名</span>：<b>${esc(d.name)}</b><br><span data-i18n="phone">手機</span>：${esc(d.phone)}<br><span data-i18n="lineName">LINE 名稱</span>：${esc(d.lineName)}</p>
+      <p class="small muted" data-profile-count data-sent="${Number(d.sent) || 0}" data-received="${Number(d.received) || 0}"></p>
+      <button class="btn ghost block" id="m-edit" type="button" aria-expanded="false" data-i18n="editProfile">✏️ 編輯我的資料</button>
       <div class="profile-edit" id="m-form" hidden>
-        <label class="f" for="m-name">姓名</label>
+        <label class="f" for="m-name" data-i18n="name">姓名</label>
         <input class="in" id="m-name" autocomplete="name" maxlength="30" value="${esc(d.name)}">
-        <label class="f" for="m-phone">手機</label>
+        <label class="f" for="m-phone" data-i18n="phone">手機</label>
         <input class="in" id="m-phone" inputmode="tel" autocomplete="tel" maxlength="15" value="${esc(d.phone)}">
-        <p class="warn-note" id="m-warn" hidden>改了姓名之後，別人用舊名字「${esc(d.name)}」寫給你的信會拆不開，要請他用新名字再寄。你寫過的信，署名會一起改成新名字。</p>
-        <div class="btn-row"><button class="btn ghost" id="m-cancel" type="button">取消</button><button class="btn gold" id="m-save" type="button">儲存</button></div>
-      </div>` : '<p>目前沒有你的資料。</p>'}
+        <p class="warn-note" id="m-warn" hidden data-i18n-template="profileWarning" data-name="${esc(d.name)}"></p>
+        <div class="btn-row"><button class="btn ghost" id="m-cancel" type="button" data-i18n="cancel">取消</button><button class="btn gold" id="m-save" type="button" data-i18n="save">儲存</button></div>
+      </div>` : '<p data-i18n="noProfile">目前沒有你的資料。</p>'}
       <div class="btn-row col" style="margin:8px 0 0">
-        <a class="btn ghost block" id="m-mine" href="?mine${DEMO ? '&demo=mine' : ''}">查看我寫過的信</a>
-        <a class="btn ghost block" id="m-received" href="${receivedHref()}">查看我收過的信</a>
-        <button class="btn gold block" id="m-write" type="button">我要寫信</button>
+        <a class="btn ghost block" id="m-mine" href="?mine${DEMO ? '&demo=mine' : ''}" data-i18n="viewWritten">查看我寫過的信</a>
+        <a class="btn ghost block" id="m-received" href="${receivedHref()}" data-i18n="viewReceived">查看我收過的信</a>
+        <button class="btn gold block" id="m-write" type="button" data-i18n="writeLetter">我要寫信</button>
       </div>
     </div>
     ${myActsHtml(d.acts || [])}
     <div class="card">
-      <p class="small muted" style="margin-top:0">用公用電腦或別人的手機？用完記得登出，下一個人就看不到你的資料。登出不會刪掉你的資料，下次登入就回來。</p>
+      <p class="small muted" style="margin-top:0" data-i18n="sharedDevice">用公用電腦或別人的手機？用完記得登出，下一個人就看不到你的資料。登出不會刪掉你的資料，下次登入就回來。</p>
       <button class="btn ghost block" id="m-logout" type="button" data-i18n="logout">登出</button>
     </div>
-    ${d.found || d.sent ? `<p class="small muted">刪除後，你的姓名手機、你寫的信（含照片連結）與收信紀錄都會刪掉，下次使用要重新填寫。</p>
-    <button class="btn danger block" id="m-del" type="button">刪除我的資料</button>` : ''}`, 'mydata');
+    ${d.found || d.sent ? `<p class="small muted" data-i18n="deleteProfileHint">刪除後，你的姓名手機、你寫的信（含照片連結）與收信紀錄都會刪掉，下次使用要重新填寫。</p>
+    <button class="btn danger block" id="m-del" type="button" data-i18n="deleteProfile">刪除我的資料</button>` : ''}`, 'mydata');
   const goWrite = () => { location.href = writeHref(PARAMS.get('act') || lastAct()); };
   document.querySelectorAll('[data-myact]').forEach(b => b.onclick = () => {
     const x = (d.acts || []).find(a => a.id === b.dataset.myact); if (!x) return;
@@ -2868,7 +2938,7 @@ async function myDataRender(d) {
   $('m-logout').onclick = e => armThen(e.currentTarget, '確定登出？再按一次', () => logout());
   if ($('m-write')) $('m-write').onclick = goWrite;
   if ($('m-edit')) {
-    const open = on => { $('m-form').hidden = !on; $('m-edit').hidden = on; $('m-edit').setAttribute('aria-expanded', on); if (on) $('m-name').focus(); };
+    const open = on => { $('m-form').hidden = !on; $('m-edit').hidden = on; $('m-edit').setAttribute('aria-expanded', on); $('m-write').classList.toggle('gold', !on); $('m-write').classList.toggle('ghost', on); if (on) $('m-name').focus(); };
     $('m-edit').onclick = () => open(true);
     $('m-cancel').onclick = () => { $('m-name').value = d.name; $('m-phone').value = d.phone; $('m-warn').hidden = true; open(false); };
     $('m-name').oninput = () => { $('m-warn').hidden = normKey($('m-name').value) === normKey(d.name); };
@@ -2879,7 +2949,7 @@ async function myDataRender(d) {
       const r = await api('updateMyData', { name, phone, rid });
       if (ME) ME.name = r.name;
       cacheDel('home'); cacheDel('mydata');
-      toast(r.renamed ? `已改成「${r.name}」` : '已儲存');
+      toast(r.renamed ? formatI18n('renamed', { name: r.name }) : '已儲存');
       myDataFlow();
     });
   }
@@ -2903,9 +2973,9 @@ async function openPicker(messages, okText) {
   if (!liff.isApiAvailable('shareTargetPicker')) { toast('無法開啟選單，請確認 LIFF 已開啟 Share target picker'); return false; }
   try {
     const res = await liff.shareTargetPicker(messages, { isMultiple: true });
-    toast(res ? (DEMO ? '預覽模式：正式版會在這裡跳出朋友／群組選單' : okText) : '已取消');
+    toast(res ? (DEMO ? '預覽模式：正式版會在這裏跳出朋友／群組選單' : okText) : '已取消');
     return !!res;
-  } catch (e) { toast('傳送失敗：' + e.message); return false; }
+  } catch (e) { toast(formatI18n('shareFailed', { name: translateBackendError(e.message) })); return false; }
 }
 
 async function sendLetter(l) {
@@ -2919,8 +2989,8 @@ const sendAct = a => pick([actFlex(a)], '已發到群組');
 /** 活動人數標籤：先「已有 XX 人寫信」，再「已有 XX 人收到關心」。0 不顯示。圖卡送出當下快照，發出後不會自動更新。 */
 function actCountParts(writers, loved) {
   const parts = [];
-  if (+writers > 0) parts.push(`已有 ${+writers} 人寫信`);
-  if (+loved > 0) parts.push(`已有 ${+loved} 人收到關心`);
+  if (+writers > 0) parts.push(language === 'en' ? `${+writers} ${+writers === 1 ? 'person has' : 'people have'} written` : `已有 ${+writers} 人寫信`);
+  if (+loved > 0) parts.push(language === 'en' ? `${+loved} ${+loved === 1 ? 'person has' : 'people have'} received care` : `已有 ${+loved} 人收到關心`);
   return parts;
 }
 function actCountBadges(a, cls) {
@@ -2940,20 +3010,20 @@ const lovedLine = (loved, t, writers) => {
 /** 信封圖卡：只寫收信人，內容要按「收信」才看得到 */
 function letterFlex(l) {
   const p = paperOf(l.paper);
-  return { type: 'flex', altText: `✉️ 有一封給 ${l.to} 的信`.slice(0, 400), contents: {
+  return { type: 'flex', altText: formatI18n('flexLetter', { name: l.to }).slice(0, 400), contents: {
     type: 'bubble', size: 'kilo',
     styles: { body: { backgroundColor: p.paper }, footer: { backgroundColor: p.paper } },
     body: { type: 'box', layout: 'vertical', paddingAll: '18px', contents: [
-      { type: 'text', text: '✉️ ' + (l.actTitle || '流通神聖的愛信'), size: 'xs', color: p.accent, weight: 'bold', wrap: true },
+      { type: 'text', text: '✉️ ' + (l.actTitle || t('flexLetterBrand')), size: 'xs', color: p.accent, weight: 'bold', wrap: true },
       { type: 'box', layout: 'vertical', margin: 'md', backgroundColor: p.env, cornerRadius: '10px', paddingAll: '16px', paddingTop: '22px', contents: [
         { type: 'box', layout: 'vertical', width: '44px', height: '44px', cornerRadius: '22px', backgroundColor: p.accent, justifyContent: 'center', alignItems: 'center',
           contents: [{ type: 'text', text: p.sym, color: '#FFFFFF', size: 'lg', align: 'center' }] },
         { type: 'text', text: 'To.', size: 'xs', color: p.ink, margin: 'lg' },
         { type: 'text', text: String(l.to), size: 'xl', weight: 'bold', color: p.ink, wrap: true },
-        { type: 'text', text: '給你的悄悄話，按「收信」拆開', size: 'xxs', color: p.ink, margin: 'sm', wrap: true } ] } ] },
+        { type: 'text', text: t('flexLetterHint'), size: 'xxs', color: p.ink, margin: 'sm', wrap: true } ] } ] },
     footer: { type: 'box', layout: 'vertical', paddingAll: '14px', paddingTop: '0px', spacing: 'xs', contents: [
-      { type: 'button', style: 'primary', color: p.accent, height: 'sm', action: { type: 'uri', label: '收信', uri: letterUrl(l.id) } },
-      { type: 'button', style: 'link', height: 'sm', color: p.ink, action: { type: 'uri', label: '轉傳給其他朋友', uri: fwdUrl(l.id) } } ] },
+      { type: 'button', style: 'primary', color: p.accent, height: 'sm', action: { type: 'uri', label: t('receiveLetter'), uri: letterUrl(l.id) } },
+      { type: 'button', style: 'link', height: 'sm', color: p.ink, action: { type: 'uri', label: t('forwardFriend'), uri: fwdUrl(l.id) } } ] },
   } };
 }
 
@@ -2961,11 +3031,11 @@ function letterFlex(l) {
 function actFlex(a) {
   const p = paperOf(a.paper);
   const body = [
-    { type: 'text', text: '✉️ 流通神聖的愛圖卡', size: 'xs', color: p.accent, weight: 'bold' },
+    { type: 'text', text: t('cardBrand'), size: 'xs', color: p.accent, weight: 'bold' },
     { type: 'text', text: a.title, size: 'xl', weight: 'bold', color: p.ink, wrap: true, margin: 'sm' },
     ...lovedLine(a.loved, p, a.writers) ];
   if (a.desc) body.push({ type: 'text', text: a.desc.length > 160 ? a.desc.slice(0, 158) + '…' : a.desc, size: 'sm', color: '#67645F', wrap: true, margin: 'md' });
-  if (shortTime(a.deadline)) body.push({ type: 'text', text: '寫信截止 ' + shortTime(a.deadline), size: 'xs', color: '#67645F', margin: 'md' });
+  if (shortTime(a.deadline)) body.push({ type: 'text', text: t('deadline') + shortTime(a.deadline), size: 'xs', color: '#67645F', margin: 'md' });
   return { type: 'flex', altText: `✉️ ${a.title}：${btnLabel(a)}`.slice(0, 400), contents: {
     type: 'bubble',
     ...(isHttps(a.image) ? { hero: { type: 'image', url: a.image, size: 'full', aspectRatio: '20:13', aspectMode: 'cover', action: { type: 'uri', label: btnLabel(a), uri: actUrl(a.id) } } } : {}),
@@ -2973,7 +3043,7 @@ function actFlex(a) {
     body: { type: 'box', layout: 'vertical', paddingAll: '20px', contents: body },
     footer: { type: 'box', layout: 'vertical', paddingAll: '16px', paddingTop: '0px', spacing: 'xs', contents: [
       { type: 'button', style: 'primary', color: p.accent, height: 'sm', action: { type: 'uri', label: btnLabel(a), uri: actUrl(a.id) } },
-      { type: 'button', style: 'link', height: 'sm', color: p.ink, action: { type: 'uri', label: '轉傳給其他群組或朋友', uri: shareUrl(a.id) } } ] },
+      { type: 'button', style: 'link', height: 'sm', color: p.ink, action: { type: 'uri', label: t('forwardOthers'), uri: shareUrl(a.id) } } ] },
   } };
 }
 

@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:18765/';
 let pass = 0, fail = 0;
 const ok = (c, name, info = '') => { if (c) { pass++; console.log('✓ ' + name); } else { fail++; console.log('✗ ' + name + (info ? '：' + info : '')); } };
-const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
+const b = await chromium.launch(); const pg = await b.newPage({ locale: 'zh-TW', viewport: { width: 390, height: 844 } });
 await pg.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
 for (const [q, label] of [['?demo&noguide', '首頁'], ['?demo=write&new&noguide', '寫信頁'], ['?mine&demo=mine&noguide', '我寫過的信'], ['?demo=received&noguide', '我收過的信']]) {
   await pg.goto(BASE + q); await pg.waitForTimeout(900);
