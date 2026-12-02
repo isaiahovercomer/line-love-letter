@@ -27,6 +27,11 @@
     --ink: #2F3343; --ink-2: #67645F; --rule: #EADFCE;
     --gold: #A9824E; --gold-text: #7E5B2C; --gold-soft: rgba(169,130,78,.16); --on-gold: #1F1709;
     --stamp: #B03A2E; --ok: #2E6B4F;
+    --color-primary: var(--ink); --color-secondary: var(--gold);
+    --color-danger: var(--stamp); --color-neutral: var(--ink-2);
+    --radius-card: 14px; --radius-control: 10px; --radius-pill: 999px;
+    --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px;
+    --text-small: 14px; --text-body: 16px; --text-heading: 22px;
     --shadow: 0 1px 2px rgba(60,40,20,.05), 0 8px 24px rgba(60,40,20,.08);
     --serif: "Noto Serif TC", "Songti TC", serif;
     --sans: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
@@ -53,7 +58,7 @@
   h2 { font-family: var(--serif); font-size: 22px; margin: 6px 0 4px; }
   .muted { color: var(--ink-2); }
   .small { font-size: 14px; }
-  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); margin: 12px 0; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius-card); padding: var(--space-4); box-shadow: var(--shadow); margin: var(--space-3) 0; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 10px 20px; border-radius: 999px; border: 0; background: var(--ink); color: #fff; font-weight: 700; cursor: pointer; text-decoration: none; }
   .btn.block { display: flex; width: 100%; }
   .btn.gold { background: var(--gold); color: var(--on-gold); } /* 主按鈕：暖杏底、深色字，對比 ≥ AA */
@@ -61,6 +66,11 @@
   .btn.danger { background: #F8EEEC; color: var(--stamp); border: 1.5px solid #E7C6C1; } /* 危險：淺紅底、磚紅字 */
   .btn.armed { background: var(--stamp); color: #fff; }
   .btn:disabled { opacity: .55; cursor: default; }
+  @media (hover: hover) { .btn:not(:disabled):hover { filter: brightness(.94); } }
+  .btn:not(:disabled):active { filter: brightness(.88); }
+  .back, button.link { min-height: 44px; }
+  .shot-btn, .save-sheet .ss-btns .btn { min-height: 44px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
   .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
   .btn-row .btn { flex: 1 1 140px; }
   .btn-row.col { flex-direction: column; }
@@ -140,7 +150,7 @@
   .pair .when { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
   .pair .body { margin-top: 10px; }
   .sel-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 8px; }
-  .sel-bar .btn { min-height: 36px; padding: 0 12px; font-size: 14px; }
+  .sel-bar .btn { min-height: 44px; padding: 0 12px; font-size: 14px; }
   .sel-bar .sel-count { flex: 1; font-size: 14px; font-weight: 700; color: var(--ink-2); }
   .card.act .t .tick { flex: 0 0 22px; height: 22px; margin-right: 8px; border-radius: 6px; border: 1.5px solid var(--rule); display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #fff; background: #fff; }
   .card.act.picking .t { align-items: center; }
@@ -312,7 +322,7 @@
   .sent-list .row:last-child { border-bottom: 0; }
   .mine-item { border-bottom: 1px solid var(--rule); padding-bottom: 10px; }
   .mine-acts { display: flex; gap: 8px; }
-  .mine-acts .btn { min-height: 36px; padding: 4px 14px; font-size: 14px; }
+  .mine-acts .btn { min-height: 44px; padding: 4px 14px; font-size: 14px; }
   /* 淡玫瑰底，和米白暖杏頁面、白色活動卡區隔；#2F3343／#67645F 對比皆 ≥ 4.5 */
   .mine-entry { display: block; width: 100%; text-align: left; cursor: pointer; background: #F6E8E4; border-color: #E5D0C8; }
   .mine-entry .t { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
@@ -329,7 +339,7 @@
   .roster-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin: 22px 0 6px; }
   .roster-head h3 { margin: 0; font-family: var(--serif); font-size: 18px; }
   .roster-acts { display: flex; gap: 8px; flex: none; }
-  .roster-acts .btn { min-height: 36px; padding: 4px 14px; font-size: 14px; }
+  .roster-acts .btn { min-height: 44px; padding: 4px 14px; font-size: 14px; }
   .roster-list .row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
   .roster-list .row:last-child { border-bottom: 0; }
   .roster-list .nm { font-weight: 700; min-width: 0; word-break: break-word; }
@@ -346,7 +356,7 @@
   .co-list .row:last-child { border-bottom: 0; }
   .co-list .nm { font-weight: 700; }
   .co-cands { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
-  .co-cands button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--sky-2); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
+  .co-cands button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--sky-2); color: var(--ink); font-size: 14px; font-weight: 700; cursor: pointer; }
   .co-cands button .via { font-size: 12px; font-weight: 500; color: var(--ink-2); }
   .co-cands button:disabled { opacity: .55; cursor: default; }
 </style>
@@ -1096,8 +1106,8 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁"><img src="img/in-christ.svg" alt=""><h1>流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span></header>${DEMO ? '<div class="demo-note">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.22.0';
-const APP_DATE = '2026/11/26';
+const APP_VERSION = '1.23.0';
+const APP_DATE = '2026/12/02';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)">登出</button><div class="ver" id="app-ver">流通神聖的愛 v${APP_VERSION}（${APP_DATE}）</div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
 function confirmLogout(btn) { armThen(btn, '確定登出？', () => logout()); }
