@@ -51,7 +51,7 @@
   header.top a.brand:active { opacity: .75; }
   header.top a.brand:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   header.top img { width: 38px; height: 38px; flex: none; }
-  header.top h1 { font-family: var(--serif); font-weight: 900; font-size: 21px; letter-spacing: .05em; margin: 0; white-space: nowrap; }
+  header.top h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(16px, 4.2vw, 21px); letter-spacing: .02em; margin: 0; line-height: 1.2; overflow-wrap: anywhere; }
   header.top .lang-toggle { min-width: 64px; min-height: 44px; padding: 6px 9px; border: 1px solid #c9c2b3; border-radius: 8px; color: inherit; background: transparent; cursor: pointer; flex: none; }
   header.top .who { color: #C9C2B3; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .demo-note { background: var(--gold-soft); color: var(--gold-text); font-size: 13px; padding: 8px 12px; border-radius: 8px; margin: 0 0 14px; }
@@ -403,6 +403,40 @@ Object.assign(I18N.zh, { activityLetters: '我在這個活動寫的信', to: '�
 Object.assign(I18N.en, { activityLetters: 'Letters I wrote in this activity', to: 'To', unsent: 'Not sent', pending: 'Sent · not opened', opened: '🕊️ Opened', send: 'Send', copyLink: '🔗 Copy link', edit: 'Edit', delete: 'Delete', letterDeleteNote: 'Letters cannot be edited after they are opened. Deleting a letter prevents the recipient from opening it.', footerBrand: 'Circulating the Divine Love', deadline: 'Writing deadline: ', playMusic: 'Play music', listenMusic: '🔈 Turn on sound' });
 Object.assign(I18N.zh, { stateOpen: '開放寫信', stateEnded: '已截止', stateClosed: '已停止', homeMineHint: '查看你在各個活動寫給過誰', noWritten: '還沒寫過信', letters: '封信', loveCirculated: '神聖的愛流通成功', due: '截止', coManaged: '共同管理', createdBy: '建立' });
 Object.assign(I18N.en, { stateOpen: 'Open', stateEnded: 'Ended', stateClosed: 'Stopped', homeMineHint: 'See whom you have written to in each activity', noWritten: 'No letters written yet', letters: 'letters', loveCirculated: 'Divine love circulated', due: 'Due', coManaged: 'Co-managed', createdBy: 'Created by' });
+Object.assign(I18N.zh, {"back": "‹ 返回", "actName": "活動名稱", "actNameHint": "例如：冬天的第一個問候", "actDesc": "說明（可不填）", "actDescHint": "例如：寫一封悄悄話給你想感謝的人。", "actDeadline": "寫信截止時間（可不填）", "defaultPaper": "預設信紙主題", "defaultPaperHint": "寫信的人打開時會先用這款信紙，也可以自己換。", "cover": "封面圖片（可不填）", "uploadImage": "📷 上傳圖片", "imageUrlHint": "或貼上網路圖片連結 https://…", "imageHint": "建議用橫式圖片（約 3:2）。網路圖片請貼「圖片本身」的網址，通常結尾是 .jpg 或 .png。", "cardButton": "卡片按鈕文字", "preview": "群組卡片預覽", "previewTitle": "👀 群組卡片預覽", "previewHint": "發到 LINE 群組會長這樣", "createActivity": "建立流通神聖的愛活動", "editActivity": "編輯流通神聖的愛活動", "save": "儲存", "createShare": "建立並發到群組", "paperDefaultButton": "書寫一封溫暖的問候", "defaultButtonHint": "不填就用預設的「{button}」，最多 20 字。"});
+Object.assign(I18N.en, {"back": "‹ Back", "actName": "Activity name", "actNameHint": "For example: A winter greeting", "actDesc": "Description (optional)", "actDescHint": "For example: Write a letter to someone you appreciate.", "actDeadline": "Writing deadline (optional)", "defaultPaper": "Default stationery theme", "defaultPaperHint": "Writers will see this stationery first and can choose another.", "cover": "Cover image (optional)", "uploadImage": "📷 Upload image", "imageUrlHint": "Or paste an image URL: https://…", "imageHint": "A landscape image (about 3:2) is recommended. Use a direct image URL, usually ending in .jpg or .png.", "cardButton": "Card button text", "preview": "Group card preview", "previewTitle": "👀 Group card preview", "previewHint": "This is how it will look in a LINE group", "createActivity": "Create an activity", "editActivity": "Edit activity", "save": "Save", "createShare": "Create and share to group", "paperDefaultButton": "Write a warm greeting", "defaultButtonHint": "Leave blank to use the default Chinese button text; maximum 20 characters."});
+const BACKEND_ERRORS_EN = {
+  "上一次的送出還在處理中，請稍候再試": "The previous request is still processing. Please try again shortly.",
+  "只有活動建立者可以做這個動作": "Only the activity creator can do this.",
+  "只有活動建立者或共同管理者可以看這個活動的後台": "Only the activity creator or co-managers can view this activity.",
+  "只有網站總管理者可以看登記總覽": "Only the site administrator can view the registration overview.",
+  "只能修改自己寫的信": "You can only edit letters you wrote.",
+  "只能刪除自己建立的範本": "You can only delete templates you created.",
+  "只能新增這個活動裡已經寫信或已經收信的人": "Only people who have written or received a letter in this activity can be added.",
+  "圖片網址要是 https:// 開頭的完整網址": "Enter a complete image URL beginning with https://.",
+  "對方已經收信了，不能再修改": "The recipient has opened this letter, so it can no longer be edited.",
+  "找不到這個活動": "Activity not found.",
+  "找不到這個流通神聖的愛活動": "Activity not found.",
+  "找不到這個流通神聖的愛活動，可能已經被刪除": "Activity not found. It may have been deleted.",
+  "找不到這個範本，可能已經被刪除": "Template not found. It may have been deleted.",
+  "找不到這封信": "Letter not found.",
+  "找不到這封信，可能已經被刪除": "Letter not found. It may have been deleted.",
+  "未知的動作": "Unknown action.",
+  "沒有收到照片": "No photo was received.",
+  "照片太大，請換一張小一點的": "The photo is too large. Choose a smaller one.",
+  "缺少登入資訊，請在 LINE 中重新開啟": "Sign-in information is missing. Reopen this page in LINE.",
+  "請先選取要刪除的信": "Select letters to delete first.",
+  "請先選取要刪除的活動": "Select activities to delete first.",
+  "請填寫姓名和完整手機號碼": "Enter your name and complete mobile number.",
+  "請填寫收信人的名字": "Enter the recipient’s name.",
+  "請填寫活動名稱": "Enter an activity name.",
+  "請寫下要給對方的悄悄話": "Write a personal message.",
+  "這個活動已經停止寫信，不能再修改": "This activity is closed to writing, so the letter cannot be edited.",
+  "這組姓名和手機已經有人登記，請確認後再改，或聯絡主辦人": "This name and mobile number are already registered. Check them or contact the organizer.",
+  "這組姓名和手機已經綁定另一個 LINE 帳號，請聯絡主辦人": "This name and mobile number are linked to another LINE account. Contact the organizer.",
+  "還沒有你的登記資料，請先寫一封信或收一次信完成登記": "No registration was found. Write or receive a letter first."
+};
+const translateBackendError = message => language === 'en' ? (BACKEND_ERRORS_EN[message] || message) : message;
 const t = key => I18N[language][key] ?? I18N.zh[key] ?? key;
 const paperGroupKey = { daily: 'paperDaily', festival: 'paperFestival', season: 'paperSeason', scene: 'paperScene', church: 'paperChurch' };
 const fontTagKey = { serif: 'fontDefault', wenkai: 'fontAdult', luoyan: 'fontYoung', naikai: 'fontChild', huninn: 'fontCute' };
@@ -414,6 +448,8 @@ function applyLanguage() {
   document.documentElement.lang = language === 'en' ? 'en' : 'zh-Hant';
   document.title = I18N[language].title;
   document.querySelectorAll('[data-i18n]').forEach(el => { const value = I18N[language][el.dataset.i18n]; if (value != null) el.textContent = value; });
+  document.querySelectorAll('[data-paper-option]').forEach(el => { const p = paperOf(el.dataset.paperOption); el.textContent = `${p.sym} ${t(el.dataset.paperOption)}`; });
+  document.querySelectorAll('[data-default-button-hint]').forEach(el => { el.textContent = t('defaultButtonHint').replace('{button}', t('paperDefaultButton')); });
   document.querySelectorAll('[data-i18n-count]').forEach(el => { const n = Number(el.dataset.count); el.textContent = language === 'en' ? (el.dataset.i18nCount === 'writers' ? `${n} ${n === 1 ? 'person has' : 'people have'} written` : `${n} ${n === 1 ? 'person has' : 'people have'} received care`) : (el.dataset.i18nCount === 'writers' ? `已有 ${n} 人寫信` : `已有 ${n} 人收到關心`); });
   document.querySelectorAll('[data-i18n-attr]').forEach(el => { el.dataset.i18nAttr.split(',').forEach(pair => { const [attr, key] = pair.split(':'); if (I18N[language][key] != null) el.setAttribute(attr, I18N[language][key]); }); });
 }
@@ -1082,7 +1118,7 @@ async function api(action, data = {}) {
       liff.login({ redirectUri: location.href }); throw new Error('登入已過期，正在重新登入');
     }
     if (j.error === 'TOKEN_EXPIRED') { await liffOk(); liff.logout(); liff.login({ redirectUri: location.href }); throw new Error('登入已過期，正在重新登入'); }
-    throw new Error(j.error);
+    throw new Error(translateBackendError(j.error));
   }
   if (STALE_AFTER.includes(action)) dropStaleCaches();
   return j;
@@ -1159,7 +1195,7 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.25.0';
+const APP_VERSION = '1.25.1';
 const APP_DATE = '2026/12/02';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver" id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
@@ -1186,6 +1222,27 @@ const GUIDES = {
     ['⚙️', '管理活動', '活動頁最下方有收信人名單，可用「複製」或「截圖」存下來。也可以編輯、停止或重新開放寫信。只有活動建立者可以刪除活動、新增或移除共同管理者。首頁可以查看自己寫過的信，或把平台安裝到手機桌面。', [['ghost', '複製'], ['ghost', '截圖'], ['ghost', '編輯'], ['danger', '刪除活動']]],
   ],
 };
+const GUIDE_EN = {
+  writer: [
+    ['Write a letter', 'Enter the recipient’s name and write a personal message. Choose stationery from the five categories and optionally attach a photo.'],
+    ['Music for each theme', 'Choose a theme to hear instrumental hymn music. Select Stop music to turn it off. Recipients choose whether to turn on sound.'],
+    ['Open a letter', 'Send the letter privately to its recipient. They can open it in LINE without entering a name or mobile number. These are needed only when writing or replying.'],
+    ['Choose a Bible verse', 'Choose a suggested verse to fill in its reference and Recovery Version text, or enter your own.'],
+    ['Send once and wait', 'Select Save and send once and wait for it to finish. Choose a friend or group; the envelope shows only the recipient’s name.'],
+    ['Receiving a letter circulates the divine love', 'The recipient signs in and opens the letter. You can resend, edit, or delete your letters before they are opened. Writers and recipients can see their own letters; the site administrator can see all content. Activity creators and co-managers see names and status only.'],
+    ['Save the stationery as an image', 'Use Save as image beneath an opened or written letter to save or share a PNG of the stationery.'],
+    ['Letters I received', 'Find opened letters on the home page or in My profile. You can read them again, save an image, or reply.'],
+    ['Letters I wrote', 'Find your letters on the home page or in My profile, with their recipients and status. Select Write a letter in your profile to return to an active activity.']
+  ],
+  host: [
+    ['Create an activity', 'Enter an activity name, description, deadline, and optional default stationery. After creation, share the writing entry with a group.'],
+    ['Write and send letters', 'Members enter their name and mobile number the first time they write, then choose a friend or group to send the envelope. The activity shows how many people have written and received care.'],
+    ['See the divine love circulate', 'Open the activity to see who wrote to whom and whether letters were sent and opened. Only the site administrator can see all letter contents; creators and co-managers see names and status only.'],
+    ['Co-managers', 'The creator can add people who have written or received a letter. Co-managers can manage the activity and delete letters, but cannot see content, manage co-managers, or delete the activity.'],
+    ['Manage the activity', 'Copy or save the recipient list. You can also edit or open and close the activity. Only the creator can delete it or manage co-managers.']
+  ]
+};
+const GUIDE_LABELS_EN = {'儲存並送出':'Save and send','停止音樂':'Stop music','打開聲音聆聽':'Turn on sound','收信':'Receive','編輯':'Edit','刪除':'Delete','📷 存成圖片':'📷 Save as image','我收過的信':'Letters I received','查看我寫過的信':'Letters I wrote','我要寫信':'Write a letter','建立並發到群組':'Create and share','刪除這封信':'Delete letter','複製':'Copy','截圖':'Save image','刪除活動':'Delete activity'};
 let GUIDE_KIND = 'writer';
 const guideSeen = k => { try { return localStorage.getItem('loveletter.guide.' + k) === '1'; } catch (e) { return false; } };
 function openGuide(kind, force) {
@@ -1196,18 +1253,19 @@ function openGuide(kind, force) {
   let i = 0;
   const bg = document.createElement('div');
   bg.className = 'guide-bg';
-  bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true'); bg.setAttribute('aria-label', '使用說明');
+  bg.setAttribute('role', 'dialog'); bg.setAttribute('aria-modal', 'true'); bg.setAttribute('aria-label', t('guide'));
   const close = () => bg.remove();
   const draw = () => {
-    const [e, t, d, samples] = pages[i];
+    const [e, zhTitle, zhDesc, samples] = pages[i];
+    const [title, desc] = language === 'en' ? GUIDE_EN[kind][i] : [zhTitle, zhDesc];
     const chips = (samples && samples.length)
-      ? `<div class="guide-samples" aria-hidden="true">${samples.map(([k, lab]) => `<span class="btn ${k}">${esc(lab)}</span>`).join('')}</div>`
+      ? `<div class="guide-samples" aria-hidden="true">${samples.map(([k, lab]) => `<span class="btn ${k}">${esc(language === 'en' ? (GUIDE_LABELS_EN[lab] || lab) : lab)}</span>`).join('')}</div>`
       : '';
-    bg.innerHTML = `<div class="guide"><div class="g-emoji">${e}</div><h3>${esc(t)}</h3><p>${esc(d)}</p>${chips}
+    bg.innerHTML = `<div class="guide"><div class="g-emoji">${e}</div><h3>${esc(title)}</h3><p>${esc(desc)}</p>${chips}
       <div class="dots">${pages.map((_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('')}</div>
-      <div class="btn-row">${i ? '<button class="btn ghost" type="button" data-g="prev">上一步</button>' : '<button class="btn ghost" type="button" data-g="skip">略過</button>'}
-      <button class="btn gold" type="button" data-g="next">${i === pages.length - 1 ? '開始使用' : '下一步'}</button></div>
-      <p class="guide-credit">背景音樂：英文詩歌（Hymns）曲調純音樂與生日歌，旋律皆為公有領域；MIDI 編曲 Rabanus Flavus，<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>。</p></div>`;
+      <div class="btn-row">${i ? `<button class="btn ghost" type="button" data-g="prev">${language === 'en' ? 'Previous' : '上一步'}</button>` : `<button class="btn ghost" type="button" data-g="skip">${language === 'en' ? 'Skip' : '略過'}</button>`}
+      <button class="btn gold" type="button" data-g="next">${language === 'en' ? (i === pages.length - 1 ? 'Get started' : 'Next') : (i === pages.length - 1 ? '開始使用' : '下一步')}</button></div>
+      <p class="guide-credit">${language === 'en' ? 'Background music: public-domain hymn melodies and the birthday song; MIDI arrangements by Rabanus Flavus, ' : '背景音樂：英文詩歌（Hymns）曲調純音樂與生日歌，旋律皆為公有領域；MIDI 編曲 Rabanus Flavus，'}<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>。</p></div>`;
     bg.querySelector('[data-g=next]').focus();
   };
   bg.onclick = ev => {
@@ -1859,35 +1917,35 @@ function templateSaveForm(a) {
 function renderActForm(a) {
   const dl = a && a.deadline ? a.deadline.replace(' ', 'T') : '';
   view(`${topHtml(ME.name || ME.displayName)}
-    <button class="back" type="button" id="f-back">‹ 返回</button>
-    <h2>${a ? '編輯流通神聖的愛活動' : '建立流通神聖的愛活動'}</h2>
+    <button class="back" type="button" id="f-back" data-i18n="back">‹ 返回</button>
+    <h2><span data-i18n="${a ? 'editActivity' : 'createActivity'}">${a ? t('editActivity') : t('createActivity')}</span></h2>
     ${a ? '' : '<div class="tpl-box" id="a-tpl" hidden></div>'}
     <div class="card">
-      <label class="f" for="a-title">活動名稱</label>
-      <input class="in" id="a-title" maxlength="40" value="${esc(a ? a.title : '')}" placeholder="例如：冬天的第一個問候">
-      <label class="f" for="a-desc">說明（可不填）</label>
-      <textarea class="in" id="a-desc" maxlength="500" placeholder="例如：寫一封悄悄話給你想感謝的人。">${esc(a ? a.desc : '')}</textarea>
-      <label class="f" for="a-dl">寫信截止時間（可不填）</label>
+      <label class="f" for="a-title" data-i18n="actName">活動名稱</label>
+      <input class="in" id="a-title" maxlength="40" value="${esc(a ? a.title : '')}" placeholder="例如：冬天的第一個問候" data-i18n-attr="placeholder:actNameHint">
+      <label class="f" for="a-desc" data-i18n="actDesc">說明（可不填）</label>
+      <textarea class="in" id="a-desc" maxlength="500" placeholder="例如：寫一封悄悄話給你想感謝的人。" data-i18n-attr="placeholder:actDescHint">${esc(a ? a.desc : '')}</textarea>
+      <label class="f" for="a-dl" data-i18n="actDeadline">寫信截止時間（可不填）</label>
       <input class="in" id="a-dl" type="datetime-local" value="${esc(dl)}">
-      <label class="f" for="a-paper">預設信紙主題</label>
-      <select class="in" id="a-paper">${PAPER_GROUPS.map(([g, label]) => `<optgroup label="${label}">${papersIn(g, (a && a.paper) || '')
-        .map(([k, p]) => `<option value="${k}" ${k === ((a && a.paper) || 'rose') ? 'selected' : ''}>${p.sym} ${p.name}</option>`).join('')}</optgroup>`).join('')}</select>
-      <p class="f-hint">寫信的人打開時會先用這款信紙，也可以自己換。</p>
-      <label class="f" for="a-img">封面圖片（可不填）</label>
+      <label class="f" for="a-paper" data-i18n="defaultPaper">預設信紙主題</label>
+      <select class="in" id="a-paper">${PAPER_GROUPS.map(([g, label]) => `<optgroup label="${label}" data-i18n-attr="label:${paperGroupKey[g]}">${papersIn(g, (a && a.paper) || '')
+        .map(([k, p]) => `<option data-paper-option="${k}" value="${k}" ${k === ((a && a.paper) || 'rose') ? 'selected' : ''}>${p.sym} ${t(k)}</option>`).join('')}</optgroup>`).join('')}</select>
+      <p class="f-hint" data-i18n="defaultPaperHint">寫信的人打開時會先用這款信紙，也可以自己換。</p>
+      <label class="f" for="a-img" data-i18n="cover">封面圖片（可不填）</label>
       <div class="cover-pick">
-        <button class="btn ghost" id="a-upload" type="button">📷 上傳圖片</button>
+        <button class="btn ghost" id="a-upload" type="button" data-i18n="uploadImage">📷 上傳圖片</button>
         <input type="file" id="a-file" accept="image/jpeg,image/png" hidden>
       </div>
-      <input class="in" id="a-img" type="url" inputmode="url" maxlength="1000" style="margin-top:8px" value="${esc(a && a.image ? a.image : '')}" placeholder="或貼上網路圖片連結 https://…">
-      <p class="f-hint">建議用橫式圖片（約 3:2）。網路圖片請貼「圖片本身」的網址，通常結尾是 .jpg 或 .png。</p>
+      <input class="in" id="a-img" type="url" inputmode="url" maxlength="1000" style="margin-top:8px" value="${esc(a && a.image ? a.image : '')}" placeholder="或貼上網路圖片連結 https://…" data-i18n-attr="placeholder:imageUrlHint">
+      <p class="f-hint" data-i18n="imageHint">建議用橫式圖片（約 3:2）。網路圖片請貼「圖片本身」的網址，通常結尾是 .jpg 或 .png。</p>
       <div id="a-cover"></div>
-      <label class="f" for="a-btn">卡片按鈕文字</label>
-      <input class="in" id="a-btn" maxlength="20" value="${esc(a && a.button ? a.button : '')}" placeholder="${esc(DEFAULT_BTN)}">
-      <p class="f-hint">不填就用預設的「${esc(DEFAULT_BTN)}」，最多 20 字。</p>
-      <div class="btn-row"><button class="btn block" id="a-save" type="button">${a ? '儲存' : '建立並發到群組'}</button></div>
+      <label class="f" for="a-btn" data-i18n="cardButton">卡片按鈕文字</label>
+      <input class="in" id="a-btn" maxlength="20" value="${esc(a && a.button ? a.button : '')}" placeholder="${esc(t('paperDefaultButton'))}" data-i18n-attr="placeholder:paperDefaultButton">
+      <p class="f-hint" data-default-button-hint>${t('defaultButtonHint').replace('{button}', esc(t('paperDefaultButton')))}</p>
+      <div class="btn-row"><button class="btn block" id="a-save" type="button"><span data-i18n="${a ? 'save' : 'createShare'}">${a ? t('save') : t('createShare')}</span></button></div>
     </div>
-    <section class="preview-box" aria-label="群組卡片預覽">
-      <div class="pv-title"><span>👀 群組卡片預覽</span><span style="font-weight:400">發到 LINE 群組會長這樣</span></div>
+    <section class="preview-box" aria-label="群組卡片預覽" data-i18n-attr="aria-label:preview">
+      <div class="pv-title"><span data-i18n="previewTitle">👀 群組卡片預覽</span><span style="font-weight:400" data-i18n="previewHint">發到 LINE 群組會長這樣</span></div>
       <div id="a-preview"></div>
     </section>`, '', a ? themeOf(a) : '');
   const formInput = () => ({ title: $('a-title').value.trim(), desc: $('a-desc').value.trim(), deadline: $('a-dl').value.replace('T', ' '),
@@ -2600,7 +2658,7 @@ async function receivedFlow() {
     if (me && (me.name || me.displayName || me.userId)) ME = { ...(ME || {}), ...me };
   } catch (e) {
     if (VIEW !== 'received') return;
-    const stale = /未知的動作/.test(e.message || '');
+    const stale = /未知的動作|Unknown action/.test(e.message || '');
     return view(`${topHtml()}<div class="card center"><p>${stale ? '後端尚未更新，暫時看不到收過的信。' : esc(e.message)}</p></div>${footHtml()}`, 'received');
   }
   if (VIEW !== 'received') return;
@@ -2686,7 +2744,7 @@ async function overviewFlow() {
     const r = await api('overview');
     renderOverview(r);
   } catch (e) {
-    const stale = /未知的動作/.test(e.message || '');
+    const stale = /未知的動作|Unknown action/.test(e.message || '');
     view(`${topHtml(me && (me.name || me.displayName) || '')}
       <button class="back" type="button" id="ov-back">‹ 返回</button>
       <div class="card center"><h2>${stale ? '後端尚未更新' : '讀取失敗'}</h2>

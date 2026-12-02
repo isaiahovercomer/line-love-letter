@@ -12,6 +12,8 @@ try {
   await page.waitForSelector('#w-send');
   assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'English browser language selects English');
   assert.match(await page.locator('#w-send').innerText(), /save/i);
+  assert.equal(await page.evaluate(() => translateBackendError('請填寫活動名稱')), 'Enter an activity name.');
+  assert.equal(await page.evaluate(() => translateBackendError('unknown error')), 'unknown error');
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'English mobile page must not overflow');
   await page.locator('.lang-toggle').click();
   assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant');
@@ -37,5 +39,20 @@ try {
   await page.waitForSelector('#h-new');
   const homeText = await page.locator('#app').innerText();
   assert.doesNotMatch(homeText, /還沒寫過信|開放寫信|已截止|已停止/, 'home interface statuses must be translated');
+  await page.getByRole('button', { name: 'Guide', exact: true }).click();
+  assert.equal(await page.locator('.guide h3').innerText(), 'Create an activity');
+  for (let i = 0; i < 5; i++) {
+    assert.doesNotMatch(await page.locator('.guide').innerText(), /[\u3400-\u9fff]/, 'English guide must not contain Chinese');
+    if (i < 4) await page.locator('[data-g=next]').click();
+  }
+  await page.locator('[data-g=next]').click();
+  await page.locator('#h-new').click();
+  await page.waitForSelector('#a-title');
+  assert.equal(await page.locator('label[for=a-title]').innerText(), 'Activity name');
+  assert.equal(await page.locator('#a-title').getAttribute('placeholder'), 'For example: A winter greeting');
+  await page.locator('.lang-toggle').click();
+  assert.equal(await page.locator('label[for=a-title]').innerText(), '活動名稱');
+  await page.locator('.lang-toggle').click();
+  assert.equal(await page.locator('label[for=a-title]').innerText(), 'Activity name');
   console.log('i18n: passed');
 } finally { await browser.close(); }
