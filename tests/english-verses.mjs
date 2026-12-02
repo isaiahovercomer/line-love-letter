@@ -1,0 +1,40 @@
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const base = process.env.BASE_URL || 'http://127.0.0.1:18765/';
+const browser = await chromium.launch();
+try {
+  const context = await browser.newContext({ locale: 'en-US', viewport: { width: 390, height: 844 } });
+  await context.route('**/*', r => r.request().url().startsWith(base) ? r.continue() : r.abort());
+  const page = await context.newPage();
+  await page.goto(base + '?demo=write&new&noguide');
+  await page.waitForSelector('#v-picks');
+  for (const text of await page.locator('[data-v]').allTextContents()) assert.doesNotMatch(text, /[\u3400-\u9fff]/);
+  await page.getByRole('tab', { name: 'Blessing' }).click();
+  await page.getByRole('button', { name: 'Romans 15:13', exact: true }).click();
+  assert.equal(await page.locator('#v-ref').inputValue(), 'Romans 15:13');
+  assert.match(await page.locator('#v-text').inputValue(), /^Now the God of hope fill you/);
+  assert.match(await page.evaluate(() => letterText({to:'Alex',vref:'羅馬書 15:13',vtext:VERSE_REFS.find(v=>v.ref==='羅馬書 15:13').text}, 'en')), /Now the God of hope fill you.*Romans 15:13/);
+  assert.match(await page.evaluate(() => { const b=writePreviewPaper(); const t=b.innerText; b.remove(); return t; }), /Now the God of hope fill you/);
+  await page.locator('#v-picks').scrollIntoViewIfNeeded();
+  fs.mkdirSync('/workspace/ui-polish-2026-12/shots', { recursive: true });
+  await page.screenshot({ path: '/workspace/ui-polish-2026-12/shots/loveletter-en-verses.png' });
+  await page.locator('.lang-toggle').click();
+  assert.equal(await page.locator('#v-ref').inputValue(), '羅馬書 15:13');
+  assert.match(await page.locator('#v-text').inputValue(), /^但願那賜盼望的神/);
+  await page.locator('#v-text').fill('自訂內容');
+  await page.locator('.lang-toggle').click();
+  assert.equal(await page.locator('#v-ref').inputValue(), 'Romans 15:13');
+  assert.equal(await page.locator('#v-text').inputValue(), '自訂內容');
+  const details = await page.evaluate(() => {
+    const v=VERSE_REFS.find(x=>x.ref==='羅馬書 15:13');
+    const wrap=document.createElement('div'); wrap.innerHTML=verseShow({vref:v.ref,vtext:v.text}); document.body.append(wrap);
+    const before=wrap.innerText; toggleLanguage(); const after=wrap.innerText; wrap.remove();
+    return {before,after,backend:withText([{ref:v.ref}])[0], custom:localVerse(v.ref,'Custom text','en')};
+  });
+  assert.match(details.before,/Romans 15:13/); assert.match(details.after,/羅馬書 15:13/);
+  assert.match(details.backend.enText,/^Now the God of hope fill you/);
+  assert.equal(details.custom.text,'Custom text');
+  console.log('English verses passed');
+} finally { await browser.close(); }
