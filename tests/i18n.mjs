@@ -13,10 +13,23 @@ try {
   assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'English browser language selects English');
   assert.match(await page.locator('#w-send').innerText(), /save/i);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'English mobile page must not overflow');
-  await page.getByRole('button', { name: /中.*EN|EN.*中/ }).click();
+  await page.locator('.lang-toggle').click();
   assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant');
   await page.reload();
   await page.waitForSelector('#w-send');
   assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant', 'language choice persists');
+  await page.locator('.lang-toggle').click();
+  const untranslated = await page.locator('#app').evaluate(root => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const found = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.parentElement || !node.parentElement.getClientRects().length) continue;
+      if (node.parentElement.closest('.paper, .verse-picks, .actname, .lang-toggle')) continue;
+      if (/[\u3400-\u9fff]/.test(node.textContent)) found.push(node.textContent.trim());
+    }
+    return found;
+  });
+  assert.equal(untranslated.length, 0, 'visible interface text should be translated (review excludes for user data)');
   console.log('i18n: passed');
 } finally { await browser.close(); }

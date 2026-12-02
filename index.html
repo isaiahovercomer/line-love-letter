@@ -52,6 +52,7 @@
   header.top a.brand:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   header.top img { width: 38px; height: 38px; flex: none; }
   header.top h1 { font-family: var(--serif); font-weight: 900; font-size: 21px; letter-spacing: .05em; margin: 0; white-space: nowrap; }
+  header.top .lang-toggle { min-width: 64px; min-height: 44px; padding: 6px 9px; border: 1px solid #c9c2b3; border-radius: 8px; color: inherit; background: transparent; cursor: pointer; flex: none; }
   header.top .who { color: #C9C2B3; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .demo-note { background: var(--gold-soft); color: var(--gold-text); font-size: 13px; padding: 8px 12px; border-radius: 8px; margin: 0 0 14px; }
 
@@ -371,6 +372,30 @@ const LIFF_ID = '2012412693-IhnpCNtr';
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbyRPDBwkXP07TJgbR-Q9L1h5uOJshcB138artDDfGuztX9DEtcDA4J4_UMqDqdESndH/exec';
 /* ================================ */
 
+// Interface strings are opt-in so names, letters and scripture are never translated.
+const I18N = {
+  zh: { language: '切換語言', title: 'LINE流通神聖的愛圖卡建立平台', brand: '流通神聖的愛圖卡', home: '回首頁', demo: '預覽模式：使用範例資料，不會真的送出。', saveSend: '儲存並送出 ✉️', saveEdit: '儲存修改', dear: '親愛的', recipient: '收信人的名字', message: '寫下想對他說的悄悄話…', messageLabel: '悄悄話', verseTitle: '📖 我想送給你的聖經經文（可不填）', versePicks: '備選經文', verseRef: '經文出處', verseRefHint: '出處，例如：約翰福音 3:16', verseText: '經文內容', verseTextHint: '經文內容（可自己填寫，或點上面的備選經文）', signature: '署名（可以修改）', signatureHint: '點一下可以修改署名' },
+  en: { language: 'Change language', title: 'LINE Circulating the Divine Love Cards', brand: 'Circulating the Divine Love', home: 'Home', demo: 'Preview mode: sample data only; nothing will be sent.', saveSend: 'Save and send ✉️', saveEdit: 'Save changes', dear: 'Dear', recipient: 'Recipient’s name', message: 'Write a personal message…', messageLabel: 'Personal message', verseTitle: '📖 A Bible verse for you (optional)', versePicks: 'Suggested verses', verseRef: 'Verse reference', verseRefHint: 'Reference, e.g. John 3:16', verseText: 'Verse text', verseTextHint: 'Enter a verse or choose one above', signature: 'Signature (editable)', signatureHint: 'Click to edit your signature' }
+};
+Object.assign(I18N.zh, {'guide': '使用說明', 'myLetters': '我寫過的信', 'myProfile': '我的個人資料', 'logout': '登出', 'homeTitle': '我的流通神聖的愛活動', 'homeIntro': '建立活動 → 把寫信入口發到群組 → 大家寫信、傳給收信人 → 在這裡看神聖的愛流通。', 'newActivity': '＋ 建立流通神聖的愛活動', 'install': '📲 安裝到手機桌面', 'overview': '登記總覽', 'deleteSelected': '刪除已選', 'done': '完成', 'select': '☐ 選取', 'selectHint': '要一次刪除多個活動，按「選取」', 'emptyActivities': '還沒有流通神聖的愛活動，按上面的按鈕建立第一個。', 'received': '我收過的信', 'receivedDesc': '別人寫給你、你拆開過的信', 'choosePaper': '選信紙', 'paperCategories': '信紙分類', 'chooseFont': '選字體', 'font': '字體', 'lockNote': '🔒 信封上只寫「To. 收信人」，內容要拆開才看得到。對方按下「收信」並用 LINE 登入就能拆開，請把信私訊給收信人本人。'});
+Object.assign(I18N.en, {'guide': 'Guide', 'myLetters': 'Letters I wrote', 'myProfile': 'My profile', 'logout': 'Log out', 'homeTitle': 'My Circulating the Divine Love activities', 'homeIntro': 'Create an activity → share it with a group → write and send letters → see the divine love circulate here.', 'newActivity': '＋ Create an activity', 'install': '📲 Install on your device', 'overview': 'Registration overview', 'deleteSelected': 'Delete selected', 'done': 'Done', 'select': '☐ Select', 'selectHint': 'To delete multiple activities, choose Select.', 'emptyActivities': 'There are no activities yet. Use the button above to create one.', 'received': 'Letters I received', 'receivedDesc': 'Letters others wrote to you and you have opened', 'choosePaper': 'Choose stationery', 'paperCategories': 'Stationery categories', 'chooseFont': 'Choose a font', 'font': 'Font', 'lockNote': '🔒 The envelope shows only the recipient’s name. The recipient can open it after choosing Receive and signing in with LINE. Send the letter privately to the intended recipient.'});
+
+let language;
+try { language = localStorage.getItem('lang'); } catch (_) {}
+if (language !== 'zh' && language !== 'en') language = /^en/i.test(navigator.language) ? 'en' : 'zh';
+function applyLanguage() {
+  document.documentElement.lang = language === 'en' ? 'en' : 'zh-Hant';
+  document.title = I18N[language].title;
+  document.querySelectorAll('[data-i18n]').forEach(el => { const value = I18N[language][el.dataset.i18n]; if (value != null) el.textContent = value; });
+  document.querySelectorAll('[data-i18n-attr]').forEach(el => { el.dataset.i18nAttr.split(',').forEach(pair => { const [attr, key] = pair.split(':'); if (I18N[language][key] != null) el.setAttribute(attr, I18N[language][key]); }); });
+}
+function toggleLanguage() {
+  language = language === 'zh' ? 'en' : 'zh';
+  try { localStorage.setItem('lang', language); } catch (_) {}
+  applyLanguage();
+}
+applyLanguage();
+
 const PARAMS = new URLSearchParams(location.search);
 const DEMO = LIFF_ID.startsWith('請填') || PARAMS.has('demo');
 const DEMO_MODE = PARAMS.get('demo') || '';
@@ -378,7 +403,7 @@ const DEMO_MODE = PARAMS.get('demo') || '';
 const $app = document.getElementById('app');
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const view = (html, name = '', theme = '') => { const keep = (name === 'write' && VIEW === 'write') || (name === 'letter' && VIEW === 'letter'); if (!keep) stopThemeMusic(); VIEW = name; $app.innerHTML = html; applyActTheme(theme); window.scrollTo(0, 0); };
+const view = (html, name = '', theme = '') => { const keep = (name === 'write' && VIEW === 'write') || (name === 'letter' && VIEW === 'letter'); if (!keep) stopThemeMusic(); VIEW = name; $app.innerHTML = html; applyLanguage(); applyActTheme(theme); window.scrollTo(0, 0); };
 const loading = () => `<div class="loading" role="status"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>`;
 const isHttps = u => /^https:\/\//.test(u || '');
 const imgOk = u => isHttps(u) || /^data:image\//.test(u || '');   // 只顯示 https 或預覽用的 data: 照片
@@ -1103,12 +1128,12 @@ async function main() {
   }
 }
 
-const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁"><img src="img/in-christ.svg" alt=""><h1>流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span></header>${DEMO ? '<div class="demo-note">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
+const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.23.0';
+const APP_VERSION = '1.24.0';
 const APP_DATE = '2026/12/02';
-const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)">登出</button><div class="ver" id="app-ver">流通神聖的愛 v${APP_VERSION}（${APP_DATE}）</div></div>`;
+const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver" id="app-ver">流通神聖的愛 v${APP_VERSION}（${APP_DATE}）</div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
 function confirmLogout(btn) { armThen(btn, '確定登出？', () => logout()); }
 
@@ -1277,34 +1302,34 @@ function writeForm(edit, presetTo, resume) {
     ${actCountBadges(ACT)}
     ${edit ? '' : ACT.desc ? `<p class="muted small" style="white-space:pre-wrap">${esc(ACT.desc)}</p>` : ''}
     ${ACT.deadline ? `<p class="small muted">寫信截止：${esc(shortTime(ACT.deadline))}</p>` : ''}
-    <div class="papers" role="group" aria-label="選信紙">${(() => { const curG = (paperOf(paper).group) || 'daily';
-      return `<div class="pp-tabs" role="tablist" aria-label="信紙分類">${PAPER_GROUPS.filter(([g]) => papersIn(g, paper).length).map(([g, label]) =>
+    <div class="papers" role="group" aria-label="選信紙" data-i18n-attr="aria-label:choosePaper">${(() => { const curG = (paperOf(paper).group) || 'daily';
+      return `<div class="pp-tabs" role="tablist" aria-label="信紙分類" data-i18n-attr="aria-label:paperCategories">${PAPER_GROUPS.filter(([g]) => papersIn(g, paper).length).map(([g, label]) =>
         `<button type="button" role="tab" data-tab="${g}" aria-selected="${g === curG}">${label}${g === curG ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`).join('')}</div>` +
       PAPER_GROUPS.map(([g, label]) => { const list = papersIn(g, paper); return list.length ? `<div class="pg-row" data-group="${g}" role="tabpanel" ${g === curG ? '' : 'hidden'}><span class="pg">${label}</span><div class="pg-grid">` + list.map(([k, p]) =>
         `<button type="button" data-paper="${k}" aria-pressed="${k === paper}" style="--c:${p.accent};--bg:${p.paper};--ln:${p.line}"><i aria-hidden="true">${p.sym}</i><span>${p.name}</span></button>`).join('') + '</div></div>' : ''; }).join(''); })()}
     </div>
     <p class="music-hint" id="w-music-hint"><span>🎵 點選主題，會配上相應的背景音樂</span><button type="button" class="link" id="w-music-toggle" hidden>停止音樂</button></p>
-    <div class="fonts" role="group" aria-label="選字體"><span class="fl">字體</span>${Object.entries(LETTER_FONTS).map(([k, f]) =>
+    <div class="fonts" role="group" aria-label="選字體" data-i18n-attr="aria-label:chooseFont"><span class="fl" data-i18n="font">字體</span>${Object.entries(LETTER_FONTS).map(([k, f]) =>
       `<button type="button" data-font="${k}" aria-pressed="${k === font}">${f.name}<small>${f.tag}</small></button>`).join('')}</div>
     <p class="fhint" id="w-font-hint" hidden></p>
     <div class="paper" id="paper" style="${paperVars(paper, font)}">
       <div class="stampmark" id="w-stamp" aria-hidden="true">${paperOf(paper).sym}</div>
       <div class="actname">${esc(actLabel(ACT.id, ACT.title))}</div>
-      <div class="dear"><span>親愛的</span><input id="w-to" maxlength="30" value="${esc(to)}" placeholder="收信人的名字" aria-label="收信人的名字"><span>：</span></div>
-      <textarea id="w-text" maxlength="1000" placeholder="寫下想對他說的悄悄話…" aria-label="悄悄話">${esc(d.text || '')}</textarea>
+      <div class="dear"><span data-i18n="dear">親愛的</span><input id="w-to" maxlength="30" value="${esc(to)}" placeholder="收信人的名字" aria-label="收信人的名字" data-i18n-attr="placeholder:recipient,aria-label:recipient"><span>：</span></div>
+      <textarea id="w-text" maxlength="1000" placeholder="寫下想對他說的悄悄話…" aria-label="悄悄話" data-i18n-attr="placeholder:message,aria-label:messageLabel">${esc(d.text || '')}</textarea>
       <div id="w-photo"></div>
       <div class="verse">
-        <div class="v-title">📖 我想送給你的聖經經文（可不填）</div>
-        <div class="verse-picks" id="v-picks" role="group" aria-label="備選經文">${versePicks(d.vref || '')}</div>
-        <input id="v-ref" maxlength="40" value="${esc(d.vref || '')}" placeholder="出處，例如：約翰福音 3:16" aria-label="經文出處">
-        <textarea id="v-text" maxlength="500" placeholder="經文內容（可自己填寫，或點上面的備選經文）" aria-label="經文內容">${esc(d.vtext || '')}</textarea>
+        <div class="v-title" data-i18n="verseTitle">📖 我想送給你的聖經經文（可不填）</div>
+        <div class="verse-picks" id="v-picks" role="group" aria-label="備選經文" data-i18n-attr="aria-label:versePicks">${versePicks(d.vref || '')}</div>
+        <input id="v-ref" maxlength="40" value="${esc(d.vref || '')}" placeholder="出處，例如：約翰福音 3:16" aria-label="經文出處" data-i18n-attr="placeholder:verseRefHint,aria-label:verseRef">
+        <textarea id="v-text" maxlength="500" placeholder="經文內容（可自己填寫，或點上面的備選經文）" aria-label="經文內容" data-i18n-attr="placeholder:verseTextHint,aria-label:verseText">${esc(d.vtext || '')}</textarea>
       </div>
-      <div class="sign editable">— <input id="w-sign" maxlength="30" value="${esc((d.sign || '').trim() || ME.name)}" placeholder="${esc(ME.name)}" aria-label="署名（可以修改）"><label class="pen" for="w-sign" title="點一下可以修改署名">✎</label></div>
+      <div class="sign editable">— <input id="w-sign" maxlength="30" value="${esc((d.sign || '').trim() || ME.name)}" placeholder="${esc(ME.name)}" aria-label="署名（可以修改）" data-i18n-attr="aria-label:signature"><label class="pen" for="w-sign" title="點一下可以修改署名" data-i18n-attr="title:signatureHint">✎</label></div>
       <div class="date">${esc(today)}</div>
     </div>
     ${shotBtn('w-shot', '', 'center')}
-    <p class="lock-note">🔒 信封上只寫「To. 收信人」，內容要拆開才看得到。對方按下「收信」並用 LINE 登入就能拆開，請把信私訊給收信人本人。</p>
-    <button class="btn block gold" id="w-send" type="button">${edit && !unsent ? '儲存修改' : '儲存並送出 ✉️'}</button>
+    <p class="lock-note" data-i18n="lockNote">🔒 信封上只寫「To. 收信人」，內容要拆開才看得到。對方按下「收信」並用 LINE 登入就能拆開，請把信私訊給收信人本人。</p>
+    <button class="btn block gold" id="w-send" type="button" data-i18n="${edit && !unsent ? 'saveEdit' : 'saveSend'}">${edit && !unsent ? '儲存修改' : '儲存並送出 ✉️'}</button>
     ${edit ? '' : '<div id="w-mine"></div>'}${footHtml()}`, 'write', themeOf(ACT));
 
   let cur = paper, curFont = LETTER_FONTS[font] ? font : 'serif';
@@ -1675,17 +1700,17 @@ function renderHome() {
   HOME_SEL = new Set([...HOME_SEL].filter(id => deletable.some(a => a.id === id)));
   const allOn = deletable.length && deletable.every(a => HOME_SEL.has(a.id));
   view(`${topHtml(ME.name || ME.displayName)}
-    <h2>我的流通神聖的愛活動</h2>
-    <p class="muted small">建立活動 → 把寫信入口發到群組 → 大家寫信、傳給收信人 → 在這裡看神聖的愛流通。</p>
-    <button class="btn block gold" id="h-new" type="button">＋ 建立流通神聖的愛活動</button>
-    ${isStandalone() ? '' : '<button class="btn ghost block" id="h-install" type="button" style="margin-top:10px">📲 安裝到手機桌面</button>'}
-    ${ME && ME.isSuper ? '<button class="btn ghost block" id="h-overview" type="button" style="margin-top:10px">登記總覽</button>' : ''}
+    <h2 data-i18n="homeTitle">我的流通神聖的愛活動</h2>
+    <p class="muted small" data-i18n="homeIntro">建立活動 → 把寫信入口發到群組 → 大家寫信、傳給收信人 → 在這裡看神聖的愛流通。</p>
+    <button class="btn block gold" id="h-new" type="button" data-i18n="newActivity">＋ 建立流通神聖的愛活動</button>
+    ${isStandalone() ? '' : '<button class="btn ghost block" id="h-install" type="button" style="margin-top:10px" data-i18n="install">📲 安裝到手機桌面</button>'}
+    ${ME && ME.isSuper ? '<button class="btn ghost block" id="h-overview" type="button" style="margin-top:10px" data-i18n="overview">登記總覽</button>' : ''}
     ${deletable.length ? (HOME_SELECT ? `<div class="sel-bar" id="h-selbar">
         <button type="button" class="btn ghost" id="h-selall">${allOn ? '☑ 取消全選' : '☐ 全選'}</button>
         <span class="sel-count" id="h-selcount">已選 ${HOME_SEL.size} 個活動</span>
-        <button type="button" class="btn danger" id="h-seldel" ${HOME_SEL.size ? '' : 'disabled'}>刪除已選</button>
-        <button type="button" class="btn ghost" id="h-seldone">完成</button>
-      </div>${deletable.length < ACTS.length ? '<p class="small muted" style="margin:0 0 6px">只有活動建立者（或網站總管理者）能刪除；別人建立的活動不能勾選。</p>' : ''}` : `<div class="sel-bar" style="margin-top:14px"><span class="small muted">要一次刪除多個活動，按「選取」</span><button type="button" class="btn ghost" id="h-sel">☐ 選取</button></div>`) : ''}
+        <button type="button" class="btn danger" id="h-seldel" ${HOME_SEL.size ? '' : 'disabled'} data-i18n="deleteSelected">刪除已選</button>
+        <button type="button" class="btn ghost" id="h-seldone" data-i18n="done">完成</button>
+      </div>${deletable.length < ACTS.length ? '<p class="small muted" style="margin:0 0 6px">只有活動建立者（或網站總管理者）能刪除；別人建立的活動不能勾選。</p>' : ''}` : `<div class="sel-bar" style="margin-top:14px"><span class="small muted" data-i18n="selectHint">要一次刪除多個活動，按「選取」</span><button type="button" class="btn ghost" id="h-sel" data-i18n="select">☐ 選取</button></div>`) : ''}
     ${ACTS.length ? ACTS.map(a => `
       <button class="card act theme-card${HOME_SELECT ? ' picking' : ''}${HOME_SELECT && HOME_SEL.has(a.id) ? ' picked' : ''}${HOME_SELECT && !canDel(a) ? ' nopick' : ''}" type="button" ${HOME_SELECT ? (canDel(a) ? `data-hpick="${esc(a.id)}" role="checkbox" aria-checked="${HOME_SEL.has(a.id)}"` : 'disabled aria-disabled="true"') : `data-act="${esc(a.id)}"`} data-theme="${esc(themeOf(a))}" style="${themeVars(themeOf(a))}">
         <div class="t">${HOME_SELECT ? `<span class="tick" aria-hidden="true">${HOME_SEL.has(a.id) ? '✓' : ''}</span>` : ''}<h3>${esc(a.title)}</h3>${stateChip(a.state)}</div>
@@ -1693,12 +1718,12 @@ function renderHome() {
         <div class="s"><span class="nowrap">✉️ ${a.letters} 封信</span>・<span class="nowrap">🕊️ 神聖的愛流通成功 ${a.opened}</span>${a.deadline ? `・<span class="nowrap">截止 ${esc(shortTime(a.deadline))}</span>` : ''}${a.coadmin ? '・共同管理' : ''}${a.mine === false ? `・${esc(a.creator)} 建立` : ''}</div>
       </button>`).join('') : `<div class="card empty"><div class="big-emoji">✉️</div>還沒有流通神聖的愛活動，按上面的按鈕建立第一個。</div>`}
     <button class="card mine-entry" type="button" id="h-mine">
-      <div class="t"><h3>我寫過的信</h3><span aria-hidden="true">✉️</span></div>
+      <div class="t"><h3 data-i18n="myLetters">我寫過的信</h3><span aria-hidden="true">✉️</span></div>
       <div class="s" id="h-mine-sum">${MY_LETTERS ? (MY_LETTERS.length ? `你已寫信給 ${distinctRecipients(MY_LETTERS)} 位` : '還沒寫過信') : '查看你在各個活動寫給過誰'}</div>
     </button>
     <button class="card mine-entry" type="button" id="h-received">
-      <div class="t"><h3>我收過的信</h3><span aria-hidden="true">💌</span></div>
-      <div class="s">別人寫給你、你拆開過的信</div>
+      <div class="t"><h3 data-i18n="received">我收過的信</h3><span aria-hidden="true">💌</span></div>
+      <div class="s" data-i18n="receivedDesc">別人寫給你、你拆開過的信</div>
     </button>
     ${footHtml({ hideMine: true })}`, 'home');
   $('h-new').onclick = () => renderActForm();
@@ -1958,9 +1983,9 @@ function drawDetail() {
     ${list.length ? (SELECT_MODE ? `<div class="sel-bar" id="d-selbar">
         <button type="button" class="btn ghost" id="d-selall">${shown.length && shown.every(l => SELECTED.has(l.id)) ? '☑ 取消全選' : '☐ 全選'}</button>
         <span class="sel-count" id="d-selcount">已選 ${SELECTED.size} 封</span>
-        <button type="button" class="btn danger" id="d-seldel" ${SELECTED.size ? '' : 'disabled'}>刪除已選</button>
-        <button type="button" class="btn ghost" id="d-seldone">完成</button>
-      </div>` : `<div class="sel-bar"><span class="small muted">點信件可展開；要一次刪除多封，按「選取」</span><button type="button" class="btn ghost" id="d-sel">☐ 選取</button></div>`) : ''}
+        <button type="button" class="btn danger" id="d-seldel" ${SELECTED.size ? '' : 'disabled'} data-i18n="deleteSelected">刪除已選</button>
+        <button type="button" class="btn ghost" id="d-seldone" data-i18n="done">完成</button>
+      </div>` : `<div class="sel-bar"><span class="small muted">點信件可展開；要一次刪除多封，按「選取」</span><button type="button" class="btn ghost" id="d-sel" data-i18n="select">☐ 選取</button></div>`) : ''}
     <div class="card" style="padding:4px 14px">
       ${shown.length ? shown.map(l => `
         <div class="pair${SELECT_MODE && SELECTED.has(l.id) ? ' selected' : ''}">
@@ -2557,7 +2582,7 @@ function renderReceived() {
   const senders = new Set(letters.map(l => normKey(l.from))).size;
   view(`${topHtml(who)}
     <button class="back" type="button" id="rv-back">‹ 返回</button>
-    <h2>我收過的信</h2>
+    <h2 data-i18n="received">我收過的信</h2>
     <p class="muted small" id="rv-sum">${letters.length ? `你收過 ${letters.length} 封信，來自 ${senders} 位` : '還沒有收過信。別人寫給你的信，你按「收信」拆開後就會出現在這裡。'}</p>
     <div class="card" id="rv-list" style="padding:4px 14px">
       ${letters.length ? letters.map(l => `
@@ -2650,7 +2675,7 @@ function renderOverview(r) {
   view(`${topHtml(ME && (ME.name || ME.displayName) || '')}
     <button class="back" type="button" id="ov-back">‹ 返回</button>
     <div class="roster-head">
-      <h2 class="overview-sum">登記總覽</h2>
+      <h2 class="overview-sum" data-i18n="overview">登記總覽</h2>
       <div class="roster-acts">
         <button class="btn ghost" type="button" id="ov-copy">複製</button>
         <button class="btn ghost" type="button" id="ov-shot">截圖</button>
@@ -2721,7 +2746,7 @@ async function myDataFlow() {
 async function myDataRender(d) {
   view(`${topHtml(d.name)}
     <button class="back" type="button" onclick="location.href='./${DEMO ? '?demo' : ''}'">‹ 返回</button>
-    <h2>我的個人資料</h2>
+    <h2 data-i18n="myProfile">我的個人資料</h2>
     <div class="card">${d.found ? `
       <p>姓名：<b>${esc(d.name)}</b><br>手機：${esc(d.phone)}<br>LINE 名稱：${esc(d.lineName)}</p>
       <p class="small muted">寫過 ${d.sent} 封信・收過 ${d.received} 封信</p>
@@ -2743,7 +2768,7 @@ async function myDataRender(d) {
     ${myActsHtml(d.acts || [])}
     <div class="card">
       <p class="small muted" style="margin-top:0">用公用電腦或別人的手機？用完記得登出，下一個人就看不到你的資料。登出不會刪掉你的資料，下次登入就回來。</p>
-      <button class="btn ghost block" id="m-logout" type="button">登出</button>
+      <button class="btn ghost block" id="m-logout" type="button" data-i18n="logout">登出</button>
     </div>
     ${d.found || d.sent ? `<p class="small muted">刪除後，你的姓名手機、你寫的信（含照片連結）與收信紀錄都會刪掉，下次使用要重新填寫。</p>
     <button class="btn danger block" id="m-del" type="button">刪除我的資料</button>` : ''}`, 'mydata');
