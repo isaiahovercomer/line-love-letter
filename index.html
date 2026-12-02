@@ -501,6 +501,7 @@ const fontTagKey = { serif: 'fontDefault', wenkai: 'fontAdult', luoyan: 'fontYou
 let language;
 try { language = localStorage.getItem('lang'); } catch (_) {}
 if (language !== 'zh' && language !== 'en') language = /^en/i.test(navigator.language) ? 'en' : 'zh';
+let refreshVerseLanguage = () => {};
 function applyLanguage() {
   document.documentElement.lang = language === 'en' ? 'en' : 'zh-Hant';
   document.title = I18N[language].title;
@@ -517,6 +518,7 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n-count]').forEach(el => { const n = Number(el.dataset.count); el.textContent = language === 'en' ? (el.dataset.i18nCount === 'writers' ? `${n} ${n === 1 ? 'person has' : 'people have'} written` : `${n} ${n === 1 ? 'person has' : 'people have'} received care`) : (el.dataset.i18nCount === 'writers' ? `已有 ${n} 人寫信` : `已有 ${n} 人收到關心`); });
   for (const attr of ['placeholder', 'title', 'aria-label']) document.querySelectorAll(`[data-i18n-${attr}]`).forEach(el => { const value = I18N[language][el.getAttribute(`data-i18n-${attr}`)]; if (value != null) el.setAttribute(attr, value); });
   document.querySelectorAll('[data-i18n-attr]').forEach(el => { el.dataset.i18nAttr.split(',').forEach(pair => { const [attr, key] = pair.split(':'); if (I18N[language][key] != null) el.setAttribute(attr, I18N[language][key]); }); });
+  refreshVerseLanguage();
 }
 function toggleLanguage() {
   document.querySelectorAll('.armed').forEach(btn => { if (btn._armOriginal != null) btn.innerHTML = btn._armOriginal; delete btn._armOriginal; delete btn._armToken; btn.classList.remove('armed'); });
@@ -758,6 +760,93 @@ function bindListenHint(paper) {
 
 
 /* ---------- 備選經文（中文恢復本；試算表「經文」工作表還沒有內容或後端還沒更新時用這份） ---------- */
+// English verse text is American Standard Version (1901), public domain.
+const VERSE_EN = {
+  "腓立比書 1:3-4": ["Philippians 1:3-4", "I thank my God upon all my remembrance of you, always in every supplication of mine on behalf of you all making my supplication with joy,"],
+  "羅馬書 1:7": ["Romans 1:7", "to all that are in Rome, beloved of God, called to be saints: Grace to you and peace from God our Father and the Lord Jesus Christ."],
+  "約翰三書 2": ["3 John 2", "Beloved, I pray that in all things thou mayest prosper and be in health, even as thy soul prospereth."],
+  "以弗所書 1:16": ["Ephesians 1:16", "cease not to give thanks for you, making mention of you in my prayers;"],
+  "帖撒羅尼迦前書 1:2-3": ["1 Thessalonians 1:2-3", "We give thanks to God always for you all, making mention of you in our prayers; remembering without ceasing your work of faith and labor of love and patience of hope in our Lord Jesus Christ, before our God and Father;"],
+  "腓立比書 4:23": ["Philippians 4:23", "The grace of the Lord Jesus Christ be with your spirit."],
+  "民數記 6:24-26": ["Numbers 6:24-26", "Jehovah bless thee, and keep thee: Jehovah make his face to shine upon thee, and be gracious unto thee: Jehovah lift up his countenance upon thee, and give thee peace."],
+  "哥林多後書 13:14": ["2 Corinthians 13:14", "The grace of the Lord Jesus Christ, and the love of God, and the communion of the Holy Spirit, be with you all."],
+  "腓立比書 4:6-7": ["Philippians 4:6-7", "In nothing be anxious; but in everything by prayer and supplication with thanksgiving let your requests be made known unto God. And the peace of God, which passeth all understanding, shall guard your hearts and your thoughts in Christ Jesus."],
+  "羅馬書 15:13": ["Romans 15:13", "Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, in the power of the Holy Spirit."],
+  "帖撒羅尼迦後書 3:16": ["2 Thessalonians 3:16", "Now the Lord of peace himself give you peace at all times in all ways. The Lord be with you all."],
+  "詩篇 65:11": ["Psalm 65:11", "Thou crownest the year with thy goodness; And thy paths drop fatness."],
+  "腓立比書 4:13": ["Philippians 4:13", "I can do all things in him that strengtheneth me."],
+  "約翰福音 3:16": ["John 3:16", "For God so loved the world, that he gave his only begotten Son, that whosoever believeth on him should not perish, but have eternal life."],
+  "使徒行傳 16:31": ["Acts 16:31", "And they said, Believe on the Lord Jesus, and thou shalt be saved, thou and thy house."],
+  "羅馬書 10:13": ["Romans 10:13", "for, Whosoever shall call upon the name of the Lord shall be saved."],
+  "約翰福音 1:12": ["John 1:12", "But as many as received him, to them gave he the right to become children of God, even to them that believe on his name:"],
+  "約翰福音 14:6": ["John 14:6", "Jesus saith unto him, I am the way, and the truth, and the life: no one cometh unto the Father, but by me."],
+  "提摩太前書 1:15": ["1 Timothy 1:15", "Faithful is the saying, and worthy of all acceptation, that Christ Jesus came into the world to save sinners; of whom I am chief:"],
+  "羅馬書 5:8": ["Romans 5:8", "But God commendeth his own love toward us, in that, while we were yet sinners, Christ died for us."],
+  "約翰福音 10:10": ["John 10:10", "The thief cometh not, but that he may steal, and kill, and destroy: I came that they may have life, and may have it abundantly."],
+  "馬太福音 11:28": ["Matthew 11:28", "Come unto me, all ye that labor and are heavy laden, and I will give you rest."],
+  "啟示錄 3:20": ["Revelation 3:20", "Behold, I stand at the door and knock: if any man hear my voice and open the door, I will come in to him, and will sup with him, and he with me."],
+  "約翰福音 1:29": ["John 1:29", "On the morrow he seeth Jesus coming unto him, and saith, Behold, the Lamb of God, that taketh away the sin of the world!"],
+  "馬可福音 2:17": ["Mark 2:17", "And when Jesus heard it, he saith unto them, They that are whole have no need of a physician, but they that are sick: I came not to call the righteous, but sinners."],
+  "創世記 1:26": ["Genesis 1:26", "And God said, Let us make man in our image, after our likeness: and let them have dominion over the fish of the sea, and over the birds of the heavens, and over the cattle, and over all the earth, and over every creeping thing that creepeth upon the earth."],
+  "約翰福音 10:11": ["John 10:11", "I am the good shepherd: the good shepherd layeth down his life for the sheep."],
+  "詩篇 23:1-2": ["Psalm 23:1-2", "Jehovah is my shepherd; I shall not want. He maketh me to lie down in green pastures; He leadeth me beside still waters."],
+  "以賽亞書 40:11": ["Isaiah 40:11", "He will feed his flock like a shepherd, he will gather the lambs in his arm, and carry them in his bosom, and will gently lead those that have their young."],
+  "路加福音 15:4": ["Luke 15:4", "What man of you, having a hundred sheep, and having lost one of them, doth not leave the ninety and nine in the wilderness, and go after that which is lost, until he find it?"],
+  "彼得前書 5:2": ["1 Peter 5:2", "Tend the flock of God which is among you, exercising the oversight, not of constraint, but willingly, according to the will of God; nor yet for filthy lucre, but of a ready mind;"],
+  "帖撒羅尼迦前書 2:7-8": ["1 Thessalonians 2:7-8", "But we were gentle in the midst of you, as when a nurse cherisheth her own children: even so, being affectionately desirous of you, we were well pleased to impart unto you, not the gospel of God only, but also our own souls, because ye were become very dear to us."],
+  "約翰福音 21:15": ["John 21:15", "So when they had broken their fast, Jesus saith to Simon Peter, Simon, son of John, lovest thou me more than these? He saith unto him, Yea, Lord; thou knowest that I love thee. He saith unto him, Feed my lambs."],
+  "哥林多後書 1:3-4": ["2 Corinthians 1:3-4", "Blessed be the God and Father of our Lord Jesus Christ, the Father of mercies and God of all comfort; who comforteth us in all our affliction, that we may be able to comfort them that are in any affliction, through the comfort wherewith we ourselves are comforted of God."],
+  "以賽亞書 41:10": ["Isaiah 41:10", "fear thou not, for I am with thee; be not dismayed, for I am thy God; I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness."],
+  "詩篇 46:1": ["Psalm 46:1", "God is our refuge and strength, A very present help in trouble."],
+  "哥林多後書 12:9": ["2 Corinthians 12:9", "And he hath said unto me, My grace is sufficient for thee: for my power is made perfect in weakness. Most gladly therefore will I rather glory in my weaknesses, that the power of Christ may rest upon me."],
+  "哥林多後書 4:16": ["2 Corinthians 4:16", "Wherefore we faint not; but though our outward man is decaying, yet our inward man is renewed day by day."],
+  "希伯來書 4:16": ["Hebrews 4:16", "Let us therefore draw near with boldness unto the throne of grace, that we may receive mercy, and may find grace to help us in time of need."],
+  "詩篇 34:18": ["Psalm 34:18", "Jehovah is nigh unto them that are of a broken heart, And saveth such as are of a contrite spirit."],
+  "約翰福音 6:35": ["John 6:35", "Jesus said unto them, I am the bread of life: he that cometh to me shall not hunger, and he that believeth on me shall never thirst."],
+  "約翰福音 6:57": ["John 6:57", "As the living Father sent me, and I live because of the Father; so he that eateth me, he also shall live because of me."],
+  "約翰福音 7:37-38": ["John 7:37-38", "Now on the last day, the great day of the feast, Jesus stood and cried, saying, If any man thirst, let him come unto me and drink. He that believeth on me, as the scripture hath said, from within him shall flow rivers of living water."],
+  "約翰福音 4:14": ["John 4:14", "but whosoever drinketh of the water that I shall give him shall never thirst; but the water that I shall give him shall become in him a well of water springing up unto eternal life."],
+  "腓立比書 1:19": ["Philippians 1:19", "For I know that this shall turn out to my salvation, through your supplication and the supply of the Spirit of Jesus Christ,"],
+  "哥林多後書 3:18": ["2 Corinthians 3:18", "But we all, with unveiled face beholding as in a mirror the glory of the Lord, are transformed into the same image from glory to glory, even as from the Lord the Spirit."],
+  "詩篇 36:8-9": ["Psalm 36:8-9", "They shall be abundantly satisfied with the fatness of thy house; And thou wilt make them drink of the river of thy pleasures. For with thee is the fountain of life: In thy light shall we see light."],
+  "約翰一書 4:19": ["1 John 4:19", "We love, because he first loved us."],
+  "約翰一書 4:16": ["1 John 4:16", "And we know and have believed the love which God hath in us. God is love; and he that abideth in love abideth in God, and God abideth in him."],
+  "約翰福音 13:34": ["John 13:34", "A new commandment I give unto you, that ye love one another; even as I have loved you, that ye also love one another."],
+  "羅馬書 8:38-39": ["Romans 8:38-39", "For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor things present, nor things to come, nor powers, nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord."],
+  "哥林多前書 13:4-7": ["1 Corinthians 13:4-7", "Love suffereth long, and is kind; love envieth not; love vaunteth not itself, is not puffed up, doth not behave itself unseemly, seeketh not its own, is not provoked, taketh not account of evil; rejoiceth not in unrighteousness, but rejoiceth with the truth; beareth all things, believeth all things, hopeth all things, endureth all things."],
+  "耶利米書 31:3": ["Jeremiah 31:3", "Jehovah appeared of old unto me, saying, Yea, I have loved thee with an everlasting love: therefore with lovingkindness have I drawn thee."],
+  "約翰福音 15:5": ["John 15:5", "I am the vine, ye are the branches: He that abideth in me, and I in him, the same beareth much fruit: for apart from me ye can do nothing."],
+  "帖撒羅尼迦前書 5:16-18": ["1 Thessalonians 5:16-18", "Rejoice always; pray without ceasing; in everything give thanks: for this is the will of God in Christ Jesus to you-ward."],
+  "以弗所書 5:20": ["Ephesians 5:20", "giving thanks always for all things in the name of our Lord Jesus Christ to God, even the Father;"],
+  "詩篇 103:1-2": ["Psalm 103:1-2", "Bless Jehovah, O my soul; And all that is within me, bless his holy name. Bless Jehovah, O my soul, And forget not all his benefits:"],
+  "歌羅西書 3:15": ["Colossians 3:15", "And let the peace of Christ rule in your hearts, to the which also ye were called in one body; and be ye thankful."],
+  "詩篇 136:1": ["Psalm 136:1", "Oh give thanks unto Jehovah; for he is good; For his lovingkindness endureth for ever."],
+  "耶利米哀歌 3:22-23": ["Lamentations 3:22-23", "It is of Jehovah’s lovingkindnesses that we are not consumed, because his compassions fail not. They are new every morning; great is thy faithfulness."],
+  "詩篇 90:12": ["Psalm 90:12", "So teach us to number our days, That we may get us a heart of wisdom."],
+  "詩篇 23:6": ["Psalm 23:6", "Surely goodness and lovingkindness shall follow me all the days of my life; And I shall dwell in the house of Jehovah for ever."],
+  "以賽亞書 40:31": ["Isaiah 40:31", "but they that wait for Jehovah shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; they shall walk, and not faint."],
+  "腓立比書 1:6": ["Philippians 1:6", "being confident of this very thing, that he who began a good work in you will perfect it until the day of Jesus Christ:"],
+  "申命記 33:25": ["Deuteronomy 33:25", "Thy bars shall be iron and brass; And as thy days, so shall thy strength be."],
+  "箴言 3:5-6": ["Proverbs 3:5-6", "Trust in Jehovah with all thy heart, And lean not upon thine own understanding: In all thy ways acknowledge him, And he will direct thy paths."],
+  "耶利米書 29:11": ["Jeremiah 29:11", "For I know the thoughts that I think toward you, saith Jehovah, thoughts of peace, and not of evil, to give you hope in your latter end."],
+  "詩篇 37:5": ["Psalm 37:5", "Commit thy way unto Jehovah; Trust also in him, and he will bring it to pass."],
+  "腓立比書 3:13-14": ["Philippians 3:13-14", "Brethren, I count not myself yet to have laid hold: but one thing I do, forgetting the things which are behind, and stretching forward to the things which are before, I press on toward the goal unto the prize of the high calling of God in Christ Jesus."],
+  "提摩太後書 4:7": ["2 Timothy 4:7", "I have fought the good fight, I have finished the course, I have kept the faith:"],
+  "馬太福音 6:33": ["Matthew 6:33", "But seek ye first his kingdom, and his righteousness; and all these things shall be added unto you."],
+  "馬太福音 7:7": ["Matthew 7:7", "Ask, and it shall be given you; seek, and ye shall find; knock, and it shall be opened unto you:"],
+  "馬太福音 6:26": ["Matthew 6:26", "Behold the birds of the heaven, that they sow not, neither do they reap, nor gather into barns; and your heavenly Father feedeth them. Are not ye of much more value than they?"],
+  "馬太福音 28:20": ["Matthew 28:20", "teaching them to observe all things whatsoever I commanded you: and lo, I am with you always, even unto the end of the world."],
+  "帖撒羅尼迦前書 3:12": ["1 Thessalonians 3:12", "and the Lord make you to increase and abound in love one toward another, and toward all men, even as we also do toward you;"],
+  "詩篇 139:9-10": ["Psalm 139:9-10", "If I take the wings of the morning, And dwell in the uttermost parts of the sea; Even there shall thy hand lead me, And thy right hand shall hold me."],
+  "約翰福音 16:22": ["John 16:22", "And ye therefore now have sorrow: but I will see you again, and your heart shall rejoice, and your joy no one taketh away from you."],
+  "以賽亞書 43:2": ["Isaiah 43:2", "When thou passest through the waters, I will be with thee; and through the rivers, they shall not overflow thee: when thou walkest through the fire, thou shalt not be burned, neither shall the flame kindle upon thee."],
+  "詩篇 133:1": ["Psalm 133:1", "Behold, how good and how pleasant it is For brethren to dwell together in unity!"],
+  "希伯來書 10:24-25": ["Hebrews 10:24-25", "and let us consider one another to provoke unto love and good works; not forsaking our own assembling together, as the custom of some is, but exhorting one another; and so much the more, as ye see the day drawing nigh."],
+  "使徒行傳 2:46-47": ["Acts 2:46-47", "And day by day, continuing stedfastly with one accord in the temple, and breaking bread at home, they took their food with gladness and singleness of heart, praising God, and having favor with all the people. And the Lord added to them day by day those that were saved."],
+  "以弗所書 4:15-16": ["Ephesians 4:15-16", "but speaking truth in love, may grow up in all things into him, who is the head, even Christ; from whom all the body fitly framed and knit together through that which every joint supplieth, according to the working in due measure of each several part, maketh the increase of the body unto the building up of itself in love."],
+  "歌羅西書 3:16": ["Colossians 3:16", "Let the word of Christ dwell in you richly; in all wisdom teaching and admonishing one another with psalms and hymns and spiritual songs, singing with grace in your hearts unto God."],
+  "哥林多前書 12:27": ["1 Corinthians 12:27", "Now ye are the body of Christ, and severally members thereof."]
+};
 const VERSE_REFS = [
   ['腓立比書 1:3-4', '我每逢想念你們，就感謝我的神；每逢為你們眾人祈求的時候，總是歡歡喜喜的祈求，', '問候'],
   ['羅馬書 1:7', '寫信給一切在羅馬，為神所愛，蒙召的聖徒。願恩典與平安，從神我們的父，並主耶穌基督歸與你們。', '問候'],
@@ -843,22 +932,42 @@ const VERSE_REFS = [
   ['以弗所書 4:15-16', '惟在愛裏持守著真實，我們就得以在一切事上長到祂，就是元首基督裏面；本於祂，全身藉著每一豐富供應的節，並藉著每一部分依其度量而有的功用，得以聯絡在一起，並結合在一起，便叫身體漸漸長大，以致在愛裏把自己建造起來。', '召會生活'],
   ['歌羅西書 3:16', '當用各樣的智慧，讓基督的話豐豐富富的住在你們裏面，用詩章、頌辭、靈歌，彼此教導，互相勸戒，心被恩感歌頌神；', '召會生活'],
   ['哥林多前書 12:27', '你們就是基督的身體，並且各自作肢體。', '召會生活'],
-].map(([ref, text, cat]) => ({ ref, text, cat }));
+].map(([ref, text, cat]) => ({ ref, text, cat, enRef: VERSE_EN[ref][0], enText: VERSE_EN[ref][1] }));
 let VERSES = VERSE_REFS;
-/** 試算表裡經文欄還空著的（例如還沒執行 resetVerseRefs），用內建的恢復本補上 */
-const withText = list => list.map(v => v.text ? v : { ...v, text: (VERSE_REFS.find(x => x.ref === v.ref) || {}).text || '' });
+const findVerse = (ref, text) => VERSE_REFS.find(v => ref && (v.ref === ref || v.enRef === ref)) || VERSE_REFS.find(v => text && (v.text === text || v.enText === text));
+const localVerse = (ref = '', text = '', lang = language) => {
+  const byRef = VERSE_REFS.find(v => ref && (v.ref === ref || v.enRef === ref));
+  const byText = VERSE_REFS.find(v => text && (v.text === text || v.enText === text));
+  return { ref: byRef ? (lang === 'en' ? byRef.enRef : byRef.ref) : ref,
+    text: byText ? (lang === 'en' ? byText.enText : byText.text) : text };
+};
+/** Fill missing backend text and attach matching catalog translations. */
+const withText = list => list.map(v => { const match = findVerse(v.ref, v.text); return match ? { ...v, text: v.text || match.text, enRef: match.enRef, enText: match.enText } : v; });
 /** 經文分類的順序（寫信祝福常用的在前）；試算表自訂的分類排在後面 */
 const verseCatKey = { '問候': 'verseGreetings', '祝福': 'verseBlessing', '福音': 'verseGospel', '牧養': 'verseShepherd', '安慰': 'verseComfort', '供應': 'verseSupply', '愛': 'verseLove', '感恩': 'verseThanks', '生日・新年': 'verseBirthday', '畢業・前途': 'verseGraduation', '思念・遠方': 'verseDistance', '召會生活': 'verseChurch', '其他': 'verseOther' };
 const VERSE_CATS = ['問候', '祝福', '福音', '牧養', '安慰', '供應', '愛', '感恩', '生日・新年', '畢業・前途', '思念・遠方', '召會生活'];
 function versePicks(vref) {
   const catOf = v => v.cat || '其他';
   const cats = [...VERSE_CATS.filter(c => VERSES.some(v => catOf(v) === c)), ...new Set(VERSES.map(catOf).filter(c => !VERSE_CATS.includes(c)))];
-  const sel = VERSES.find(v => v.ref === vref), cur = sel ? catOf(sel) : cats[0];
+  const sel = VERSES.find(v => v.ref === vref || v.enRef === vref), cur = sel ? catOf(sel) : cats[0];
   return `<div class="vp-tabs" role="tablist" aria-label="經文分類" data-i18n-attr="aria-label:verseCategories">${cats.map(c => `<button type="button" role="tab" data-vtab="${esc(c)}" aria-selected="${c === cur}"><span ${verseCatKey[c] ? `data-i18n="${verseCatKey[c]}"` : ''}>${esc(c)}</span>${sel && c === cur ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`).join('')}</div>` +
-    cats.map(c => `<div class="vg" data-vcat="${esc(c)}" role="tabpanel" ${c === cur ? '' : 'hidden'}>${VERSES.map((v, i) => catOf(v) === c ? `<button type="button" data-v="${i}" aria-pressed="${v.ref === vref}">${esc(v.ref)}</button>` : '').join('')}</div>`).join('');
+    cats.map(c => `<div class="vg" data-vcat="${esc(c)}" role="tabpanel" ${c === cur ? '' : 'hidden'}>${VERSES.map((v, i) => catOf(v) === c ? `<button type="button" data-v="${i}" aria-pressed="${v.ref === vref || v.enRef === vref}">${esc(language === 'en' ? v.enRef || v.ref : v.ref)}</button>` : '').join('')}</div>`).join('');
 }
 const loadVerses = () => api('verses').then(r => { if (r.verses && r.verses.length) VERSES = withText(r.verses); }).catch(() => {});
-const verseShow = l => l.vref || l.vtext ? `<div class="verse-show"><div class="ref"><span data-i18n="verseDisplay">📖 我想送給你的聖經經文</span>${l.vref ? '：' + esc(l.vref) : ''}</div>${l.vtext ? `<div class="vt">${esc(l.vtext)}</div>` : ''}</div>` : '';
+const verseShow = l => {
+  if (!l.vref && !l.vtext) return '';
+  const v = localVerse(l.vref, l.vtext);
+  return `<div class="verse-show" data-verse-ref="${esc(l.vref || '')}" data-verse-text="${esc(l.vtext || '')}"><div class="ref"><span data-i18n="verseDisplay">📖 我想送給你的聖經經文</span><span class="verse-ref">${v.ref ? '：' + esc(v.ref) : ''}</span></div><div class="vt" ${v.text ? '' : 'hidden'}>${esc(v.text)}</div></div>`;
+};
+refreshVerseLanguage = () => {
+  const ref = document.getElementById('v-ref'), text = document.getElementById('v-text');
+  if (ref && text) {
+    const v = localVerse(ref.value, text.value); ref.value = v.ref; text.value = v.text;
+    text.style.height = 'auto'; text.style.height = Math.max(96, Math.ceil(text.scrollHeight / 32) * 32) + 'px';
+    document.querySelectorAll('[data-v]').forEach(b => { const item = VERSES[+b.dataset.v]; b.textContent = language === 'en' ? item.enRef || item.ref : item.ref; b.setAttribute('aria-pressed', String(item.ref === v.ref || !!item.enRef && item.enRef === v.ref)); });
+  }
+  document.querySelectorAll('.verse-show[data-verse-ref]').forEach(el => { const v = localVerse(el.dataset.verseRef, el.dataset.verseText); el.querySelector('.verse-ref').textContent = v.ref ? '：' + v.ref : ''; const body = el.querySelector('.vt'); body.textContent = v.text; body.hidden = !v.text; });
+};
 
 /* ================= 預覽模式用的假資料 ================= */
 const demo = {
@@ -1262,7 +1371,7 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.26.0';
+const APP_VERSION = '1.27.0';
 const APP_DATE = '2026/12/02';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver" id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
@@ -1534,7 +1643,7 @@ function writeForm(edit, presetTo, resume) {
     if (on) { $('v-ref').value = ''; vt.value = ''; }
     else {
       b.setAttribute('aria-pressed', 'true');
-      $('v-ref').value = v.ref; vt.value = v.text || '';
+      $('v-ref').value = language === 'en' ? v.enRef || v.ref : v.ref; vt.value = language === 'en' && v.enText && v.text === (findVerse(v.ref, v.text) || {}).text ? v.enText : v.text || '';
     }
     const c = b.closest('.vg') && b.closest('.vg').dataset.vcat;
     document.querySelectorAll('.vp-tabs [data-vtab]').forEach(t => { const d = t.querySelector('.dot'); const want = !on && t.dataset.vtab === c; if (want && !d) t.insertAdjacentHTML('beforeend', '<span class="dot" aria-hidden="true"></span>'); else if (!want && d) d.remove(); });
@@ -2492,7 +2601,7 @@ const shotName = (to, time) => `流通神聖的愛-給${String(to || '').replace
 /** 信紙下方的「存成圖片」按鈕；target 是信紙的 id */
 const shotBtn = (target, name, extra = '', copyLetter = null) => `<p class="shot-row ${extra}">${copyLetter ? `<button class="btn ghost shot-btn" type="button" data-lcopy="${esc(letterText(copyLetter))}" data-lcopy-zh="${esc(letterText(copyLetter, 'zh'))}" data-lcopy-en="${esc(letterText(copyLetter, 'en'))}" data-i18n="copyText">複製文字</button> ` : ''}<button class="btn ghost shot-btn" type="button" data-shot="${esc(target)}" data-name="${esc(name)}" data-i18n="saveImage">📷 存成圖片</button></p>`;
 /** 信的文字版：親愛的…、內容、經文、署名、日期 */
-const letterText = (l, lang = language) => [`${I18N[lang].dear} ${l.to}：`, '', l.text || '', ...(l.vtext || l.vref ? ['', `${l.vtext || ''}${l.vref ? `（${l.vref}）` : ''}`] : []), '', `— ${l.sign || l.from || ''}`, sigDate(l.time || new Date(), lang)].join('\n');
+const letterText = (l, lang = language) => { const v = localVerse(l.vref, l.vtext, lang); return [`${I18N[lang].dear} ${l.to}：`, '', l.text || '', ...(v.text || v.ref ? ['', `${v.text || ''}${v.ref ? `（${v.ref}）` : ''}`] : []), '', `— ${l.sign || l.from || ''}`, sigDate(l.time || new Date(), lang)].join('\n'); };
 /** 把信紙用到的字從 Google Fonts 只抓那幾個字（text= 子集，通常幾十 KB），做成內嵌字型給圖片用，
  *  圖片裡的字就跟網頁上的「思源宋體」一樣。抓不到就回傳空字串（改用手機內建字型）。 */
 const WEBFONT_CSS = 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900';
