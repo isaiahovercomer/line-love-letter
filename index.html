@@ -15,7 +15,7 @@
 <title>LINE流通神聖的愛圖卡建立平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <script async id="liff-sdk" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -1374,8 +1374,8 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.28.1';
-const APP_DATE = '2026/12/06';
+const APP_VERSION = '1.28.2';
+const APP_DATE = '2026/12/10';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver" id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
 function confirmLogout(btn) { armThen(btn, '確定登出？', () => logout()); }
