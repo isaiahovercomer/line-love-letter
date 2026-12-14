@@ -11,6 +11,31 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="神聖的愛">
+<script>
+// 單一活動安裝到主畫面：?install=1&act=活動代碼&t=活動名稱 → 換成這個活動專用的 App 設定，
+// 從主畫面打開直接進這個活動的寫信頁（一般人不用裝整個平台）
+(function () {
+  try {
+    var q = new URLSearchParams(location.search), act = q.get('act');
+    if (!q.has('install') || !act) return;
+    var base = location.origin + location.pathname, title = (q.get('t') || '流通神聖的愛').slice(0, 40);
+    var start = base + '?act=' + encodeURIComponent(act) + '&pwa=1';
+    var icon = function (f, size, purpose, type) { return { src: base.replace(/[^/]*$/, '') + 'icons/' + f, sizes: size, type: type || 'image/png', purpose: purpose || 'any' }; };
+    var m = { id: start.replace('&pwa=1', ''), name: title, short_name: title.slice(0, 12), description: '「' + title + '」寫信入口', lang: 'zh-Hant',
+      start_url: start, scope: base.replace(/[^/]*$/, ''), display: 'standalone', background_color: '#FAF6F0', theme_color: '#2F3343',
+      icons: [icon('icon-192.png', '192x192'), icon('icon-512.png', '512x512'), icon('maskable-512.png', '512x512', 'maskable')] };
+    var link = document.querySelector('link[rel=manifest]');
+    // 有 Service Worker 時用它現做的同網域設定檔（最穩）；第一次打開還沒有，先用 blob，等它接手再換
+    var swUrl = base.replace(/[^/]*$/, '') + 'act.webmanifest?act=' + encodeURIComponent(act) + '&t=' + encodeURIComponent(title);
+    var sw = navigator.serviceWorker;
+    link.href = sw && sw.controller ? swUrl : URL.createObjectURL(new Blob([JSON.stringify(m)], { type: 'application/manifest+json' }));
+    if (sw && !sw.controller) sw.addEventListener('controllerchange', function () { link.href = swUrl; });
+    document.querySelector('meta[name=apple-mobile-web-app-title]').content = title.slice(0, 12);
+    // iPhone「加入主畫面」記的是目前網址：從主畫面打開時直接轉到寫信頁
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) location.replace(start);
+  } catch (e) {}
+})();
+</script>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>LINE流通神聖的愛圖卡建立平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -437,6 +462,8 @@ Object.assign(I18N.zh, { registeredTotal: '共 {n} 人已登記', registeredAt: 
 Object.assign(I18N.en, { registeredTotal: '{n} people registered', registeredAt: 'Registered {name}', noRegistrations: 'No registrations yet', noPermission: 'Access denied', overviewPermission: 'Only the site administrator can view the registration overview.', outdatedBackend: 'Backend update required', loadFailed: 'Could not load', overviewUnavailable: 'The registration overview is unavailable until the backend is updated.', receivedUnavailable: 'Received letters are unavailable until the backend is updated.' });
 Object.assign(I18N.zh, { verseDisplay: '📖 我想送給你的聖經經文', verifyIdentity: '寫信前先核對身份', verifyHint: '收信的人會看到你的名字。為了確認信真的是你本人寫的、讓對方安心拆信，第一次寫信請填姓名和手機（只要填一次）。', verseCategories: '經文分類', verseGreetings: '問候', verseBlessing: '祝福', verseGospel: '福音', verseShepherd: '牧養', verseComfort: '安慰', verseSupply: '供應', verseLove: '愛', verseThanks: '感恩', verseBirthday: '生日・新年', verseGraduation: '畢業・前途', verseDistance: '思念・遠方', verseChurch: '召會生活', verseOther: '其他', writeNew: '‹ 改寫一封新的信', cancelEdit: '‹ 取消修改', resumeFor: '繼續寫給「{name}」的信', editFor: '修改寫給「{name}」的信', resumeNote: '📝 你在這個活動還有一封信沒送出，先幫你打開接著寫。改好後按「儲存並送出」，選擇要傳給哪位朋友或群組。', unsentNote: '📝 這封信還沒送出。改好後按「儲存並送出」，選擇要傳給哪位朋友或群組。' });
 Object.assign(I18N.en, { verseDisplay: '📖 A Bible verse for you', verifyIdentity: 'Verify your identity before writing', verifyHint: 'The recipient will see your name. To verify that the letter is from you, enter your name and mobile number the first time you write.', verseCategories: 'Verse categories', verseGreetings: 'Greetings', verseBlessing: 'Blessing', verseGospel: 'The gospel', verseShepherd: 'Shepherding', verseComfort: 'Comfort', verseSupply: 'Supply', verseLove: 'Love', verseThanks: 'Thanksgiving', verseBirthday: 'Birthday and New Year', verseGraduation: 'Graduation and future', verseDistance: 'Missing you and distance', verseChurch: 'The church life', verseOther: 'Other', writeNew: '‹ Write a new letter', cancelEdit: '‹ Cancel editing', resumeFor: 'Continue writing to {name}', editFor: 'Edit letter to {name}', resumeNote: '📝 You have an unsent letter in this activity. It is open for you to continue. When finished, choose Save and send, then select a friend or group.', unsentNote: '📝 This letter is unsent. When finished, choose Save and send, then select a friend or group.' });
+Object.assign(I18N.zh, { installActCard: '📲 加到手機主畫面', installActBtn: '📲 把這個活動加到手機主畫面', installActHint: '加到主畫面後，隨時點開就能寫信，不怕群組訊息被洗掉。', installActIntro: '把「{name}」加到手機主畫面，之後一點就能寫信，不用再翻 LINE 群組找訊息。', openActivity: '前往寫信', actAlreadyInstalled: '已經加到主畫面了，從主畫面的圖示打開即可。' });
+Object.assign(I18N.en, { installActCard: '📲 Add to home screen', installActBtn: '📲 Add this activity to your home screen', installActHint: 'Open it any time to write, even after the group message scrolls away.', installActIntro: 'Add “{name}” to your home screen to write a letter with one tap, without searching your LINE chats.', openActivity: 'Write a letter', actAlreadyInstalled: 'Already on your home screen. Open it from the icon.' });
 Object.assign(I18N.zh, { cardBrand: '✉️ 流通神聖的愛圖卡', forwardOthers: '轉傳給其他群組或朋友', forwardLetter: '把這封給「{name}」的信轉傳出去', forwardActivity: '轉傳「{name}」的寫信入口', chooseFriends: '選擇朋友或群組', activityMissing: '找不到這個流通神聖的愛活動。', shortLetterMissing: '找不到這封信。', coverAlt: '封面圖片' });
 Object.assign(I18N.en, { cardBrand: '✉️ Circulating the Divine Love', forwardOthers: 'Share again', forwardLetter: 'Forward the letter for {name}', forwardActivity: 'Forward the writing link for {name}', chooseFriends: 'Choose friends or a group', activityMissing: 'This activity could not be found.', shortLetterMissing: 'This letter could not be found.', coverAlt: 'Cover image' });
 Object.assign(I18N.zh, { coverInvalid: '圖片網址要是 https:// 開頭的完整網址。', coverFailed: '這張圖片打不開，請換一個網址或改用上傳。', removeCover: '移除封面圖片', imageUploading: '圖片上傳中…', uploadFailed: '上傳失敗：{name}' });
@@ -547,6 +574,9 @@ const actUrl = (id, to) => `${liffBase}?act=${encodeURIComponent(id)}${to ? '&to
 const letterUrl = id => `${liffBase}?letter=${encodeURIComponent(id)}`;
 const fwdUrl = id => `${liffBase}?fwd=${encodeURIComponent(id)}`;
 const shareUrl = id => `${liffBase}?share=${encodeURIComponent(id)}`;
+/** 把單一活動裝到手機主畫面的網址：在 LINE 裡點會改用手機瀏覽器打開（LINE 內建瀏覽器不能安裝） */
+const pagesBase = () => location.origin + location.pathname.replace(/index\.html$/, '');
+const actInstallUrl = (id, title) => `${pagesBase()}?install=1&act=${encodeURIComponent(id)}&t=${encodeURIComponent(String(title || '').slice(0, 40))}&openExternalBrowser=1`;
 const STATE_TEXT = { open: '開放寫信', ended: '已截止', closed: '已停止' };
 const stateChip = s => `<span class="chip ${s}" data-i18n="${{open: 'stateOpen', ended: 'stateEnded', closed: 'stateClosed'}[s] || ''}">${STATE_TEXT[s] || ''}</span>`;
 /** 信末署名下的日期：一律「2026年11月11日」（含年份、不含時間）。舊信也用存好的寫信時間換算 */
@@ -1015,6 +1045,8 @@ const demo = {
 // 預覽：選單不會真的打開，直接當作「已選好」
 if (DEMO) window.liff = { isInClient: () => false, isLoggedIn: () => true, closeWindow() {}, isApiAvailable: k => k === 'shareTargetPicker', getContext: () => null,
   shareTargetPicker: () => new Promise(r => setTimeout(() => r({ status: 'success' }), 250)) };
+// 預覽模式：LINE 程式庫晚一步載入時會蓋掉上面的假元件，載入後換回來
+if (DEMO) { const demoLiff = window.liff, sdk = document.getElementById('liff-sdk'); if (sdk) sdk.addEventListener('load', () => { window.liff = demoLiff; }); if (window.liff !== demoLiff) window.liff = demoLiff; }
 const demoState = a => !a.open ? 'closed' : (a.deadline && new Date(a.deadline.replace(' ', 'T')) < new Date() ? 'ended' : 'open');
 const demoNorm = v => String(v || '').replace(/[\s　]+/g, '').toLowerCase();
 const demoCounts = (actId, extraTo, extraFrom) => {
@@ -1374,8 +1406,8 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.28.3';
-const APP_DATE = '2026/12/13';
+const APP_VERSION = '1.29.0';
+const APP_DATE = '2026/12/14';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver"><span id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</span> · <a data-i18n="overview" href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
 function confirmLogout(btn) { armThen(btn, '確定登出？', () => logout()); }
@@ -1777,7 +1809,8 @@ function sentView(ok) {
       <button class="btn ${ok ? 'ghost' : 'gold'} block" id="s-again" type="button" data-i18n="${ok ? 'sendAgain' : 'chooseSend'}"></button>
       <button class="btn ${ok ? 'gold' : 'ghost'} block" id="s-new" type="button" data-i18n="writeAnother">再寫一封</button>
     </div>
-    ${copyLinkHtml('s-copy')}${footHtml()}`, 'write', themeOf(ACT));
+    ${copyLinkHtml('s-copy')}${actInstallHtml('s-install')}${footHtml()}`, 'write', themeOf(ACT));
+  bindActInstall('s-install', ACT.id, ACT.title);
   $('s-again').onclick = e => busy(e.currentTarget, async () => { if (await sendLetter(LETTER)) sentView(true); });
   $('s-copy').onclick = e => busy(e.currentTarget, async () => { if (await copyLetterLink(LETTER)) sentView(true); });
   $('s-new').onclick = () => writeForm();
@@ -1851,10 +1884,11 @@ function drawLetter(r) {
       ${r.status === 'mine' ? '' : `<button class="btn gold" type="button" id="l-reply" data-i18n-template="replyTo" data-name="${esc(l.from)}">✉️ 回信給 ${esc(l.from)}</button>`}
       <button class="btn ${r.status === 'mine' ? 'gold' : 'ghost'}" type="button" id="l-pass" data-i18n="passLove">🕊️ 繼續把愛傳下去</button>
     </div>
-    <p class="small muted center" data-i18n="passLoveHint">「繼續把愛傳下去」：寫一封新的信給另一個人。</p>${footHtml()}`, 'letter', LETTER_ACT_THEME || themeOf({ title: l.actTitle }));
+    <p class="small muted center" data-i18n="passLoveHint">「繼續把愛傳下去」：寫一封新的信給另一個人。</p>${l.actId ? actInstallHtml('l-install') : ''}${footHtml()}`, 'letter', LETTER_ACT_THEME || themeOf({ title: l.actTitle }));
   bindListenHint(l.paper);
   if ($('l-reply')) $('l-reply').onclick = e => busy(e.currentTarget, () => writeFrom(l.actId, l.from));
   $('l-pass').onclick = e => busy(e.currentTarget, () => writeFrom(l.actId, ''));
+  bindActInstall('l-install', l.actId, l.actTitle);
 }
 
 /* ================= 轉傳 ================= */
@@ -1882,25 +1916,33 @@ const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.
 const installUrl = () => `${location.origin}${location.pathname}?install=1`;
 
 /** LINE 裡面無法安裝：先改用手機瀏覽器打開安裝頁 */
-function startInstall() {
-  if (!DEMO && window.liff && liff.isInClient && liff.isInClient()) { liff.openWindow({ url: installUrl(), external: true }); return; }
+function startInstall(actId, title) {
+  const url = actId ? actInstallUrl(actId, title) : installUrl();
+  if (!DEMO && window.liff && liff.isInClient && liff.isInClient()) { liff.openWindow({ url: url.replace('&openExternalBrowser=1', ''), external: true }); return; }
+  if (actId) { location.href = url.replace('&openExternalBrowser=1', '') + (DEMO ? '&demo' : ''); return; }
   installFlow();
 }
+/** 寫信後、收信後的「把這個活動加到主畫面」按鈕（已經從主畫面打開就不顯示） */
+const actInstallHtml = id => isStandalone() ? '' : `<button class="btn ghost block" id="${id}" type="button" style="margin-top:14px" data-i18n="installActBtn">📲 把這個活動加到手機主畫面</button><p class="small muted center" style="margin-top:6px" data-i18n="installActHint">加到主畫面後，隨時點開就能寫信，不怕群組訊息被洗掉。</p>`;
+const bindActInstall = (id, actId, title) => { if ($(id)) $(id).onclick = () => startInstall(actId, title); };
 
 function installFlow() {
+  const actId = PARAMS.get('act'), actTitle = (PARAMS.get('t') || '').slice(0, 40);
+  if (actId) document.title = `加到主畫面「${actTitle || '流通神聖的愛'}」`; else
   document.title = '安裝「流通神聖的愛」';
   const steps = isIOS()
     ? `<ol class="install-steps"><li data-i18n="iosStep1"></li><li data-i18n="iosStep2"></li><li data-i18n="iosStep3"></li><li data-i18n="iosStep4"></li></ol>`
     : `<ol class="install-steps"><li data-i18n="androidStep1"></li><li data-i18n="androidStep2"></li><li data-i18n="androidStep3"></li></ol>`;
   view(`${topHtml()}<section class="install">
     <img class="app-icon" src="icons/icon-192.png" alt="" width="96" height="96">
-    <h1 data-i18n="brand">流通神聖的愛圖卡</h1>
-    <p class="muted" data-i18n="installIntro">把平台放到手機桌面，像 App 一樣一點就開。</p>
-    ${isStandalone() ? '<p data-i18n="alreadyInstalled">已經安裝好了，從桌面的圖示打開即可。</p>' : `
+    ${actId ? `<h1>${esc(actTitle || t('brand'))}</h1>
+    <p class="muted" data-i18n-template="installActIntro" data-name="${esc(actTitle || t('brand'))}"></p>` : `<h1 data-i18n="brand">流通神聖的愛圖卡</h1>
+    <p class="muted" data-i18n="installIntro">把平台放到手機桌面，像 App 一樣一點就開。</p>`}
+    ${isStandalone() ? `<p data-i18n="${actId ? 'actAlreadyInstalled' : 'alreadyInstalled'}"></p>` : `
       <button class="btn block gold" id="do-install" type="button" ${isIOS() ? 'hidden' : ''} data-i18n="installButton">安裝到手機桌面</button>
       ${steps}`}
     <p class="muted small" data-i18n="installLogin">第一次從桌面打開時，會請你用 LINE 帳號登入一次。</p>
-    <button class="btn ghost block" id="go-platform" type="button" style="margin-top:14px" data-i18n="openPlatform">前往平台</button>
+    <button class="btn ghost block" id="go-platform" type="button" style="margin-top:14px" data-i18n="${actId ? 'openActivity' : 'openPlatform'}">前往平台</button>
   </section>`);
   const btn = $('do-install');
   if (btn) btn.onclick = async () => {
@@ -1910,7 +1952,7 @@ function installFlow() {
     installPrompt = null;
     toast(r && r.outcome === 'accepted' ? t('installed') : translateBackendError('已取消安裝'));
   };
-  $('go-platform').onclick = () => { location.href = `${location.origin}${location.pathname}?pwa=1${DEMO ? '&demo' : ''}`; };
+  $('go-platform').onclick = () => { location.href = actId ? `${location.origin}${location.pathname}?act=${encodeURIComponent(actId)}${DEMO ? '&demo=write' : ''}` : `${location.origin}${location.pathname}?pwa=1${DEMO ? '&demo' : ''}`; };
 }
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
@@ -3155,7 +3197,8 @@ function actFlex(a) {
     body: { type: 'box', layout: 'vertical', paddingAll: '20px', contents: body },
     footer: { type: 'box', layout: 'vertical', paddingAll: '16px', paddingTop: '0px', spacing: 'xs', contents: [
       { type: 'button', style: 'primary', color: p.accent, height: 'sm', action: { type: 'uri', label: btnLabel(a), uri: actUrl(a.id) } },
-      { type: 'button', style: 'link', height: 'sm', color: p.ink, action: { type: 'uri', label: t('forwardOthers'), uri: shareUrl(a.id) } } ] },
+      { type: 'button', style: 'link', height: 'sm', color: p.ink, action: { type: 'uri', label: t('forwardOthers'), uri: shareUrl(a.id) } },
+      { type: 'button', style: 'link', height: 'sm', color: p.ink, action: { type: 'uri', label: t('installActCard'), uri: actInstallUrl(a.id, a.title) } } ] },
   } };
 }
 

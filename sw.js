@@ -1,7 +1,7 @@
 // 安裝到手機桌面用的 Service Worker。
 // 網頁本身：先用存好的版本立刻顯示，同時在背景抓最新版；有新版就通知畫面「重新整理即可更新」。
 // 字體、圖示、截圖工具：下載過就一直存著（另放一個不隨改版清掉的快取）。
-const CACHE = 'loveletter-v1.28.3';
+const CACHE = 'loveletter-v1.29.0';
 const ASSETS = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg',
   './icons/favicon-32.png', './icons/apple-touch-icon.png', './icons/maskable-512.png', './img/in-christ.svg', './img/themes/rose.svg', './img/themes/sky.svg', './img/themes/kraft.svg', './img/themes/mint.svg', './img/themes/winter.svg', './img/themes/midautumn.svg', './img/themes/duanwu.svg', './img/themes/chuxi.svg', './img/themes/winterbreak.svg', './img/themes/summer.svg', './img/themes/xmas.svg', './img/themes/newyear.svg', './img/themes/thanks.svg', './img/themes/grad.svg', './img/themes/birthday.svg', './img/themes/gospel.svg', './img/themes/love.svg', './img/themes/shepherd.svg', './img/themes/build.svg', './img/themes/farewell.svg', './img/themes/distance.svg', './img/themes/reunion.svg', './img/themes/missing.svg'];
 
@@ -22,6 +22,17 @@ const putTo = (name, key, res) => { if (res && res.ok) { const copy = res.clone(
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // LINE 登入、後端等外部請求不經過這裡
+  // 單一活動的 App 設定（加到主畫面用）：依網址參數現做，從主畫面打開直接進這個活動
+  if (/\/act\.webmanifest$/.test(url.pathname)) {
+    const base = url.origin + url.pathname.replace(/act\.webmanifest$/, ''), act = url.searchParams.get('act') || '';
+    const title = (url.searchParams.get('t') || '流通神聖的愛').slice(0, 40), start = base + '?act=' + encodeURIComponent(act) + '&pwa=1';
+    const icon = (f, sizes, purpose = 'any') => ({ src: base + 'icons/' + f, sizes, type: 'image/png', purpose });
+    const m = { id: base + '?act=' + encodeURIComponent(act), name: title, short_name: title.slice(0, 12), description: '「' + title + '」寫信入口', lang: 'zh-Hant',
+      start_url: start, scope: base, display: 'standalone', background_color: '#FAF6F0', theme_color: '#2F3343',
+      icons: [icon('icon-192.png', '192x192'), icon('icon-512.png', '512x512'), icon('maskable-512.png', '512x512', 'maskable')] };
+    e.respondWith(new Response(JSON.stringify(m), { headers: { 'Content-Type': 'application/manifest+json' } }));
+    return;
+  }
   // 字體小檔與截圖工具：下載過就一直用存好的
   if (/\/(fonts|lib)\//.test(url.pathname)) {
     e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => putTo(KEEP, e.request, res))));
