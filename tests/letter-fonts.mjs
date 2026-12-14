@@ -59,7 +59,7 @@ const head = html.slice(0, html.indexOf('</head>'));
 ok(!/WenKai|Huninn|fonts\/luoyan/.test(head), '頁首不預先載入手寫字體');
 ok(existsSync(new URL('../fonts/luoyan/slices.json', import.meta.url)) && existsSync(new URL('../fonts/naikai/slices.json', import.meta.url)), '自架字體分塊齊全');
 const gs = readFileSync(new URL('../Code.gs', import.meta.url), 'utf8');
-ok(/FONT: 13/.test(gs) && /'字型'\]/.test(gs) && /LETTER_FONTS = \['wenkai', 'luoyan', 'naikai', 'huninn'\]/.test(gs), '後端存字體（白名單）');
+ok(/FONT: 13/.test(gs) && /'字型'[,\]]/.test(gs) && /LETTER_FONTS = \['wenkai', 'luoyan', 'naikai', 'huninn'\]/.test(gs), '後端存字體（白名單）');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 ok(/fonts\|lib/.test(sw) && /loveletter-keep/.test(sw), '字體小檔下載過就存在手機裡');
 ok(errs.length === 0, '頁面沒有錯誤', errs.join(' | '));

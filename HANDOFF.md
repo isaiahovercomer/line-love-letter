@@ -23,3 +23,11 @@
 
 ## 版本號
 - 語意化版本 vX.Y.Z（`index.html` 的 `APP_VERSION`、`APP_DATE`），每頁最下面顯示「流通神聖的愛 vX.Y.Z（日期）」。改版時執行 `sh scripts/bump-version.sh`（新功能）或 `sh scripts/bump-version.sh patch`（修正），會一起更新日期與 `sw.js` 快取名稱。
+
+## 信裏的影片（v1.30.0 起）
+- 寫信人選影片 → 在手機上用 `lib/mediabunny.min.mjs`（MPL-2.0，WebCodecs）縮成 480p H.264/AAC MP4，最長 5 分鐘（約 20MB）；手機不能轉檔時，60MB 以內的 MP4 直接傳原檔。
+- 縮好先存進手機 IndexedDB（`loveletter-video`），再分段（每段 5MB）上傳到 Cloudflare R2；離開畫面會暫停，下次打開平台自動接著傳。Android Chrome 用 Background Fetch 在背景傳（由 `sw.js` 收尾）。信可以先送出，不用等影片傳完。
+- 後端 `Code.gs`：`videoTicket` 發 32 碼影片代碼（快取 6 小時）；`videoCheck`（公開）給 Cloudflare 確認代碼；信件新增「影片」欄（LT.VIDEO = 14）。
+- Cloudflare Pages Functions：`functions/api/video/[[path]].js`（start / part / complete / poster）、`functions/v/[[path]].js`（播放，支援 Range）。
+- **Cloudflare 設定**：R2 bucket（例如 `loveletter-videos`）綁定到 Pages 專案，變數名稱 `VIDEOS`（Production 與 Preview 都要）。
+- 本機測試：`npx wrangler pages dev . --port 18780 --r2 VIDEOS --binding VIDEO_DEV_ALLOW=1`，再跑 `tests/video.mjs`（需要 `VIDEO_FILE` 測試影片）。
