@@ -435,7 +435,7 @@ Object.assign(I18N.en, {'guide': 'Guide', 'myLetters': 'Letters I wrote', 'myPro
 
 Object.assign(I18N.zh, {
   processing: '處理中…', backHome: '‹ 回首頁', backWall: '‹ 回到代禱牆', backCard: '‹ 回到我的代禱卡', manage: '活動後台 ›',
-  musicHint: '🎵 點選主題，會配上相應的背景音樂', stopMusic: '停止音樂', photoAdd: '📷 附一張照片（可不附）', photoAlt: '附上的照片', photoRemove: '移除照片', photoUploading: '照片上傳中…',
+  musicHint: '🎵 點選主題，會配上相應的背景音樂', stopMusic: '停止音樂', photoAdd: '📷 附一張照片（可不附）', mediaAdd: '📷 附照片或影片（可不附）', photoAlt: '附上的照片', photoRemove: '移除照片', photoUploading: '照片上傳中…',
   saveImage: '📷 存成圖片', copyText: '複製文字', requiredRecipient: '請填寫收信人的名字', requiredMessage: '請寫下要給對方的悄悄話',
   name: '姓名', phone: '手機', nameHint: '例如：陳怡君', confirm: '確認', whyPhone: '🔒 為甚麼要填手機？', phoneExplanation: '用來核對是你本人，避免有人冒用名字寫信。手機不會顯示給收信人，也不會用來打電話或推銷；之後用這個 LINE 開啟就不用再填。',
   paperDaily: '日常', paperFestival: '節日', paperSeason: '季節', paperScene: '人生場景', paperChurch: '召會生活',
@@ -444,7 +444,7 @@ Object.assign(I18N.zh, {
 });
 Object.assign(I18N.en, {
   processing: 'Processing…', backHome: '‹ Home', backWall: '‹ Prayer wall', backCard: '‹ My prayer card', manage: 'Manage activity ›',
-  musicHint: '🎵 Choose a theme to preview its background music', stopMusic: 'Stop music', photoAdd: '📷 Add a photo (optional)', photoAlt: 'Attached photo', photoRemove: 'Remove photo', photoUploading: 'Uploading photo…',
+  musicHint: '🎵 Choose a theme to preview its background music', stopMusic: 'Stop music', photoAdd: '📷 Add a photo (optional)', mediaAdd: '📷 Add a photo or video (optional)', photoAlt: 'Attached photo', photoRemove: 'Remove photo', photoUploading: 'Uploading photo…',
   saveImage: '📷 Save as image', copyText: 'Copy text', requiredRecipient: 'Enter the recipient’s name', requiredMessage: 'Write a personal message',
   name: 'Name', phone: 'Mobile number', nameHint: 'For example: Jane Chen', confirm: 'Confirm', whyPhone: '🔒 Why provide a mobile number?', phoneExplanation: 'This verifies your identity and helps prevent someone from writing under your name. Your number is not shown to the recipient or used for calls or marketing. You only need to enter it once for this LINE account.',
   paperDaily: 'Everyday', paperFestival: 'Festivals', paperSeason: 'Seasons', paperScene: 'Life events', paperChurch: 'Church life',
@@ -1428,7 +1428,7 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.30.1';
+const APP_VERSION = '1.30.2';
 const APP_DATE = '2026/12/15';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver"><span id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</span> · <a data-i18n="overview" href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
@@ -1743,12 +1743,16 @@ function drawPhoto(keep) {
   if (PHOTO) {
     box.innerHTML = `<div class="photo photo-wrap"><img src="${esc(PHOTO)}" alt="附上的照片" data-i18n-attr="alt:photoAlt"><button class="photo-x" id="p-x" type="button" aria-label="移除照片" data-i18n-attr="aria-label:photoRemove">×</button></div>`;
     $('p-x').onclick = () => { PHOTO = ''; drawPhoto(keep); keep(); };
+  } else if (VIDEO || VIDEO_BUSY) {
+    box.innerHTML = '';   // 已經附了影片：照片和影片只能擇一
   } else {
-    box.innerHTML = `<button class="photo-pick" id="p-pick" type="button" data-i18n="photoAdd">📷 附一張照片（可不附）</button><input type="file" id="p-file" accept="image/*" hidden>`;
+    box.innerHTML = `<button class="photo-pick" id="p-pick" type="button" data-i18n="mediaAdd">📷 附照片或影片（可不附）</button><input type="file" id="p-file" accept="image/*,video/*" hidden>`;
     $('p-pick').onclick = () => { if (!UPLOADING) $('p-file').click(); };
     $('p-file').onchange = async e => {
       const f = e.target.files && e.target.files[0]; e.target.value = '';
       if (!f || UPLOADING) return;
+      // 選到影片：交給影片流程（照片格先收起來）
+      if (/^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name)) { box.innerHTML = ''; return pickVideo(f, keep); }
       UPLOADING = true;
       $('p-pick').textContent = t('photoUploading'); $('p-pick').disabled = true;
       try {
@@ -2010,13 +2014,11 @@ function drawVideo(keep) {
   if (VIDEO_BUSY) return;
   if (VIDEO) {
     box.innerHTML = `<div class="photo photo-wrap vid-wrap">${videoTag(VIDEO)}<button class="photo-x" id="vd-x" type="button" aria-label="移除影片" data-i18n-attr="aria-label:videoRemove">×</button></div><p class="v-status" id="v-status" role="status">${esc(videoStatusText(VIDEO))}</p>`;
-    $('vd-x').onclick = () => { const k = VIDEO; VIDEO = ''; if (k && VIDEO_STATE[k] && VIDEO_STATE[k].state !== 'done') { vForget(k).catch(() => {}); delete VIDEO_STATE[k]; drawVideoBar(); } drawVideo(keep); keep(); };
+    $('vd-x').onclick = () => { const k = VIDEO; VIDEO = ''; if (k && VIDEO_STATE[k] && VIDEO_STATE[k].state !== 'done') { vForget(k).catch(() => {}); delete VIDEO_STATE[k]; drawVideoBar(); } drawVideo(keep); drawPhoto(keep); keep(); };
     checkVideos(box);
     if (VIDEO_STATE[VIDEO]) setVideoState(VIDEO, {});
   } else {
-    box.innerHTML = `<button class="photo-pick" id="vd-pick" type="button" data-i18n="videoAdd">🎬 附一段影片（5 分鐘內，可不附）</button><input type="file" id="vd-file" accept="video/*" hidden>`;
-    $('vd-pick').onclick = () => $('vd-file').click();
-    $('vd-file').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) pickVideo(f, keep); };
+    box.innerHTML = '';   // 選影片的按鈕和照片同一格（drawPhoto）
   }
   applyLanguage();
 }
@@ -2050,14 +2052,14 @@ async function pickVideo(file, keep) {
     }
     VIDEO = key; VIDEO_BUSY = false;
     setVideoState(key, !VIDEO_REAL() ? { state: 'done', pct: 1 } : { state: 'upload', pct: 0 });
-    drawVideo(keep); keep();
+    drawVideo(keep); drawPhoto(keep); keep();
     if (cut) toast(t('videoCut'));
     uploadVideo(key);
   } catch (err) {
     clearInterval(tick);
     VIDEO_BUSY = false;
     toast(formatI18n('uploadFailed', { name: translateBackendError(err.message) }));
-    drawVideo(keep);
+    drawVideo(keep); drawPhoto(keep);
   } finally { if (lock) lock.release().catch(() => {}); }
 }
 

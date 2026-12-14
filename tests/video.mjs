@@ -16,13 +16,14 @@ await pg.addInitScript(() => { window.VIDEO_TEST = true; });
 await pg.route('**/*', r => r.request().url().startsWith(BASE) ? r.continue() : r.abort());
 
 await pg.goto(BASE + '?demo=write&new&noguide'); await pg.waitForTimeout(1000);
-ok(await pg.locator('#vd-pick').isVisible(), '寫信頁有「附一段影片」');
-await pg.setInputFiles('#vd-file', FILE);
+ok(await pg.locator('#p-pick').isVisible() && (await pg.getAttribute('#p-file', 'accept')).includes('video'), '照片和影片同一格');
+await pg.setInputFiles('#p-file', FILE);
 await pg.waitForSelector('#w-video video.lvid', { timeout: 120000 });
 const key = await pg.evaluate(() => VIDEO);
 ok(/^[a-f0-9]{32}$/.test(key), '縮好後拿到影片代碼', key);
 await pg.waitForFunction(() => VIDEO_STATE[VIDEO] && VIDEO_STATE[VIDEO].state === 'done', null, { timeout: 120000 });
 ok(true, '分段上傳完成');
+ok(await pg.locator('#p-pick').count() === 0, '附了影片就不再顯示選照片（擇一）');
 const size = +(await pg.evaluate(async k => (await fetch('/v/' + k + '.mp4', { method: 'HEAD' })).headers.get('content-length'), key));
 console.log('  原檔', readFileSync(FILE).length, '→ 上傳檔', size, '（' + (size < readFileSync(FILE).length ? '有縮小' : '這個瀏覽器不能轉檔，傳原檔') + '）');
 ok(size > 0, '影片已存到雲端', String(size));
@@ -31,6 +32,10 @@ const head = await pg.evaluate(async k => { const r = await fetch('/v/' + k + '.
 ok(head[0] === 206 && /bytes 0-99\//.test(head[1]), '播放網址支援邊下載邊播（Range）', head.join(' '));
 ok((await pg.evaluate(async k => (await fetch('/v/' + k + '.jpg')).status, key)) === 200, '封面已上傳');
 
+// 移除影片 → 又可以選照片或影片；再附回去送出
+await pg.click('#vd-x'); await pg.waitForTimeout(300);
+ok(await pg.locator('#p-pick').isVisible() && await pg.locator('#w-video video').count() === 0, '移除影片後回到同一格可重選');
+await pg.evaluate(k => { VIDEO = k; drawVideo(() => {}); drawPhoto(() => {}); }, key);
 // 送出：信裏記著影片代碼
 await pg.fill('#w-to', '小明'); await pg.fill('#w-text', '看看這段影片'); await pg.click('#w-send'); await pg.waitForTimeout(1500);
 const saved = await pg.evaluate(() => demo.letters[demo.letters.length - 1].video);
