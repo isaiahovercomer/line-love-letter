@@ -1,7 +1,7 @@
 // 安裝到手機桌面用的 Service Worker。
 // 網頁本身：先用存好的版本立刻顯示，同時在背景抓最新版；有新版就通知畫面「重新整理即可更新」。
 // 字體、圖示、截圖工具：下載過就一直存著（另放一個不隨改版清掉的快取）。
-const CACHE = 'loveletter-v1.29.0';
+const CACHE = 'loveletter-v1.30.0';
 const ASSETS = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg',
   './icons/favicon-32.png', './icons/apple-touch-icon.png', './icons/maskable-512.png', './img/in-christ.svg', './img/themes/rose.svg', './img/themes/sky.svg', './img/themes/kraft.svg', './img/themes/mint.svg', './img/themes/winter.svg', './img/themes/midautumn.svg', './img/themes/duanwu.svg', './img/themes/chuxi.svg', './img/themes/winterbreak.svg', './img/themes/summer.svg', './img/themes/xmas.svg', './img/themes/newyear.svg', './img/themes/thanks.svg', './img/themes/grad.svg', './img/themes/birthday.svg', './img/themes/gospel.svg', './img/themes/love.svg', './img/themes/shepherd.svg', './img/themes/build.svg', './img/themes/farewell.svg', './img/themes/distance.svg', './img/themes/reunion.svg', './img/themes/missing.svg'];
 
@@ -33,6 +33,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(new Response(JSON.stringify(m), { headers: { 'Content-Type': 'application/manifest+json' } }));
     return;
   }
+  if (/^\/(v|api)\//.test(url.pathname)) return;   // 信裏的影片與上傳：直接走網路（影片支援邊下載邊播，不放快取）
   // 字體小檔與截圖工具：下載過就一直用存好的
   if (/\/(fonts|lib)\//.test(url.pathname)) {
     e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => putTo(KEEP, e.request, res))));
@@ -72,3 +73,50 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });
+
+/* ---- 信裏的影片：Android Chrome 在背景上傳（離開畫面也會繼續），全部分段傳完由這裏收尾 ---- */
+function vdb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('loveletter-video', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('meta', { keyPath: 'key' }); r.result.createObjectStore('blob'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+function vdbDo(stores, mode, fn) {
+  return vdb().then(db => new Promise((res, rej) => {
+    const tx = db.transaction(stores, mode); let out;
+    const r = fn(tx); if (r) r.onsuccess = () => { out = r.result; };
+    tx.oncomplete = () => { db.close(); res(out); }; tx.onerror = () => { db.close(); rej(tx.error); };
+  }));
+}
+const tellClients = msg => self.clients.matchAll({ type: 'window' }).then(list => list.forEach(c => c.postMessage(msg)));
+self.addEventListener('backgroundfetchsuccess', e => {
+  const key = e.registration.id.replace(/^vid-/, '');
+  e.waitUntil((async () => {
+    try {
+      const m = await vdbDo('meta', 'readonly', tx => tx.objectStore('meta').get(key));
+      if (!m) return;
+      const parts = (m.parts || []).slice();
+      for (const rec of await e.registration.matchAll()) {
+        const res = await rec.responseReady, j = await res.json();
+        if (!j.ok) throw new Error(j.error || 'part');
+        parts.push({ partNumber: +new URL(rec.request.url).searchParams.get('n'), etag: j.etag });
+      }
+      const r = await fetch(`${self.location.origin}${self.location.pathname.replace(/sw\.js$/, '')}api/video/complete?key=${key}&uploadId=${encodeURIComponent(m.uploadId)}`,
+        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parts }) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'complete');
+      await vdbDo(['meta', 'blob'], 'readwrite', tx => { tx.objectStore('meta').delete(key); tx.objectStore('blob').delete(key + '.mp4'); tx.objectStore('blob').delete(key + '.jpg'); });
+      await e.updateUI({ title: '信裏的影片已經上傳好了' });
+      await tellClients({ type: 'videoDone', key });
+    } catch (err) {
+      await e.updateUI({ title: '影片上傳沒完成，打開平台會接著傳' }).catch(() => {});
+      await tellClients({ type: 'videoFail', key });
+    }
+  })());
+});
+self.addEventListener('backgroundfetchfail', e => {
+  const key = e.registration.id.replace(/^vid-/, '');
+  e.waitUntil(Promise.all([e.updateUI({ title: '影片上傳中斷，打開平台會接著傳' }).catch(() => {}), tellClients({ type: 'videoFail', key })]));
+});
+self.addEventListener('backgroundfetchclick', e => { e.waitUntil(self.clients.openWindow('./')); });

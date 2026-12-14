@@ -236,6 +236,20 @@
   .paper .photo img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 4px; border: 6px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.12); transform: rotate(-1.2deg); }
   .photo-pick { display: flex; align-items: center; gap: 8px; font-family: var(--sans); font-size: 15px; color: var(--p-accent); background: none; border: 1.5px dashed var(--p-accent); border-radius: 8px; padding: 0 12px; height: 40px; margin: 12px 0 12px; cursor: pointer; }
   .photo-wrap { position: relative; }
+  .paper .vid-wrap video { width: 100%; max-height: 420px; background: #111; border-radius: 4px; border: 6px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.12); display: block; }
+  .paper .vid-shot { position: relative; }
+  .paper .vid-shot img { width: 100%; border-radius: 4px; border: 6px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+  .paper .vid-shot span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; line-height: 56px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 24px; text-align: center; font-family: var(--sans); }
+  .vid-wait { font-family: var(--sans); text-align: center; line-height: 1.5; padding: 18px 12px; margin: 8px 0; border: 1.5px dashed var(--p-line); border-radius: 8px; color: var(--p-ink); font-size: 14px; }
+  .vid-wait span { font-size: 28px; }
+  .vid-wait p { margin: 4px 0; }
+  .v-status { font-family: var(--sans); font-size: 13px; line-height: 1.4; color: var(--p-accent); margin: 2px 0 10px; }
+  .vid-prog { font-family: var(--sans); line-height: 1.4; margin: 12px 0; padding: 12px; border: 1.5px dashed var(--p-accent); border-radius: 8px; }
+  .vid-prog .vp-lab { font-size: 15px; font-weight: 700; color: var(--p-accent); }
+  .vid-prog .vp-track { height: 8px; border-radius: 4px; background: var(--p-line); margin: 8px 0; overflow: hidden; }
+  .vid-prog .vp-track i { display: block; height: 100%; background: var(--p-accent); transition: width .3s; }
+  .vid-prog .vp-hint { font-size: 13px; color: var(--p-ink); margin: 0; }
+  .vup-bar { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; max-width: calc(100vw - 32px); background: var(--ink); color: #fff; font-size: 13px; line-height: 1.4; padding: 8px 14px; border-radius: 999px; box-shadow: var(--shadow); }
   .photo-x { position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 18px; cursor: pointer; line-height: 1; }
   .verse { margin: 0 0 8px; }
   .verse .v-title { font-family: var(--sans); font-size: 14px; font-weight: 700; color: var(--p-accent); height: 32px; display: flex; align-items: center; gap: 6px; }
@@ -462,6 +476,8 @@ Object.assign(I18N.zh, { registeredTotal: '共 {n} 人已登記', registeredAt: 
 Object.assign(I18N.en, { registeredTotal: '{n} people registered', registeredAt: 'Registered {name}', noRegistrations: 'No registrations yet', noPermission: 'Access denied', overviewPermission: 'Only the site administrator can view the registration overview.', outdatedBackend: 'Backend update required', loadFailed: 'Could not load', overviewUnavailable: 'The registration overview is unavailable until the backend is updated.', receivedUnavailable: 'Received letters are unavailable until the backend is updated.' });
 Object.assign(I18N.zh, { verseDisplay: '📖 我想送給你的聖經經文', verifyIdentity: '寫信前先核對身份', verifyHint: '收信的人會看到你的名字。為了確認信真的是你本人寫的、讓對方安心拆信，第一次寫信請填姓名和手機（只要填一次）。', verseCategories: '經文分類', verseGreetings: '問候', verseBlessing: '祝福', verseGospel: '福音', verseShepherd: '牧養', verseComfort: '安慰', verseSupply: '供應', verseLove: '愛', verseThanks: '感恩', verseBirthday: '生日・新年', verseGraduation: '畢業・前途', verseDistance: '思念・遠方', verseChurch: '召會生活', verseOther: '其他', writeNew: '‹ 改寫一封新的信', cancelEdit: '‹ 取消修改', resumeFor: '繼續寫給「{name}」的信', editFor: '修改寫給「{name}」的信', resumeNote: '📝 你在這個活動還有一封信沒送出，先幫你打開接著寫。改好後按「儲存並送出」，選擇要傳給哪位朋友或群組。', unsentNote: '📝 這封信還沒送出。改好後按「儲存並送出」，選擇要傳給哪位朋友或群組。' });
 Object.assign(I18N.en, { verseDisplay: '📖 A Bible verse for you', verifyIdentity: 'Verify your identity before writing', verifyHint: 'The recipient will see your name. To verify that the letter is from you, enter your name and mobile number the first time you write.', verseCategories: 'Verse categories', verseGreetings: 'Greetings', verseBlessing: 'Blessing', verseGospel: 'The gospel', verseShepherd: 'Shepherding', verseComfort: 'Comfort', verseSupply: 'Supply', verseLove: 'Love', verseThanks: 'Thanksgiving', verseBirthday: 'Birthday and New Year', verseGraduation: 'Graduation and future', verseDistance: 'Missing you and distance', verseChurch: 'The church life', verseOther: 'Other', writeNew: '‹ Write a new letter', cancelEdit: '‹ Cancel editing', resumeFor: 'Continue writing to {name}', editFor: 'Edit letter to {name}', resumeNote: '📝 You have an unsent letter in this activity. It is open for you to continue. When finished, choose Save and send, then select a friend or group.', unsentNote: '📝 This letter is unsent. When finished, choose Save and send, then select a friend or group.' });
+Object.assign(I18N.zh, { videoAdd: '🎬 附一段影片（5 分鐘內，可不附）', videoCompressing: '正在縮小影片…{n}%', videoStayHint: '縮小影片時請停在這個畫面（約 30 秒～1 分半），之後上傳就可以離開。', videoUploading: '影片上傳中 {n}%（可以先送出信，離開畫面也會接著傳）', videoUploadingBg: '影片交給手機在背景上傳，可以離開這個畫面', videoUploaded: '✓ 影片已上傳', videoPaused: '影片上傳暫停，回到平台會自動接著傳', videoBgTitle: '上傳信裏的影片', videoCut: '影片超過 5 分鐘，只保留前 5 分鐘', videoRemove: '移除影片', videoNotYet: '影片還在上傳中，等一下再打開這封信就能看', videoRecheck: '重新檢查', videoStillCompressing: '影片還在縮小，請稍等一下再送出' });
+Object.assign(I18N.en, { videoAdd: '🎬 Add a video (up to 5 minutes, optional)', videoCompressing: 'Shrinking the video… {n}%', videoStayHint: 'Stay on this screen while the video shrinks (about 30–90 seconds). You can leave during the upload.', videoUploading: 'Uploading video {n}% (you can send the letter now; the upload resumes if you leave)', videoUploadingBg: 'Your phone is uploading the video in the background. You can leave this screen.', videoUploaded: '✓ Video uploaded', videoPaused: 'Video upload paused. It resumes when you open the platform again.', videoBgTitle: 'Uploading the letter video', videoCut: 'The video is longer than 5 minutes; only the first 5 minutes are kept.', videoRemove: 'Remove video', videoNotYet: 'The video is still uploading. Open this letter again a little later.', videoRecheck: 'Check again', videoStillCompressing: 'The video is still shrinking. Please wait a moment before sending.' });
 Object.assign(I18N.zh, { installActCard: '📲 加到手機主畫面', installActBtn: '📲 把這個活動加到手機主畫面', installActHint: '加到主畫面後，隨時點開就能寫信，不怕群組訊息被洗掉。', installActIntro: '把「{name}」加到手機主畫面，之後一點就能寫信，不用再翻 LINE 群組找訊息。', openActivity: '前往寫信', actAlreadyInstalled: '已經加到主畫面了，從主畫面的圖示打開即可。' });
 Object.assign(I18N.en, { installActCard: '📲 Add to home screen', installActBtn: '📲 Add this activity to your home screen', installActHint: 'Open it any time to write, even after the group message scrolls away.', installActIntro: 'Add “{name}” to your home screen to write a letter with one tap, without searching your LINE chats.', openActivity: 'Write a letter', actAlreadyInstalled: 'Already on your home screen. Open it from the icon.' });
 Object.assign(I18N.zh, { cardBrand: '✉️ 流通神聖的愛圖卡', forwardOthers: '轉傳給其他群組或朋友', forwardLetter: '把這封給「{name}」的信轉傳出去', forwardActivity: '轉傳「{name}」的寫信入口', chooseFriends: '選擇朋友或群組', activityMissing: '找不到這個流通神聖的愛活動。', shortLetterMissing: '找不到這封信。', coverAlt: '封面圖片' });
@@ -1344,6 +1360,7 @@ function dropStaleCaches() {
 /* ================= 入口 ================= */
 let ME = null;
 async function main() {
+  if (!DEMO) setTimeout(resumeVideos, 2000);   // 上次還沒傳完的影片接著傳
   try {
     if (PARAMS.has('install')) return installFlow(); // 安裝說明頁不需要登入
     if (PARAMS.has('loggedout')) return loggedOutView(); // 登出完成頁：不要再自動登入
@@ -1406,7 +1423,7 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.29.0';
+const APP_VERSION = '1.30.0';
 const APP_DATE = '2026/12/14';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver"><span id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</span> · <a data-i18n="overview" href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
@@ -1591,6 +1608,7 @@ function writeForm(edit, presetTo, resume) {
   const paper = d.paper || ACT.paper || 'rose';
   const font = LETTER_FONTS[d.font] ? d.font : (!edit && LETTER_FONTS[lsGet('loveletter.font')] ? lsGet('loveletter.font') : 'serif');
   PHOTO = d.photo || d.image || '';
+  VIDEO = VIDEO_KEY_RE.test(d.video || '') ? d.video : '';
   const to = edit ? edit.to : presetTo !== undefined ? presetTo : PARAMS.get('to') || d.to || '';
   const now = new Date();
   const dateValue = `${now.getFullYear()}/${now.getMonth() + 1}/${now.getDate()}`;
@@ -1617,6 +1635,7 @@ function writeForm(edit, presetTo, resume) {
       <div class="dear"><span data-i18n="dear">親愛的</span><input id="w-to" maxlength="30" value="${esc(to)}" placeholder="收信人的名字" aria-label="收信人的名字" data-i18n-attr="placeholder:recipient,aria-label:recipient"><span>：</span></div>
       <textarea id="w-text" maxlength="1000" placeholder="寫下想對他說的悄悄話…" aria-label="悄悄話" data-i18n-attr="placeholder:message,aria-label:messageLabel">${esc(d.text || '')}</textarea>
       <div id="w-photo"></div>
+      <div id="w-video"></div>
       <div class="verse">
         <div class="v-title" data-i18n="verseTitle">📖 我想送給你的聖經經文（可不填）</div>
         <div class="verse-picks" id="v-picks" role="group" aria-label="備選經文" data-i18n-attr="aria-label:versePicks">${versePicks(d.vref || '')}</div>
@@ -1633,8 +1652,8 @@ function writeForm(edit, presetTo, resume) {
 
   let cur = paper, curFont = LETTER_FONTS[font] ? font : 'serif';
   const signVal = () => { const v = $('w-sign').value.trim(); return v && v !== ME.name ? v : ''; };   // 跟登記姓名一樣就不另存
-  const keep = () => { if (!edit) saveDraft(ACT.id, { to: $('w-to').value, text: $('w-text').value, paper: cur, font: curFont, photo: PHOTO, vref: $('v-ref').value, vtext: $('v-text').value, sign: $('w-sign').value }); };
-  if (edit) $('w-cancel').onclick = () => { PHOTO = ''; writeForm(); };
+  const keep = () => { if (!edit) saveDraft(ACT.id, { to: $('w-to').value, text: $('w-text').value, paper: cur, font: curFont, photo: PHOTO, video: VIDEO, vref: $('v-ref').value, vtext: $('v-text').value, sign: $('w-sign').value }); };
+  if (edit) $('w-cancel').onclick = () => { PHOTO = ''; VIDEO = ''; writeForm(); };
   // 分類分頁：一次只顯示一類；目前選的信紙所在分類有小圓點
   document.querySelectorAll('.pp-tabs [data-tab]').forEach(t => t.onclick = () => {
     document.querySelectorAll('.pp-tabs [data-tab]').forEach(x => x.setAttribute('aria-selected', x === t));
@@ -1690,19 +1709,21 @@ function writeForm(edit, presetTo, resume) {
     document.querySelectorAll('#v-picks .vg').forEach(r => r.hidden = r.dataset.vcat !== t.dataset.vtab);
   });
   drawPhoto(keep);
+  drawVideo(keep);
   $('w-send').onclick = e => busy(e.currentTarget, async rid => {
-    const letter = { to: $('w-to').value.trim(), text: $('w-text').value.trim(), paper: cur, font: curFont === 'serif' ? '' : curFont, image: PHOTO, vref: $('v-ref').value.trim(), vtext: vt.value.trim(), sign: signVal() };
+    if (VIDEO_BUSY) throw new Error(t('videoStillCompressing'));
+    const letter = { to: $('w-to').value.trim(), text: $('w-text').value.trim(), paper: cur, font: curFont === 'serif' ? '' : curFont, image: PHOTO, video: VIDEO, vref: $('v-ref').value.trim(), vtext: vt.value.trim(), sign: signVal() };
     if (!letter.to) { $('w-to').focus(); throw new Error(t('requiredRecipient')); }
     if (!letter.text) { ta.focus(); throw new Error(t('requiredMessage')); }
     if (edit) {
       const r = await api('updateLetter', { letterId: edit.id, letter, rid });
-      PHOTO = '';
+      PHOTO = ''; VIDEO = '';
       if (unsent) { LETTER = r.letter; MINE = null; return sentView(await sendLetter(LETTER)); }
       if (r.letter.changedTo) { toast('已儲存修改，還是同一封信。已送出的信封仍是原本的名字，對方一樣能拆開'); return writeForm(); }
       toast('已儲存修改'); return writeForm();
     }
     const r = await api('writeLetter', { actId: ACT.id, letter, rid });
-    clearDraft(ACT.id); PHOTO = '';
+    clearDraft(ACT.id); PHOTO = ''; VIDEO = '';
     LETTER = r.letter;
     const ok = await sendLetter(LETTER);
     sentView(ok);
@@ -1750,6 +1771,278 @@ function shrinkImage(file, maxW, quality) {
     };
     img.onerror = () => reject(new Error('無法讀取這張照片'));
     img.src = URL.createObjectURL(file);
+  });
+}
+
+/* ================= 信裏的影片（5 分鐘內） =================
+ * 1) 選影片後在手機上縮成 480p MP4（5 分鐘約 20MB），只有這一步要停在畫面上（約 30 秒～1 分半，期間螢幕不會自動關）
+ * 2) 縮好就存進手機（IndexedDB），分段上傳到 Cloudflare R2；寫信、送出都不用等它傳完
+ * 3) 離開畫面就暫停，下次打開平台會從斷掉的地方接著傳；Android Chrome 交給手機在背景傳（通知列看得到進度）
+ * 4) 收信人先看到封面＋▶，按了才邊下載邊播；還沒傳完會顯示「影片上傳中」 */
+const VIDEO_MAX_SEC = 300, VIDEO_PART = 5 * 1024 * 1024, VIDEO_RAW_MAX = 60 * 1024 * 1024;
+const VIDEO_KEY_RE = /^[a-f0-9]{32}$/;
+const videoSrc = (key, ext = 'mp4') => VIDEO_LOCAL[key] && ext === 'mp4' ? VIDEO_LOCAL[key].mp4 : VIDEO_LOCAL[key] && ext === 'jpg' ? VIDEO_LOCAL[key].jpg : `${location.origin}/v/${key}.${ext}`;
+const VIDEO_LOCAL = {};    // 這支手機上還留著的影片（預覽／還沒傳完）：代碼 → { mp4, jpg } 本機網址
+const VIDEO_STATE = {};    // 代碼 → { pct, state: 'compress' | 'upload' | 'done' | 'error' }
+let VIDEO = '', VIDEO_BUSY = false;
+const VIDEO_REAL = () => !DEMO || !!window.VIDEO_TEST;   // 預覽模式不上傳（測試時可打開）
+
+/* ---- 手機裡的暫存（IndexedDB）：meta 存進度，blob 存檔案 ---- */
+function vdb() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('loveletter-video', 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore('meta', { keyPath: 'key' }); r.result.createObjectStore('blob'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function vdbDo(stores, mode, fn) {
+  const db = await vdb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(stores, mode); let out;
+    const r = fn(tx); if (r) r.onsuccess = () => { out = r.result; };
+    tx.oncomplete = () => { db.close(); res(out); }; tx.onerror = () => { db.close(); rej(tx.error); };
+  });
+}
+const vMetaGet = key => vdbDo('meta', 'readonly', tx => tx.objectStore('meta').get(key));
+const vMetaPut = m => vdbDo('meta', 'readwrite', tx => tx.objectStore('meta').put(m));
+const vMetaAll = () => vdbDo('meta', 'readonly', tx => tx.objectStore('meta').getAll());
+const vBlobGet = name => vdbDo('blob', 'readonly', tx => tx.objectStore('blob').get(name));
+const vBlobPut = (name, b) => vdbDo('blob', 'readwrite', tx => tx.objectStore('blob').put(b, name));
+const vForget = key => vdbDo(['meta', 'blob'], 'readwrite', tx => { tx.objectStore('meta').delete(key); tx.objectStore('blob').delete(key + '.mp4'); tx.objectStore('blob').delete(key + '.jpg'); });
+
+/* ---- 縮小影片 ---- */
+let MB_LIB = null;
+const loadMediabunny = () => MB_LIB || (MB_LIB = import('./lib/mediabunny.min.mjs'));
+async function videoDuration(file) {
+  return new Promise(res => {
+    const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+    const done = d => { URL.revokeObjectURL(v.src); res(d); };
+    v.onloadedmetadata = () => done(isFinite(v.duration) ? v.duration : 0); v.onerror = () => done(0);
+    v.src = URL.createObjectURL(file);
+  });
+}
+async function compressVideo(file, onProgress) {
+  let M;
+  try { M = await loadMediabunny(); } catch (e) { M = null; }
+  if (M && window.VideoEncoder) {
+    try {
+      const input = new M.Input({ source: new M.BlobSource(file), formats: M.ALL_FORMATS });
+      const dur = await input.computeDuration();
+      const vt = await input.getPrimaryVideoTrack();
+      if (!vt) throw new Error('這個檔案沒有影片畫面');
+      const short = Math.min(vt.displayWidth, vt.displayHeight), size = short > 480 ? (vt.displayWidth <= vt.displayHeight ? { width: 480 } : { height: 480 }) : {};
+      const trim = dur > VIDEO_MAX_SEC ? { start: 0, end: VIDEO_MAX_SEC } : undefined;
+      const tryConv = async audio => {
+        const output = new M.Output({ format: new M.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new M.BufferTarget() });
+        const conv = await M.Conversion.init({ input, output, trim, showWarnings: false,
+          video: { ...size, codec: 'avc', bitrate: 700000, frameRate: 30, keyFrameInterval: 2 }, audio });
+        return { conv, output };
+      };
+      let { conv, output } = await tryConv({ codec: 'aac', bitrate: 64000 });
+      if (conv.isValid && conv.discardedTracks.some(d => d.track.type === 'audio')) ({ conv, output } = await tryConv({}));   // 這支手機不能轉聲音：聲音照原檔
+      if (conv.isValid && !conv.discardedTracks.some(d => d.track.type === 'video')) {
+        conv.onProgress = p => onProgress(p);
+        await conv.execute();
+        return { blob: new Blob([output.target.buffer], { type: 'video/mp4' }), cut: !!trim };
+      }
+    } catch (e) { if (/沒有影片畫面/.test(e.message)) throw e; }
+  }
+  // 這支手機不能縮小影片：不太大的 MP4 直接傳原檔
+  const dur = await videoDuration(file);
+  if (dur > VIDEO_MAX_SEC + 1) throw new Error('這支手機無法縮小影片，請先在相簿把影片剪到 5 分鐘以內');
+  if (file.size > VIDEO_RAW_MAX || !/mp4|quicktime|mov/i.test(file.type || file.name)) throw new Error('這支手機無法縮小影片，請先在相簿把影片剪短一點（60MB 以內）');
+  onProgress(1);
+  return { blob: file, cut: false };
+}
+/** 封面：影片第 0.5 秒的畫面，寬 640 以內的 JPEG */
+function videoPoster(blob) {
+  return new Promise(res => {
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto';
+    const url = URL.createObjectURL(blob);
+    const fin = b => { URL.revokeObjectURL(url); res(b); };
+    v.onloadeddata = () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); };
+    v.onseeked = () => {
+      try {
+        const s = Math.min(1, 640 / (v.videoWidth || 640)), c = document.createElement('canvas');
+        c.width = Math.round((v.videoWidth || 640) * s); c.height = Math.round((v.videoHeight || 360) * s);
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        c.toBlob(b => fin(b), 'image/jpeg', 0.8);
+      } catch (e) { fin(null); }
+    };
+    v.onerror = () => fin(null);
+    setTimeout(() => fin(null), 15000);
+    v.src = url;
+  });
+}
+
+/* ---- 上傳（可接續） ---- */
+const videoApi = (p, q) => `${location.origin}/api/video/${p}?${new URLSearchParams(q)}`;
+const vjson = async r => { let j = {}; try { j = await r.json(); } catch (e) {} if (!r.ok && !j.error) j.error = 'HTTP ' + r.status; return { status: r.status, ...j }; };
+function setVideoState(key, st) {
+  VIDEO_STATE[key] = { ...(VIDEO_STATE[key] || {}), ...st };
+  drawVideoBar();
+  const s = document.getElementById('v-status'); if (s && VIDEO === key) s.textContent = videoStatusText(key);
+}
+function videoStatusText(key) {
+  const st = VIDEO_STATE[key]; if (!st) return '';
+  if (st.state === 'compress') return formatI18n('videoCompressing', { n: Math.round((st.pct || 0) * 100) });
+  if (st.state === 'upload') return formatI18n('videoUploading', { n: Math.round((st.pct || 0) * 100) });
+  if (st.state === 'bg') return t('videoUploadingBg');
+  if (st.state === 'done') return t('videoUploaded');
+  if (st.state === 'error') return t('videoPaused');
+  return '';
+}
+function drawVideoBar() {
+  let bar = document.getElementById('vup-bar');
+  const live = Object.entries(VIDEO_STATE).filter(([, s]) => ['upload', 'bg', 'error', 'done'].includes(s.state));
+  if (!live.length || VIEW === 'write' && document.getElementById('v-status')) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'vup-bar'; bar.className = 'vup-bar no-shot'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+  bar.textContent = '🎬 ' + videoStatusText(live[0][0]);
+}
+const VIDEO_RUNNING = {};
+async function uploadVideo(key) {
+  if (!VIDEO_REAL() || VIDEO_RUNNING[key]) return VIDEO_RUNNING[key];
+  return (VIDEO_RUNNING[key] = (async () => {
+    try {
+      let m = await vMetaGet(key);
+      if (!m) return;
+      const mp4 = await vBlobGet(key + '.mp4'); if (!mp4) { await vForget(key); return; }
+      setVideoState(key, { state: 'upload', pct: (m.parts || []).length * VIDEO_PART / mp4.size });
+      if (!m.posterDone) {
+        const jpg = await vBlobGet(key + '.jpg');
+        if (jpg) { const r = await vjson(await fetch(videoApi('poster', { key }), { method: 'PUT', body: jpg })); if (!r.ok) throw new Error(r.error); }
+        m.posterDone = true; await vMetaPut(m);
+      }
+      if (!m.uploadId) {
+        const r = await vjson(await fetch(videoApi('start', { key }), { method: 'POST' }));
+        if (r.done) { await vForget(key); setVideoState(key, { state: 'done', pct: 1 }); return; }
+        if (!r.ok) throw new Error(r.error);
+        m.uploadId = r.uploadId; m.parts = []; await vMetaPut(m);
+      }
+      const n = Math.ceil(mp4.size / VIDEO_PART);
+      if (m.parts.length < n && await videoBackgroundFetch(key, m, mp4, n)) return;
+      for (let i = m.parts.length; i < n; i++) {
+        const r = await vjson(await fetch(videoApi('part', { key, uploadId: m.uploadId, n: i + 1 }), { method: 'PUT', body: mp4.slice(i * VIDEO_PART, (i + 1) * VIDEO_PART) }));
+        if (r.status === 410) { m.uploadId = ''; m.parts = []; await vMetaPut(m); throw new Error('UPLOAD_GONE'); }
+        if (!r.ok) throw new Error(r.error);
+        m.parts.push({ partNumber: i + 1, etag: r.etag }); await vMetaPut(m);
+        setVideoState(key, { state: 'upload', pct: Math.min(1, (i + 1) * VIDEO_PART / mp4.size) });
+      }
+      const r = await vjson(await fetch(videoApi('complete', { key, uploadId: m.uploadId }), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parts: m.parts }) }));
+      if (r.status === 410) { m.uploadId = ''; m.parts = []; await vMetaPut(m); throw new Error('UPLOAD_GONE'); }
+      if (!r.ok) throw new Error(r.error);
+      await vForget(key);
+      setVideoState(key, { state: 'done', pct: 1 });
+      setTimeout(() => { if (VIDEO_STATE[key] && VIDEO_STATE[key].state === 'done') { delete VIDEO_STATE[key]; drawVideoBar(); } }, 4000);
+    } catch (e) {
+      setVideoState(key, { state: 'error' });
+    } finally { delete VIDEO_RUNNING[key]; }
+  })());
+}
+/** Android Chrome：剩下的分段交給手機在背景傳（關掉畫面也會繼續），傳完由 Service Worker 收尾 */
+async function videoBackgroundFetch(key, m, mp4, n) {
+  try {
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller || (window.liff && liff.isInClient && liff.isInClient())) return false;
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 3000))]);
+    if (!reg) return false;
+    if (!reg.backgroundFetch) return false;
+    const old = await reg.backgroundFetch.get('vid-' + key);
+    if (old) { watchBgFetch(key, old, mp4.size); return true; }
+    const reqs = [];
+    for (let i = m.parts.length; i < n; i++) reqs.push(new Request(videoApi('part', { key, uploadId: m.uploadId, n: i + 1 }), { method: 'PUT', body: mp4.slice(i * VIDEO_PART, (i + 1) * VIDEO_PART) }));
+    const left = mp4.size - m.parts.length * VIDEO_PART;
+    const bf = await reg.backgroundFetch.fetch('vid-' + key, reqs, { title: t('videoBgTitle'), uploadTotal: left, icons: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }] });
+    watchBgFetch(key, bf, mp4.size);
+    return true;
+  } catch (e) { return false; }
+}
+function watchBgFetch(key, bf, total) {
+  setVideoState(key, { state: 'bg' });
+  bf.addEventListener('progress', () => {
+    if (bf.result === 'failure') { setVideoState(key, { state: 'error' }); return; }
+    if (bf.result === 'success') return;
+    setVideoState(key, { state: 'upload', pct: Math.min(0.99, bf.uploaded / Math.max(1, bf.uploadTotal)) });
+  });
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  if (e.data && e.data.type === 'videoDone') { setVideoState(e.data.key, { state: 'done', pct: 1 }); }
+  if (e.data && e.data.type === 'videoFail') { setVideoState(e.data.key, { state: 'error' }); uploadVideo(e.data.key); }
+});
+/** 打開平台、回到畫面、重新連上網路時：還沒傳完的影片接著傳 */
+async function resumeVideos() {
+  if (!VIDEO_REAL() || !window.indexedDB) return;
+  try { (await vMetaAll()).forEach(m => uploadVideo(m.key)); } catch (e) {}
+}
+addEventListener('online', resumeVideos);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resumeVideos(); });
+
+/* ---- 寫信頁：附影片 ---- */
+function drawVideo(keep) {
+  const box = $('w-video'); if (!box) return;
+  if (VIDEO_BUSY) return;
+  if (VIDEO) {
+    box.innerHTML = `<div class="photo photo-wrap vid-wrap">${videoTag(VIDEO)}<button class="photo-x" id="vd-x" type="button" aria-label="移除影片" data-i18n-attr="aria-label:videoRemove">×</button></div><p class="v-status" id="v-status" role="status">${esc(videoStatusText(VIDEO))}</p>`;
+    $('vd-x').onclick = () => { const k = VIDEO; VIDEO = ''; if (k && VIDEO_STATE[k] && VIDEO_STATE[k].state !== 'done') { vForget(k).catch(() => {}); delete VIDEO_STATE[k]; drawVideoBar(); } drawVideo(keep); keep(); };
+    checkVideos(box);
+  } else {
+    box.innerHTML = `<button class="photo-pick" id="vd-pick" type="button" data-i18n="videoAdd">🎬 附一段影片（5 分鐘內，可不附）</button><input type="file" id="vd-file" accept="video/*" hidden>`;
+    $('vd-pick').onclick = () => $('vd-file').click();
+    $('vd-file').onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) pickVideo(f, keep); };
+  }
+  applyLanguage();
+}
+async function pickVideo(file, keep) {
+  const box = $('w-video');
+  VIDEO_BUSY = true;
+  let lock = null;
+  try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  const show = pct => { if (box) box.innerHTML = `<div class="vid-prog" role="status"><div class="vp-lab">${esc(formatI18n('videoCompressing', { n: Math.round(pct * 100) }))}</div><div class="vp-track"><i style="width:${Math.round(pct * 100)}%"></i></div><p class="vp-hint" data-i18n="videoStayHint">縮小影片時請停在這個畫面（約 30 秒～1 分半），之後上傳就可以離開。</p></div>`; applyLanguage(); };
+  show(0);
+  try {
+    const { blob, cut } = await compressVideo(file, show);
+    const poster = await videoPoster(blob);
+    const key = DEMO ? Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('') : (await api('videoTicket', {})).key;
+    VIDEO_LOCAL[key] = { mp4: URL.createObjectURL(blob), jpg: poster ? URL.createObjectURL(poster) : '' };
+    if (VIDEO_REAL()) {
+      await vBlobPut(key + '.mp4', blob);
+      if (poster) await vBlobPut(key + '.jpg', poster);
+      await vMetaPut({ key, size: blob.size, parts: [], uploadId: '', posterDone: !poster, created: Date.now() });
+    }
+    VIDEO = key; VIDEO_BUSY = false;
+    setVideoState(key, !VIDEO_REAL() ? { state: 'done', pct: 1 } : { state: 'upload', pct: 0 });
+    drawVideo(keep); keep();
+    if (cut) toast(t('videoCut'));
+    uploadVideo(key);
+  } catch (err) {
+    VIDEO_BUSY = false;
+    toast(formatI18n('uploadFailed', { name: translateBackendError(err.message) }));
+    drawVideo(keep);
+  } finally { if (lock) lock.release().catch(() => {}); }
+}
+
+/* ---- 顯示：封面＋▶，按了才邊下載邊播 ---- */
+// 畫面上一出現影片（收信頁、我寫過的信展開…）就檢查它傳完了沒
+if (window.MutationObserver) new MutationObserver(() => { if (document.querySelector('video.lvid[data-video]:not([data-checked])')) checkVideos(); }).observe(document.documentElement, { childList: true, subtree: true });
+const videoTag = key => `<video class="lvid" data-video="${esc(key)}" controls playsinline preload="none" poster="${esc(videoSrc(key, 'jpg'))}" src="${esc(videoSrc(key))}"></video>`;
+const videoHtml = key => VIDEO_KEY_RE.test(key || '') ? `<div class="photo vid-wrap">${videoTag(key)}</div>` : '';
+/** 截圖用：只放封面和 ▶ */
+const videoShotHtml = key => VIDEO_KEY_RE.test(key || '') ? `<div class="photo vid-shot"><img src="${esc(videoSrc(key, 'jpg'))}" alt=""><span aria-hidden="true">▶</span></div>` : '';
+/** 還沒傳完的影片：換成「影片上傳中」，可以重新檢查 */
+function checkVideos(root = document) {
+  root.querySelectorAll('video.lvid[data-video]:not([data-checked])').forEach(async v => {
+    const key = v.dataset.video; v.dataset.checked = '1';
+    if (VIDEO_LOCAL[key] || !VIDEO_REAL()) return;
+    try {
+      const r = await fetch(videoSrc(key), { method: 'HEAD', cache: 'no-store' });
+      if (r.ok) return;
+    } catch (e) { return; }
+    const wrap = v.closest('.vid-wrap') || v.parentNode;
+    if (!wrap || !v.isConnected) return;
+    const ph = document.createElement('div');
+    ph.className = 'vid-wait';
+    ph.innerHTML = `<span>🎬</span><p>${esc(t('videoNotYet'))}</p><button class="link" type="button">${esc(t('videoRecheck'))}</button>`;
+    v.replaceWith(ph);
+    ph.querySelector('button').onclick = () => { ph.replaceWith(Object.assign(document.createElement('div'), { innerHTML: videoTag(key) }).firstChild); checkVideos(wrap); };
   });
 }
 
@@ -1873,7 +2166,7 @@ function drawLetter(r) {
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
       <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
-      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}
+      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}${videoHtml(l.video)}
       ${verseShow(l)}
       <div class="sign">— ${esc(l.sign || l.from)}</div>
       <div class="date" data-display-date="${esc(l.time)}">${esc(sigDate(l.time))}</div>
@@ -2312,7 +2605,7 @@ function drawDetail() {
             ${l.openedAt ? '<span class="chip paired" data-i18n="circulated">神聖的愛流通成功</span>' : l.sent ? '<span class="chip pending" data-i18n="notOpened">未收信</span>' : '<span class="chip" data-i18n="unsentShort">未送出</span>'}
           </button>
           ${!SELECT_MODE && OPENED_ROW === l.id ? `<div class="body">${full ? `<div class="paper mini" id="dp-${esc(l.id)}" style="${paperVars(l.paper, l.font)}"><div class="text">${esc(l.text)}</div>
-            ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="附上的照片" data-i18n-attr="alt:photoAlt" style="max-height:220px"></div>` : ''}${verseShow(l)}</div>` : ''}
+            ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="附上的照片" data-i18n-attr="alt:photoAlt" style="max-height:220px"></div>` : ''}${videoHtml(l.video)}${verseShow(l)}</div>` : ''}
             <div class="btn-row" style="margin:8px 0 0">${full ? `<button class="btn ghost" type="button" data-shot="dp-${esc(l.id)}" data-name="${esc(shotName(l.to, l.time))}" style="min-height:44px" data-i18n="saveImage">📷 存成圖片</button>` : ''}<button class="btn danger" type="button" data-ldel="${esc(l.id)}" style="min-height:44px" data-i18n="deleteLetter">刪除這封信</button></div></div>` : ''}
         </div>`).join('') : `<div class="empty small" data-i18n="${list.length ? 'emptyFilter' : 'emptyActivity'}"></div>`}
     </div>
@@ -2718,7 +3011,7 @@ async function paperBlob(el, fontCss = '') {
 function writePreviewPaper() {
   const paper = (document.querySelector('[data-paper][aria-pressed=true]') || {}).dataset?.paper || (ACT && ACT.paper) || 'rose';
   const v = id => ($(id) && $(id).value || '').trim();
-  const l = { to: v('w-to') || '　', text: v('w-text'), vref: v('v-ref'), vtext: v('v-text'), sign: v('w-sign') || (ME && ME.name) || '', image: PHOTO,
+  const l = { to: v('w-to') || '　', text: v('w-text'), vref: v('v-ref'), vtext: v('v-text'), sign: v('w-sign') || (ME && ME.name) || '', image: PHOTO, video: VIDEO,
     font: (document.querySelector('[data-font][aria-pressed=true]') || {}).dataset?.font || '' };
   const src = $('paper');
   const box = document.createElement('div');
@@ -2728,7 +3021,7 @@ function writePreviewPaper() {
       <div class="actname">${esc(ACT ? actLabel(ACT.id, ACT.title) : '')}</div>
       <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
-      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt=""></div>` : ''}
+      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt=""></div>` : ''}${videoShotHtml(l.video)}
       ${verseShow(l)}
       <div class="sign">— ${esc(l.sign)}</div>
       <div class="date">${esc(sigDate(new Date()))}</div>
@@ -2746,6 +3039,8 @@ function stageClone(el) {
   const c = el.cloneNode(true);
   c.removeAttribute('id'); c.classList.remove('fade-up');
   c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+  c.querySelectorAll('.vid-wrap').forEach(w => { const v = w.querySelector('video[data-video]'); w.outerHTML = v ? videoShotHtml(v.dataset.video) : ''; });
+  c.querySelectorAll('.vid-wait').forEach(w => w.remove());
   box.appendChild(c);
   document.body.appendChild(box);
   return box;
@@ -2926,7 +3221,7 @@ function showReceived(id) {
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
       <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
-      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}
+      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}${videoHtml(l.video)}
       ${verseShow(l)}
       <div class="sign">— ${esc(l.sign || l.from)}</div>
       <div class="date" data-display-date="${esc(l.time)}">${esc(sigDate(l.time))}</div>
@@ -2950,7 +3245,7 @@ function showMyLetter(id) {
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
       <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
-      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}
+      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}${videoHtml(l.video)}
       ${verseShow(l)}
       <div class="sign">— ${esc(l.sign || l.from || who)}</div>
       <div class="date" data-display-date="${esc(l.time)}">${esc(sigDate(l.time))}</div>
