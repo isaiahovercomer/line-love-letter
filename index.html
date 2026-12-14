@@ -248,6 +248,9 @@
   .vid-prog .vp-lab { font-size: 15px; font-weight: 700; color: var(--p-accent); }
   .vid-prog .vp-track { height: 8px; border-radius: 4px; background: var(--p-line); margin: 8px 0; overflow: hidden; }
   .vid-prog .vp-track i { display: block; height: 100%; background: var(--p-accent); transition: width .3s; }
+  .vid-prog .vp-eta { font-size: 13px; color: var(--p-ink); margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+  .v-status .vp-track { display: block; height: 6px; border-radius: 3px; background: var(--p-line); margin: 6px 0 0; overflow: hidden; }
+  .v-status .vp-track i { display: block; height: 100%; background: var(--p-accent); transition: width .3s; }
   .vid-prog .vp-hint { font-size: 13px; color: var(--p-ink); margin: 0; }
   .vup-bar { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 50; max-width: calc(100vw - 32px); background: var(--ink); color: #fff; font-size: 13px; line-height: 1.4; padding: 8px 14px; border-radius: 999px; box-shadow: var(--shadow); }
   .photo-x { position: absolute; top: 4px; right: 4px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 18px; cursor: pointer; line-height: 1; }
@@ -476,8 +479,10 @@ Object.assign(I18N.zh, { registeredTotal: '共 {n} 人已登記', registeredAt: 
 Object.assign(I18N.en, { registeredTotal: '{n} people registered', registeredAt: 'Registered {name}', noRegistrations: 'No registrations yet', noPermission: 'Access denied', overviewPermission: 'Only the site administrator can view the registration overview.', outdatedBackend: 'Backend update required', loadFailed: 'Could not load', overviewUnavailable: 'The registration overview is unavailable until the backend is updated.', receivedUnavailable: 'Received letters are unavailable until the backend is updated.' });
 Object.assign(I18N.zh, { verseDisplay: '📖 我想送給你的聖經經文', verifyIdentity: '寫信前先核對身份', verifyHint: '收信的人會看到你的名字。為了確認信真的是你本人寫的、讓對方安心拆信，第一次寫信請填姓名和手機（只要填一次）。', verseCategories: '經文分類', verseGreetings: '問候', verseBlessing: '祝福', verseGospel: '福音', verseShepherd: '牧養', verseComfort: '安慰', verseSupply: '供應', verseLove: '愛', verseThanks: '感恩', verseBirthday: '生日・新年', verseGraduation: '畢業・前途', verseDistance: '思念・遠方', verseChurch: '召會生活', verseOther: '其他', writeNew: '‹ 改寫一封新的信', cancelEdit: '‹ 取消修改', resumeFor: '繼續寫給「{name}」的信', editFor: '修改寫給「{name}」的信', resumeNote: '📝 你在這個活動還有一封信沒送出，先幫你打開接著寫。改好後按「儲存並送出」，選擇要傳給哪位朋友或群組。', unsentNote: '📝 這封信還沒送出。改好後按「儲存並送出」，選擇要傳給哪位朋友或群組。' });
 Object.assign(I18N.en, { verseDisplay: '📖 A Bible verse for you', verifyIdentity: 'Verify your identity before writing', verifyHint: 'The recipient will see your name. To verify that the letter is from you, enter your name and mobile number the first time you write.', verseCategories: 'Verse categories', verseGreetings: 'Greetings', verseBlessing: 'Blessing', verseGospel: 'The gospel', verseShepherd: 'Shepherding', verseComfort: 'Comfort', verseSupply: 'Supply', verseLove: 'Love', verseThanks: 'Thanksgiving', verseBirthday: 'Birthday and New Year', verseGraduation: 'Graduation and future', verseDistance: 'Missing you and distance', verseChurch: 'The church life', verseOther: 'Other', writeNew: '‹ Write a new letter', cancelEdit: '‹ Cancel editing', resumeFor: 'Continue writing to {name}', editFor: 'Edit letter to {name}', resumeNote: '📝 You have an unsent letter in this activity. It is open for you to continue. When finished, choose Save and send, then select a friend or group.', unsentNote: '📝 This letter is unsent. When finished, choose Save and send, then select a friend or group.' });
-Object.assign(I18N.zh, { videoAdd: '🎬 附一段影片（5 分鐘內，可不附）', videoCompressing: '正在縮小影片…{n}%', videoStayHint: '縮小影片時請停在這個畫面（約 30 秒～1 分半），之後上傳就可以離開。', videoUploading: '影片上傳中 {n}%（可以先送出信，離開畫面也會接著傳）', videoUploadingBg: '影片交給手機在背景上傳，可以離開這個畫面', videoUploaded: '✓ 影片已上傳', videoPaused: '影片上傳暫停，回到平台會自動接著傳', videoBgTitle: '上傳信裏的影片', videoCut: '影片超過 5 分鐘，只保留前 5 分鐘', videoRemove: '移除影片', videoNotYet: '影片還在上傳中，等一下再打開這封信就能看', videoRecheck: '重新檢查', videoStillCompressing: '影片還在縮小，請稍等一下再送出' });
-Object.assign(I18N.en, { videoAdd: '🎬 Add a video (up to 5 minutes, optional)', videoCompressing: 'Shrinking the video… {n}%', videoStayHint: 'Stay on this screen while the video shrinks (about 30–90 seconds). You can leave during the upload.', videoUploading: 'Uploading video {n}% (you can send the letter now; the upload resumes if you leave)', videoUploadingBg: 'Your phone is uploading the video in the background. You can leave this screen.', videoUploaded: '✓ Video uploaded', videoPaused: 'Video upload paused. It resumes when you open the platform again.', videoBgTitle: 'Uploading the letter video', videoCut: 'The video is longer than 5 minutes; only the first 5 minutes are kept.', videoRemove: 'Remove video', videoNotYet: 'The video is still uploading. Open this letter again a little later.', videoRecheck: 'Check again', videoStillCompressing: 'The video is still shrinking. Please wait a moment before sending.' });
+Object.assign(I18N.zh, { videoPreparing: '正在讀取影片…', videoFinishing: '快好了，正在存好影片…', videoEtaWait: '估算剩餘時間中…', videoEtaSec: '約剩 {n} 秒', videoEtaMin: '約剩 {n} 分 {count} 秒', videoElapsedSec: '已經過 {n} 秒', videoElapsedMin: '已經過 {n} 分 {count} 秒' });
+Object.assign(I18N.en, { videoPreparing: 'Reading the video…', videoFinishing: 'Almost done, saving the video…', videoEtaWait: 'Estimating time left…', videoEtaSec: 'About {n} s left', videoEtaMin: 'About {n} min {count} s left', videoElapsedSec: '{n} s elapsed', videoElapsedMin: '{n} min {count} s elapsed' });
+Object.assign(I18N.zh, { videoAdd: '🎬 附一段影片（5 分鐘內，可不附）', videoCompressing: '正在縮小影片…{n}%', videoStayHint: '縮小影片時請停在這個畫面，之後上傳就可以離開。', videoUploading: '影片上傳中 {n}%（可以先送出信，離開畫面也會接著傳）', videoUploadingBg: '影片交給手機在背景上傳，可以離開這個畫面', videoUploaded: '✓ 影片已上傳', videoPaused: '影片上傳暫停，回到平台會自動接著傳', videoBgTitle: '上傳信裏的影片', videoCut: '影片超過 5 分鐘，只保留前 5 分鐘', videoRemove: '移除影片', videoNotYet: '影片還在上傳中，等一下再打開這封信就能看', videoRecheck: '重新檢查', videoStillCompressing: '影片還在縮小，請稍等一下再送出' });
+Object.assign(I18N.en, { videoAdd: '🎬 Add a video (up to 5 minutes, optional)', videoCompressing: 'Shrinking the video… {n}%', videoStayHint: 'Stay on this screen while the video shrinks. You can leave during the upload.', videoUploading: 'Uploading video {n}% (you can send the letter now; the upload resumes if you leave)', videoUploadingBg: 'Your phone is uploading the video in the background. You can leave this screen.', videoUploaded: '✓ Video uploaded', videoPaused: 'Video upload paused. It resumes when you open the platform again.', videoBgTitle: 'Uploading the letter video', videoCut: 'The video is longer than 5 minutes; only the first 5 minutes are kept.', videoRemove: 'Remove video', videoNotYet: 'The video is still uploading. Open this letter again a little later.', videoRecheck: 'Check again', videoStillCompressing: 'The video is still shrinking. Please wait a moment before sending.' });
 Object.assign(I18N.zh, { installActCard: '📲 加到手機主畫面', installActBtn: '📲 把這個活動加到手機主畫面', installActHint: '加到主畫面後，隨時點開就能寫信，不怕群組訊息被洗掉。', installActIntro: '把「{name}」加到手機主畫面，之後一點就能寫信，不用再翻 LINE 群組找訊息。', openActivity: '前往寫信', actAlreadyInstalled: '已經加到主畫面了，從主畫面的圖示打開即可。' });
 Object.assign(I18N.en, { installActCard: '📲 Add to home screen', installActBtn: '📲 Add this activity to your home screen', installActHint: 'Open it any time to write, even after the group message scrolls away.', installActIntro: 'Add “{name}” to your home screen to write a letter with one tap, without searching your LINE chats.', openActivity: 'Write a letter', actAlreadyInstalled: 'Already on your home screen. Open it from the icon.' });
 Object.assign(I18N.zh, { cardBrand: '✉️ 流通神聖的愛圖卡', forwardOthers: '轉傳給其他群組或朋友', forwardLetter: '把這封給「{name}」的信轉傳出去', forwardActivity: '轉傳「{name}」的寫信入口', chooseFriends: '選擇朋友或群組', activityMissing: '找不到這個流通神聖的愛活動。', shortLetterMissing: '找不到這封信。', coverAlt: '封面圖片' });
@@ -1423,8 +1428,8 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.30.0';
-const APP_DATE = '2026/12/14';
+const APP_VERSION = '1.30.1';
+const APP_DATE = '2026/12/15';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver"><span id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</span> · <a data-i18n="overview" href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
 function confirmLogout(btn) { armThen(btn, '確定登出？', () => logout()); }
@@ -1785,6 +1790,13 @@ const videoSrc = (key, ext = 'mp4') => VIDEO_LOCAL[key] && ext === 'mp4' ? VIDEO
 const VIDEO_LOCAL = {};    // 這支手機上還留著的影片（預覽／還沒傳完）：代碼 → { mp4, jpg } 本機網址
 const VIDEO_STATE = {};    // 代碼 → { pct, state: 'compress' | 'upload' | 'done' | 'error' }
 let VIDEO = '', VIDEO_BUSY = false;
+/** 剩餘時間：已花的時間 ÷ 進度 推估；剛開始（不到 3%）還估不準，先顯示「估算中」 */
+function videoEta(t0, pct) {
+  if (!(pct >= 0.03) || pct >= 1) return pct >= 1 ? '' : t('videoEtaWait');
+  const left = Math.max(1, Math.round((Date.now() - t0) / 1000 * (1 - pct) / pct));
+  return left < 60 ? formatI18n('videoEtaSec', { n: left }) : formatI18n('videoEtaMin', { n: Math.floor(left / 60), count: left % 60 });
+}
+const videoElapsed = t0 => { const s = Math.round((Date.now() - t0) / 1000); return s < 60 ? formatI18n('videoElapsedSec', { n: s }) : formatI18n('videoElapsedMin', { n: Math.floor(s / 60), count: s % 60 }); };
 const VIDEO_REAL = () => !DEMO || !!window.VIDEO_TEST;   // 預覽模式不上傳（測試時可打開）
 
 /* ---- 手機裡的暫存（IndexedDB）：meta 存進度，blob 存檔案 ---- */
@@ -1881,12 +1893,27 @@ const vjson = async r => { let j = {}; try { j = await r.json(); } catch (e) {} 
 function setVideoState(key, st) {
   VIDEO_STATE[key] = { ...(VIDEO_STATE[key] || {}), ...st };
   drawVideoBar();
-  const s = document.getElementById('v-status'); if (s && VIDEO === key) s.textContent = videoStatusText(key);
+  const s = document.getElementById('v-status');
+  if (s && VIDEO === key) {
+    const st = VIDEO_STATE[key] || {}, up = st.state === 'upload';
+    s.innerHTML = `<span>${esc(videoStatusText(key))}</span>${up ? `<span class="vp-track"><i style="width:${Math.round((st.pct || 0) * 100)}%"></i></span>` : ''}`;
+  }
+}
+/** 上傳一段：用 XHR 才看得到傳了多少（進度條順順地走，不會一段一段跳） */
+function putPart(url, body, onProg) {
+  return new Promise(res => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', url);
+    x.upload.onprogress = e => { if (e.lengthComputable) onProg(e.loaded); };
+    x.onload = () => { let j = {}; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status >= 400 && !j.error) j.error = 'HTTP ' + x.status; res({ status: x.status, ...j }); };
+    x.onerror = () => res({ status: 0, ok: false, error: '連線不穩，請稍後再試一次' });
+    x.send(body);
+  });
 }
 function videoStatusText(key) {
   const st = VIDEO_STATE[key]; if (!st) return '';
   if (st.state === 'compress') return formatI18n('videoCompressing', { n: Math.round((st.pct || 0) * 100) });
-  if (st.state === 'upload') return formatI18n('videoUploading', { n: Math.round((st.pct || 0) * 100) });
+  if (st.state === 'upload') return formatI18n('videoUploading', { n: Math.round((st.pct || 0) * 100) }) + (st.t0 ? '　' + videoEta(st.t0, ((st.pct || 0) - (st.p0 || 0)) / Math.max(0.01, 1 - (st.p0 || 0))) : '');
   if (st.state === 'bg') return t('videoUploadingBg');
   if (st.state === 'done') return t('videoUploaded');
   if (st.state === 'error') return t('videoPaused');
@@ -1907,7 +1934,8 @@ async function uploadVideo(key) {
       let m = await vMetaGet(key);
       if (!m) return;
       const mp4 = await vBlobGet(key + '.mp4'); if (!mp4) { await vForget(key); return; }
-      setVideoState(key, { state: 'upload', pct: (m.parts || []).length * VIDEO_PART / mp4.size });
+      const p0 = Math.min(1, (m.parts || []).length * VIDEO_PART / mp4.size);
+      setVideoState(key, { state: 'upload', pct: p0, p0, t0: Date.now() });
       if (!m.posterDone) {
         const jpg = await vBlobGet(key + '.jpg');
         if (jpg) { const r = await vjson(await fetch(videoApi('poster', { key }), { method: 'PUT', body: jpg })); if (!r.ok) throw new Error(r.error); }
@@ -1922,7 +1950,7 @@ async function uploadVideo(key) {
       const n = Math.ceil(mp4.size / VIDEO_PART);
       if (m.parts.length < n && await videoBackgroundFetch(key, m, mp4, n)) return;
       for (let i = m.parts.length; i < n; i++) {
-        const r = await vjson(await fetch(videoApi('part', { key, uploadId: m.uploadId, n: i + 1 }), { method: 'PUT', body: mp4.slice(i * VIDEO_PART, (i + 1) * VIDEO_PART) }));
+        const r = await putPart(videoApi('part', { key, uploadId: m.uploadId, n: i + 1 }), mp4.slice(i * VIDEO_PART, (i + 1) * VIDEO_PART), done => setVideoState(key, { state: 'upload', pct: Math.min(0.99, (i * VIDEO_PART + done) / mp4.size) }));
         if (r.status === 410) { m.uploadId = ''; m.parts = []; await vMetaPut(m); throw new Error('UPLOAD_GONE'); }
         if (!r.ok) throw new Error(r.error);
         m.parts.push({ partNumber: i + 1, etag: r.etag }); await vMetaPut(m);
@@ -1961,7 +1989,7 @@ function watchBgFetch(key, bf, total) {
   bf.addEventListener('progress', () => {
     if (bf.result === 'failure') { setVideoState(key, { state: 'error' }); return; }
     if (bf.result === 'success') return;
-    setVideoState(key, { state: 'upload', pct: Math.min(0.99, bf.uploaded / Math.max(1, bf.uploadTotal)) });
+    setVideoState(key, { state: 'upload', pct: Math.min(0.99, bf.uploaded / Math.max(1, bf.uploadTotal)), t0: (VIDEO_STATE[key] || {}).t0 || Date.now(), p0: 0 });
   });
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
@@ -1984,6 +2012,7 @@ function drawVideo(keep) {
     box.innerHTML = `<div class="photo photo-wrap vid-wrap">${videoTag(VIDEO)}<button class="photo-x" id="vd-x" type="button" aria-label="移除影片" data-i18n-attr="aria-label:videoRemove">×</button></div><p class="v-status" id="v-status" role="status">${esc(videoStatusText(VIDEO))}</p>`;
     $('vd-x').onclick = () => { const k = VIDEO; VIDEO = ''; if (k && VIDEO_STATE[k] && VIDEO_STATE[k].state !== 'done') { vForget(k).catch(() => {}); delete VIDEO_STATE[k]; drawVideoBar(); } drawVideo(keep); keep(); };
     checkVideos(box);
+    if (VIDEO_STATE[VIDEO]) setVideoState(VIDEO, {});
   } else {
     box.innerHTML = `<button class="photo-pick" id="vd-pick" type="button" data-i18n="videoAdd">🎬 附一段影片（5 分鐘內，可不附）</button><input type="file" id="vd-file" accept="video/*" hidden>`;
     $('vd-pick').onclick = () => $('vd-file').click();
@@ -1996,10 +2025,21 @@ async function pickVideo(file, keep) {
   VIDEO_BUSY = true;
   let lock = null;
   try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) {}
-  const show = pct => { if (box) box.innerHTML = `<div class="vid-prog" role="status"><div class="vp-lab">${esc(formatI18n('videoCompressing', { n: Math.round(pct * 100) }))}</div><div class="vp-track"><i style="width:${Math.round(pct * 100)}%"></i></div><p class="vp-hint" data-i18n="videoStayHint">縮小影片時請停在這個畫面（約 30 秒～1 分半），之後上傳就可以離開。</p></div>`; applyLanguage(); };
+  const t0 = Date.now(); let last = 0, stage = 'prep';
+  const show = pct => {
+    if (pct > 0) { last = pct; stage = 'run'; }
+    if (!box || !box.isConnected) return;
+    if (!box.querySelector('.vid-prog')) { box.innerHTML = `<div class="vid-prog" role="status" aria-live="polite"><div class="vp-lab"></div><div class="vp-track"><i></i></div><div class="vp-eta"></div><p class="vp-hint" data-i18n="videoStayHint">縮小影片時請停在這個畫面，之後上傳就可以離開。</p></div>`; applyLanguage(); }
+    box.querySelector('.vp-lab').textContent = stage === 'prep' ? t('videoPreparing') : formatI18n('videoCompressing', { n: Math.round(last * 100) });
+    box.querySelector('.vp-track i').style.width = Math.round(last * 100) + '%';
+    box.querySelector('.vp-eta').textContent = stage === 'prep' ? videoElapsed(t0) : `${videoEta(t0, last)}　·　${videoElapsed(t0)}`;
+  };
   show(0);
+  const tick = setInterval(() => show(0), 1000);   // 每秒更新一次，畫面不會看起來卡住
   try {
     const { blob, cut } = await compressVideo(file, show);
+    clearInterval(tick);
+    stage = 'run'; last = 1; if (box) { const l = box.querySelector('.vp-lab'); if (l) l.textContent = t('videoFinishing'); }
     const poster = await videoPoster(blob);
     const key = DEMO ? Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('') : (await api('videoTicket', {})).key;
     VIDEO_LOCAL[key] = { mp4: URL.createObjectURL(blob), jpg: poster ? URL.createObjectURL(poster) : '' };
@@ -2014,6 +2054,7 @@ async function pickVideo(file, keep) {
     if (cut) toast(t('videoCut'));
     uploadVideo(key);
   } catch (err) {
+    clearInterval(tick);
     VIDEO_BUSY = false;
     toast(formatI18n('uploadFailed', { name: translateBackendError(err.message) }));
     drawVideo(keep);
