@@ -505,6 +505,8 @@ Object.assign(I18N.zh, { rosterSummary: '收信人名單（{n} 人），其中 {
 Object.assign(I18N.en, { rosterSummary: 'Recipients: {n}; opened: {count}', rosterEmptyExport: '(No sent letter recipients yet)', rosterLineOne: '{n} letter · {name}', rosterFile: 'Recipients', copyLetterMessage: '💌 A letter for {name} ({count})\nOpen it here: {url}', installHelp: 'Follow the steps below to install from your browser menu.', installed: 'Installed. You can open it from your home screen.', updateFailed: 'Could not update: {name}', detailIncomplete: 'Activity data is incomplete. Please try again later ({name}).' });
 Object.assign(I18N.zh, { overviewExport: '登記總覽（{n} 人）', overviewColumns: '姓名\t手機\tLINE名稱\t寫過\t收過\t登記時間', overviewCopied: '已複製登記總覽' });
 Object.assign(I18N.en, { overviewExport: 'Registration overview ({n})', overviewColumns: 'Name\tMobile number\tLINE name\tWritten\tReceived\tRegistered', overviewCopied: 'Registration overview copied' });
+Object.assign(I18N.zh, { pendingSentNote: '有分享或複製成功的信，送出紀錄尚未同步。', retrySync: '重試同步' });
+Object.assign(I18N.en, { pendingSentNote: 'Some letters were shared or copied, but their sent status has not synced yet.', retrySync: 'Retry sync' });
 const BACKEND_ERRORS_EN = {
   "上一次的送出還在處理中，請稍候再試": "The previous request is still processing. Please try again shortly.",
   "只有活動建立者可以做這個動作": "Only the activity creator can do this.",
@@ -541,6 +543,8 @@ Object.assign(BACKEND_ERRORS_EN, {
   '已刪除這封信': 'Letter deleted', '已儲存修改': 'Changes saved', '已儲存': 'Saved', '已刪除': 'Deleted', '已刪除範本': 'Template deleted', '已刪除你的資料': 'Your data was deleted', '已取消': 'Cancelled', '已取消安裝': 'Installation cancelled', '已移除': 'Removed', '已不在名單中': 'Already removed', '已新增共同管理者': 'Co-manager added', '已經是共同管理者': 'Already a co-manager',
   '請填寫姓名': 'Enter your name', '請填寫完整手機號碼': 'Enter your complete mobile number', '圖片還在上傳，請稍等一下': 'The image is still uploading. Please wait.', '無法複製，請再試一次': 'Could not copy. Please try again.', '無法複製，請手動選取文字': 'Could not copy. Select the text manually.', '已複製收信人名單': 'Recipient list copied', '已複製信的文字': 'Letter text copied', '已存成圖片': 'Image saved', '已打開分享': 'Share menu opened', '無法產生圖片': 'Could not create image', '找不到信紙': 'Stationery not found', '找不到這封信': 'Letter not found', '先寫一些話，再存成圖片': 'Write a message before saving an image.', '無法讀取這張照片': 'Could not read this photo', '截圖工具載入失敗': 'Could not load the screenshot tool', '截圖工具載入失敗，請再試一次': 'Could not load the screenshot tool. Please try again.',
   '找不到這個活動，可能已經被刪除': 'Activity not found. It may have been deleted.',
+  'LINE 元件載入逾時，請重新整理後再試': 'LINE took too long to load. Refresh the page and try again.', '連線逾時，請稍後再試一次': 'The connection timed out. Please try again later.', '這個請求已經處理過了，請重新整理頁面': 'This request was already processed. Refresh the page.',
+  '連結已複製；送出紀錄尚未同步，請重試': 'Link copied, but the sent status has not synced yet. Please retry.', '分享成功，但送出紀錄尚未同步，請重試': 'Shared, but the sent status has not synced yet. Please retry.', '部分送出紀錄尚未同步，請稍後重試': 'Some sent statuses have not synced yet. Please try again later.', '送出紀錄已同步': 'Sent status synced',
   'LINE 元件載入失敗，請重新整理': 'Could not load LINE. Refresh the page.', '目前沒有網路連線，請連上網路後再試一次': 'You are offline. Connect to the internet and try again.', '連線不穩，請稍後再試一次': 'Connection unavailable. Please try again later.', '登入已過期，正在重新登入': 'Your session expired. Signing in again.', '需要先登入 LINE 一次': 'Sign in to LINE first.', '無法開啟選單，請確認 LIFF 已開啟 Share target picker': 'Could not open the menu. Check that the LIFF share target picker is enabled.', '預覽模式：正式版會在這裏跳出朋友／群組選單': 'Preview mode: the live app opens a friends or groups menu here.', '信已送出': 'Letter sent', '已發到群組': 'Shared to the group',
   '已複製收信連結，到和對方的聊天室貼上就可以了': 'Letter link copied. Paste it into your chat with the recipient.', '已打開分享，可以存到手機或傳給朋友': 'Share menu opened. Save to your device or send to a friend.', '這個瀏覽器不能直接分享，請長按圖片儲存': 'This browser cannot share directly. Press and hold the image to save it.', '已儲存修改，還是同一封信。已送出的信封仍是原本的名字，對方一樣能拆開': 'Changes saved to the same letter. The sent envelope retains the original name and can still be opened.'
 });
@@ -1332,10 +1336,48 @@ const LIFF_READY = DEMO ? Promise.resolve() : new Promise((res, rej) => {
   const s = document.getElementById('liff-sdk');
   if (s) { s.addEventListener('load', go); s.addEventListener('error', () => rej(new Error('LINE 元件載入失敗，請重新整理'))); }
   const t = setInterval(() => { if (window.liff) { clearInterval(t); go(); } }, 100);
-  setTimeout(() => clearInterval(t), 20000);
+  // 20 秒還沒開始初始化（元件沒載入）就回報錯誤，免得按鈕一直停在「處理中」
+  setTimeout(() => { clearInterval(t); if (!started) rej(new Error('LINE 元件載入逾時，請重新整理後再試')); }, 20000);
 });
 LIFF_READY.catch(() => {});
 const liffOk = () => LIFF_READY;
+/* 重試編號跨分頁保留：送出失敗（逾時、斷線）後關掉分頁再送同樣內容，沿用同一個請求編號，後端就不會重複寫入。
+   只存「使用者＋動作＋內容」的雜湊和編號，不存輸入的文字或個資；成功就刪掉，最多保留 24 小時 */
+const RETRY_STORE_KEY = 'loveletter.retry';
+const RETRY_TTL_MS = 24 * 60 * 60 * 1000;
+const RETRY_MAX = 50;
+const API_TIMEOUT_MS = 45000;
+function retryUserScope() {
+  if (typeof ME !== 'undefined' && ME && ME.userId) return 'u:' + ME.userId;
+  try { const s = getSession(); if (s && s.token) return 's:' + s.token; } catch (e) {}
+  try { const d = liff.getDecodedIDToken(); if (d && d.sub) return 'u:' + d.sub; } catch (e) {}
+  return '';
+}
+function readRetryStore(now = Date.now()) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(RETRY_STORE_KEY) || '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const out = {};
+    for (const [k, v] of Object.entries(raw)) if (v && typeof v.rid === 'string' && Number(v.exp) > now) out[k] = { rid: v.rid, exp: Number(v.exp) };
+    return out;
+  } catch (e) { return {}; }
+}
+function writeRetryStore(store) {
+  try {
+    const entries = Object.entries(store).sort((a, b) => b[1].exp - a[1].exp).slice(0, RETRY_MAX);
+    if (entries.length) localStorage.setItem(RETRY_STORE_KEY, JSON.stringify(Object.fromEntries(entries))); else localStorage.removeItem(RETRY_STORE_KEY);
+  } catch (e) {}
+}
+function deleteRetryRid(key) { const store = readRetryStore(); if (key in store) { delete store[key]; writeRetryStore(store); } }
+async function requestRetryKey(action, data) {
+  try {
+    const scope = retryUserScope();
+    if (!scope) return null;
+    const { rid, ...payload } = data;
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([scope, action, payload])));
+    return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) { return null; }
+}
 async function api(action, data = {}) {
   if (DEMO) return demoApi(action, data);
   const body = { action, ...data };
@@ -1343,22 +1385,32 @@ async function api(action, data = {}) {
     const s = action === 'session' ? null : getSession();
     if (s) body.session = s.token; else { await liffOk(); body.idToken = liff.getIDToken(); }
   }
+  const retryKey = data.rid ? await requestRetryKey(action, data) : null;
+  if (retryKey) {
+    const now = Date.now(), store = readRetryStore(now), saved = store[retryKey];
+    if (saved) body.rid = saved.rid;
+    else { store[retryKey] = { rid: body.rid, exp: now + RETRY_TTL_MS }; writeRetryStore(store); }
+  }
   if (navigator.onLine === false) throw new Error('目前沒有網路連線，請連上網路後再試一次');
   let j;
   try {
-    const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-    j = await r.json();
-  } catch (e) { throw new Error('連線不穩，請稍後再試一次'); }
+    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+    try {
+      const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: controller.signal });
+      j = await r.json();
+    } finally { clearTimeout(timer); }
+  } catch (e) { throw new Error(e && e.name === 'AbortError' ? '連線逾時，請稍後再試一次' : '連線不穩，請稍後再試一次'); }
   if (!j.ok) {
     if (j.error === 'SESSION_EXPIRED') {
       setSession(null);
       await liffOk();
-      if (liff.isLoggedIn()) return api(action, data);
+      if (liff.isLoggedIn()) { const out = await api(action, { ...data, rid: body.rid }); if (retryKey) deleteRetryRid(retryKey); return out; }
       liff.login({ redirectUri: location.href }); throw new Error('登入已過期，正在重新登入');
     }
     if (j.error === 'TOKEN_EXPIRED') { await liffOk(); liff.logout(); liff.login({ redirectUri: location.href }); throw new Error('登入已過期，正在重新登入'); }
     throw new Error(translateBackendError(j.error));
   }
+  if (retryKey) deleteRetryRid(retryKey);
   if (STALE_AFTER.includes(action)) dropStaleCaches();
   return j;
 }
@@ -1400,6 +1452,7 @@ async function main() {
       try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
       try { setSession(await api('session')); } catch (e) {}
     }
+    showPendingSent();
     if (route === 'letter') return letterFlow(await pre);
     if (route === 'write') {
       // 寫信頁：有上次存的資料就先顯示，背景拿到新的再悄悄更新（不重畫，免得打斷正在寫的字）
@@ -1437,7 +1490,7 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.31.0';
+const APP_VERSION = '1.31.1';
 const APP_DATE = '2026/12/24';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver"><span id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</span> · <a data-i18n="overview" href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
@@ -2137,7 +2190,7 @@ async function drawMine() {
     }));
     box.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => busy(b, async () => {
       const l = letters.find(x => x.id === b.dataset.copy);
-      if (await copyLetterLink({ ...l, actTitle: ACT.title })) { l.sent = true; drawMine(); }
+      if (await copyLetterLink({ ...l, actTitle: ACT.title })) { if (!pendingSent(l.id)) l.sent = true; drawMine(); }
     }));
     box.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => writeForm(letters.find(x => x.id === b.dataset.edit)));
     box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => armThen(b, '確定刪除？', () => busy(b, async rid => {
@@ -2152,9 +2205,43 @@ const copyLinkHtml = id => `<div class="copy-alt"><p class="small muted" data-i1
 async function copyLetterLink(l) {
   const text = formatI18n('copyLetterMessage', { name: l.to, count: l.actTitle || t('brand'), url: letterUrl(l.id) });
   if (!(await copyText(text))) throw new Error('無法複製，請再試一次');
-  try { await api('markSent', { letterId: l.id, rid: newRid() }); } catch (e) {}
-  toast('已複製收信連結，到和對方的聊天室貼上就可以了');
+  const synced = await syncSent(l.id);
+  toast(synced ? '已複製收信連結，到和對方的聊天室貼上就可以了' : '連結已複製；送出紀錄尚未同步，請重試');
   return true;
+}
+/* 送出紀錄待同步：分享或複製成功但 markSent 失敗時，把信的編號和請求編號記在這台裝置，重新整理後仍可重試（同一個編號，後端只記一次） */
+const PENDING_SENT_KEY = 'loveletter.pendingSent';
+function readPendingSent() {
+  try { const p = JSON.parse(localStorage.getItem(PENDING_SENT_KEY) || '{}'); return p && typeof p === 'object' && !Array.isArray(p) ? p : {}; } catch (e) { return {}; }
+}
+function writePendingSent(p) { try { if (Object.keys(p).length) localStorage.setItem(PENDING_SENT_KEY, JSON.stringify(p)); else localStorage.removeItem(PENDING_SENT_KEY); } catch (e) {} }
+function pendingSent(id) { return !!readPendingSent()[id]; }
+async function syncSent(id) {
+  const p = readPendingSent();
+  const rid = p[id] || newRid();
+  p[id] = rid; writePendingSent(p);
+  try {
+    await api('markSent', { letterId: id, rid });
+    const now = readPendingSent(); delete now[id]; writePendingSent(now);
+    return true;
+  } catch (e) {
+    const msg = String((e && e.message) || '');
+    if (msg === '找不到這封信' || msg === translateBackendError('找不到這封信')) { const now = readPendingSent(); delete now[id]; writePendingSent(now); return true; }   // 信已經刪掉：沒有要同步的了
+    showPendingSent(); return false;
+  }
+}
+function showPendingSent() {
+  if (DEMO || !Object.keys(readPendingSent()).length || document.getElementById('pending-sent-banner')) return;
+  const box = document.createElement('div');
+  box.id = 'pending-sent-banner'; box.className = 'card center'; box.setAttribute('role', 'status');
+  const message = document.createElement('p'); message.className = 'small'; message.dataset.i18n = 'pendingSentNote'; message.textContent = t('pendingSentNote');
+  const button = document.createElement('button'); button.type = 'button'; button.className = 'btn ghost'; button.dataset.i18n = 'retrySync'; button.textContent = t('retrySync');
+  button.onclick = () => busy(button, async () => {
+    for (const id of Object.keys(readPendingSent())) await syncSent(id);
+    if (Object.keys(readPendingSent()).length) toast('部分送出紀錄尚未同步，請稍後重試');
+    else { box.remove(); toast('送出紀錄已同步'); }
+  });
+  box.append(message, button); document.body.prepend(box);
 }
 function sentView(ok) {
   view(`${topHtml(ME.name)}
@@ -3592,7 +3679,7 @@ async function openPicker(messages, okText) {
 async function sendLetter(l) {
   if (PICKING) return false;
   const ok = await pick([letterFlex(l)], '信已送出');
-  if (ok) { try { await api('markSent', { letterId: l.id, rid: newRid() }); } catch (e) {} }
+  if (ok && !(await syncSent(l.id))) toast('分享成功，但送出紀錄尚未同步，請重試');
   return ok;
 }
 const sendAct = a => pick([actFlex(a)], '已發到群組');

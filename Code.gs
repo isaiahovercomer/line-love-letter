@@ -143,20 +143,117 @@ function run(user, req) {
   return out;
 }
 
-/* ---------- 防重複送出：同一個人、同一個動作、同一個請求編號（rid），10 分鐘內只做一次 ---------- */
-// 前端每次按下按鈕產生一個 rid，連點或失敗重試都帶同一個；故意再寫一封新的信會是新的 rid，不受影響
+/* ---------- 防重複送出：同一個人、同一個動作、同一個請求編號（rid）只做一次 ---------- */
+// 前端每次按下按鈕產生一個 rid，連點或失敗重試（含關閉分頁後再開）都帶同一個；故意再寫一封新的信會是新的 rid，不受影響
+// 快取（10 分鐘）處理即時連點與等待；會新增或刪除資料的動作另記在隱藏工作表「請求紀錄」24 小時，快取過期或被清掉後重試也不會重複寫入
+// 工作表只存鍵值的雜湊（不含 LINE userId）與編號、筆數，不存姓名、手機、信件內容；重試時再從現有資料組回完整結果
 const ONCE_ACTIONS = ['bind', 'uploadImage', 'writeLetter', 'markSent', 'updateLetter', 'deleteLetter', 'deleteLetters', 'deleteActs', 'createAct', 'updateAct', 'setOpen', 'deleteAct', 'deleteMyData', 'updateMyData', 'saveTemplate', 'deleteTemplate', 'addCoAdmin', 'removeCoAdmin'];
 const ONCE_PENDING = '__pending__';
+const ONCE_SHEET = '請求紀錄';
+const ONCE_TTL_MS = 24 * 60 * 60 * 1000;
+const ONCE_KEEP = ['writeLetter', 'createAct', 'saveTemplate', 'deleteLetter', 'deleteLetters', 'deleteActs', 'deleteAct', 'deleteTemplate', 'deleteMyData'];
+const ONCE_DONE_GONE = '這個請求已經處理過了，請重新整理頁面';
+
+function onceHash(key) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, key, Utilities.Charset.UTF_8).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('');
+}
+function onceExpiresMs(v) { return v instanceof Date ? v.getTime() : Number(v || 0); }
+/** 要存進工作表的精簡結果：新增的只留編號，刪除的只留編號與筆數 */
+function onceSlim(action, out) {
+  if (action === 'writeLetter') return { ok: true, letter: { id: String(out.letter.id) } };
+  if (action === 'createAct') return { ok: true, act: { id: String(out.act.id) } };
+  if (action === 'saveTemplate') return { ok: true, template: { id: String(out.template.id) } };
+  const slim = {};
+  Object.keys(out).forEach(k => {
+    const v = out[k];
+    if (typeof v === 'number' || typeof v === 'boolean') slim[k] = v;
+    else if (k === 'id' && typeof v === 'string') slim[k] = v;
+    else if (k === 'ids' && Array.isArray(v)) slim[k] = v.map(String);
+  });
+  return slim;
+}
+/** 從精簡結果組回和第一次一樣的回應（只讀資料，不再寫入） */
+function onceReplay(user, action, slim) {
+  if (action === 'writeLetter') {
+    const f = findLetter(slim.letter.id);
+    if (!f || String(f.row[LT.FROM_UID]) !== user.userId) throw new Error(ONCE_DONE_GONE);
+    const r = f.row, a = getAct(r[LT.ACT]), s = lovedCount(String(r[LT.ACT]), String(r[LT.TO]), user.userId);
+    return { ok: true, letter: { id: String(r[LT.ID]), actId: String(r[LT.ACT]), actTitle: a ? a.title : '', from: String(r[LT.FROM]), to: String(r[LT.TO]),
+      paper: String(r[LT.PAPER] || 'rose'), opened: openedCount(String(r[LT.ACT])), loved: s.loved, writers: s.writers } };
+  }
+  if (action === 'createAct') {
+    const a = getAct(slim.act.id);
+    if (!a) throw new Error(ONCE_DONE_GONE);
+    return { ok: true, act: withStats(a) };
+  }
+  if (action === 'saveTemplate') {
+    const sh = SpreadsheetApp.getActive().getSheetByName(SH.TEMPLATES);
+    const r = sh && rows(SH.TEMPLATES).find(t => String(t[TP.ID]) === slim.template.id && String(t[TP.UID]).trim() === user.userId);
+    if (!r) throw new Error(ONCE_DONE_GONE);
+    return { ok: true, template: templateOf(r, user) };
+  }
+  return slim;
+}
+function onceSheet() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(ONCE_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(ONCE_SHEET);
+    sh.appendRow(['鍵值雜湊', '結果', '到期', '建立']);
+    sh.setFrozenRows(1);
+    sh.hideSheet();
+  }
+  return sh;
+}
+function findOnceRecord(hash, nowMs) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(ONCE_SHEET);
+  if (!sh) return null;
+  const data = sh.getDataRange().getValues();
+  for (let i = data.length - 1; i >= 1; i--) {
+    if (String(data[i][0]) !== hash) continue;
+    if (onceExpiresMs(data[i][2]) <= nowMs) return null;
+    return String(data[i][1] || '') || null;
+  }
+  return null;
+}
+/** 呼叫的地方已經拿著鎖 */
+function saveOnceRecord(hash, raw) {
+  const now = new Date(), nowMs = now.getTime();
+  onceSheet();
+  deleteRowsBulk(ONCE_SHEET, r => String(r[0]) === hash || onceExpiresMs(r[2]) <= nowMs);
+  onceSheet().appendRow(safeRow([hash, raw, new Date(nowMs + ONCE_TTL_MS), now]));
+}
+
 function once(user, req, fn) {
   const rid = String(req.rid || '');
   if (!/^[\w-]{8,64}$/.test(rid)) return fn();          // 舊版前端沒有 rid：照舊執行
   const cache = CacheService.getScriptCache(), key = 'rid:' + user.userId + ':' + req.action + ':' + rid;
-  let hit = withLock(() => { const v = cache.get(key); if (!v) cache.put(key, ONCE_PENDING, 120); return v; });
-  for (let i = 0; hit === ONCE_PENDING && i < 40; i++) { Utilities.sleep(500); hit = cache.get(key); }   // 同一個請求正在處理：等它的結果
+  const keep = ONCE_KEEP.includes(req.action), hash = keep ? onceHash(key) : '';
+  const claim = () => withLock(() => {
+    const v = cache.get(key);
+    if (v) return v;
+    const saved = keep ? findOnceRecord(hash, Date.now()) : null;
+    if (saved) return { saved };
+    cache.put(key, ONCE_PENDING, 120);
+    return null;
+  });
+  const replay = saved => {
+    const out = onceReplay(user, req.action, JSON.parse(saved));
+    try { cache.put(key, JSON.stringify(out), 600); } catch (e) {}
+    return out;
+  };
+  let hit = claim();
+  for (let i = 0; hit === ONCE_PENDING && i < 40; i++) {    // 同一個請求正在處理：等它的結果
+    Utilities.sleep(500);
+    hit = cache.get(key);
+    if (!hit) hit = claim();                                // 前一次失敗或快取被清掉：重新認領或改讀工作表
+  }
   if (hit === ONCE_PENDING) throw new Error('上一次的送出還在處理中，請稍候再試');
+  if (hit && hit.saved) return replay(hit.saved);
   if (hit) return JSON.parse(hit);
   try {
     const out = fn();
+    if (keep) { try { withLock(() => saveOnceRecord(hash, JSON.stringify(onceSlim(req.action, out)))); } catch (e) {} }
     try { cache.put(key, JSON.stringify(out), 600); } catch (e) { cache.remove(key); }
     return out;
   } catch (err) {
@@ -971,15 +1068,15 @@ function letterContent(r, a) {
 }
 
 /** 按「收信」：登入（登記過姓名）就能拆信——信是私訊給對方的，不比對姓名；第一次拆信記入收信紀錄（＝配對成功） */
+// 找信、比對寄件人、寫收信紀錄都在同一把鎖裏，避免信剛被刪除或修改時仍記下收信紀錄或回傳修改前的內容
 function openLetter(user, letterId) {
-  const f = findLetter(letterId);
-  if (!f) throw new Error('找不到這封信，可能已經被刪除');
-  const r = f.row, a = getAct(r[LT.ACT]);
-  if (String(r[LT.FROM_UID]) === user.userId) return { status: 'mine', letter: letterContent(r, a), ...openInfo(letterId) };
   // 收信不用填任何資料：沒登記過的人用 LINE 名稱記在收信紀錄（要回信或寫信時才需要登記姓名與手機）
   const name = rosterName(user) || String(user.displayName || '') || 'LINE 使用者';
   return withLock(() => {
-    if (!findLetter(letterId)) throw new Error('找不到這封信，可能已經被刪除');
+    const f = findLetter(letterId);
+    if (!f) throw new Error('找不到這封信，可能已經被刪除');
+    const r = f.row, a = getAct(r[LT.ACT]);
+    if (String(r[LT.FROM_UID]) === user.userId) return { status: 'mine', letter: letterContent(r, a), ...openInfo(letterId) };
     // 每個人第一次拆都記一筆（傳到群組的信可能有好幾個人拆）；「已收信」以最早的一筆為準
     const opens = rows(SH.OPENS).filter(o => String(o[OP.LETTER]) === String(letterId));
     const first = !opens.length;
