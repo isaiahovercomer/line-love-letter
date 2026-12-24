@@ -483,6 +483,8 @@ Object.assign(I18N.zh, { videoPreparing: '正在讀取影片…', videoFinishing
 Object.assign(I18N.en, { videoPreparing: 'Reading the video…', videoFinishing: 'Almost done, saving the video…', videoEtaWait: 'Estimating time left…', videoEtaSec: 'About {n} s left', videoEtaMin: 'About {n} min {count} s left', videoElapsedSec: '{n} s elapsed', videoElapsedMin: '{n} min {count} s elapsed' });
 Object.assign(I18N.zh, { videoAdd: '🎬 附一段影片（5 分鐘內，可不附）', videoCompressing: '正在縮小影片…{n}%', videoStayHint: '縮小影片時請停在這個畫面，之後上傳就可以離開。', videoUploading: '影片上傳中 {n}%（可以先送出信，離開畫面也會接著傳）', videoUploadingBg: '影片交給手機在背景上傳，可以離開這個畫面', videoUploaded: '✓ 影片已上傳', videoPaused: '影片上傳暫停，回到平台會自動接著傳', videoBgTitle: '上傳信裏的影片', videoCut: '影片超過 5 分鐘，只保留前 5 分鐘', videoRemove: '移除影片', videoNotYet: '影片還在上傳中，等一下再打開這封信就能看', videoRecheck: '重新檢查', videoStillCompressing: '影片還在縮小，請稍等一下再送出' });
 Object.assign(I18N.en, { videoAdd: '🎬 Add a video (up to 5 minutes, optional)', videoCompressing: 'Shrinking the video… {n}%', videoStayHint: 'Stay on this screen while the video shrinks. You can leave during the upload.', videoUploading: 'Uploading video {n}% (you can send the letter now; the upload resumes if you leave)', videoUploadingBg: 'Your phone is uploading the video in the background. You can leave this screen.', videoUploaded: '✓ Video uploaded', videoPaused: 'Video upload paused. It resumes when you open the platform again.', videoBgTitle: 'Uploading the letter video', videoCut: 'The video is longer than 5 minutes; only the first 5 minutes are kept.', videoRemove: 'Remove video', videoNotYet: 'The video is still uploading. Open this letter again a little later.', videoRecheck: 'Check again', videoStillCompressing: 'The video is still shrinking. Please wait a moment before sending.' });
+Object.assign(I18N.zh, { editThisLetter: '✏️ 修改這封信', openedNoEdit: '對方已經收信，不能再修改。', confirmDeleteOwn: '確定刪除這封信？刪了無法復原', letterDeleted: '已刪除這封信' });
+Object.assign(I18N.en, { editThisLetter: '✏️ Edit this letter', openedNoEdit: 'The recipient has opened it, so it can no longer be edited.', confirmDeleteOwn: 'Delete this letter? This cannot be undone.', letterDeleted: 'Letter deleted' });
 Object.assign(I18N.zh, { signupOverview: '登記總覽', extendDeadlineHint: '截止時間已經過了：請把截止時間延後，就能再開放寫信', deadlinePast: '截止時間已經過了，請選一個之後的時間' });
 Object.assign(I18N.en, { signupOverview: 'Sign-up overview', extendDeadlineHint: 'The deadline has passed. Move the deadline later to open writing again.', deadlinePast: 'The deadline has already passed. Please choose a later time.' });
 Object.assign(I18N.zh, { installActCard: '📲 加到手機主畫面', installActBtn: '📲 把這個活動加到手機主畫面', installActHint: '加到主畫面後，隨時點開就能寫信，不怕群組訊息被洗掉。', installActIntro: '把「{name}」加到手機主畫面，之後一點就能寫信，不用再翻 LINE 群組找訊息。', openActivity: '前往寫信', actAlreadyInstalled: '已經加到主畫面了，從主畫面的圖示打開即可。' });
@@ -1435,7 +1437,7 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.30.3';
+const APP_VERSION = '1.31.0';
 const APP_DATE = '2026/12/24';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver"><span id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</span> · <a data-i18n="overview" href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
@@ -2246,8 +2248,9 @@ function drawLetter(r) {
     </div>
     <p class="small muted center" data-i18n="passLoveHint">「繼續把愛傳下去」：寫一封新的信給另一個人。</p>${l.actId ? actInstallHtml('l-install') : ''}${footHtml()}`, 'letter', LETTER_ACT_THEME || themeOf({ title: l.actTitle }));
   bindListenHint(l.paper);
-  if ($('l-reply')) $('l-reply').onclick = e => busy(e.currentTarget, () => writeFrom(l.actId, l.from));
-  $('l-pass').onclick = e => busy(e.currentTarget, () => writeFrom(l.actId, ''));
+  const backToLetter = () => { drawLetter(r); };
+  if ($('l-reply')) $('l-reply').onclick = e => busy(e.currentTarget, async () => { await writeFrom(l.actId, l.from); pushSub('reply', backToLetter); });
+  $('l-pass').onclick = e => busy(e.currentTarget, async () => { await writeFrom(l.actId, ''); pushSub('reply', backToLetter); });
   bindActInstall('l-install', l.actId, l.actTitle);
 }
 
@@ -2622,6 +2625,21 @@ addEventListener('popstate', e => {
   const st = e.state;
   if (st && st.detail) { if (VIEW !== 'detail:' + st.detail && ME) renderDetail(st.detail).catch(() => renderHome()); }
   else if (/^detail:/.test(VIEW)) renderHome();
+});
+/* 子頁面（回信、我寫過的信／我收過的信的單封信）：按手機返回鍵只回上一層，不離開網頁 */
+let SUB_BACK = null;
+function pushSub(name, back) {
+  SUB_BACK = back;
+  try { if (!(history.state && history.state.sub === name)) history.pushState({ sub: name }, '', location.href); } catch (e) {}
+}
+/** 子頁面上的「‹ 返回」：有子頁面紀錄就用瀏覽器返回（跟手機返回鍵一樣），沒有就直接回上一層 */
+function popSub(fallback) {
+  try { if (history.state && history.state.sub) { history.back(); return; } } catch (e) {}
+  SUB_BACK = null; fallback();
+}
+addEventListener('popstate', e => {
+  if (e.state && e.state.sub) return;
+  if (SUB_BACK) { const f = SUB_BACK; SUB_BACK = null; f(); }
 });
 async function renderDetail(id) {
   detailHistory(id);
@@ -3052,6 +3070,12 @@ function loadShotLib() {
     document.head.appendChild(s);
   }));
 }
+/** 英文介面：圖片檔名也用英文（Divine-Love-to-名字-2026-12-24.png） */
+const localShotName = name => {
+  const m = /^流通神聖的愛-給(.*)-(\d{4})(?:年|-)(\d{1,2})(?:月|-)(\d{1,2})日?\.png$/.exec(String(name || ''));
+  if (language !== 'en' || !m) return name;
+  return `Divine-Love-to-${m[1] === '你' ? 'you' : m[1]}-${m[2]}-${m[3].padStart(2, '0')}-${m[4].padStart(2, '0')}.png`;
+};
 const shotName = (to, time) => `流通神聖的愛-給${String(to || '').replace(/[\\/:*?"<>|\s]+/g, '').slice(0, 20) || '你'}-${sigDate(time || new Date())}.png`;
 /** 信紙下方的「存成圖片」按鈕；target 是信紙的 id */
 const shotBtn = (target, name, extra = '', copyLetter = null) => `<p class="shot-row ${extra}">${copyLetter ? `<button class="btn ghost shot-btn" type="button" data-lcopy="${esc(letterText(copyLetter))}" data-lcopy-zh="${esc(letterText(copyLetter, 'zh'))}" data-lcopy-en="${esc(letterText(copyLetter, 'en'))}" data-i18n="copyText">複製文字</button> ` : ''}<button class="btn ghost shot-btn" type="button" data-shot="${esc(target)}" data-name="${esc(name)}" data-i18n="saveImage">📷 存成圖片</button></p>`;
@@ -3195,7 +3219,7 @@ async function savePaper(btn) {
   let blob;
   try { blob = await shootStage(box); } finally { box.remove(); }
   if (!blob) throw new Error('無法產生圖片');
-  const r = await shareOrDownloadPng(blob, btn.dataset.name || shotName());
+  const r = await shareOrDownloadPng(blob, localShotName(btn.dataset.name || shotName()));
   if (r === 'cancelled' || r === 'preview') return;
   toast(r === 'shared' ? '已打開分享，可以存到手機或傳給朋友' : '已存成圖片');
 }
@@ -3326,7 +3350,9 @@ function renderReceived() {
   $('rv-back').onclick = () => { location.href = DEMO ? '?demo&noguide' : './'; };
   document.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => showReceived(b.dataset.rv));
 }
+let RV_SCROLL = 0;
 function showReceived(id) {
+  RV_SCROLL = scrollY;
   const l = (RECEIVED || []).find(x => x.id === id);
   if (!l) return toast('找不到這封信');
   const who = (ME && (ME.name || ME.displayName)) || '';
@@ -3348,9 +3374,13 @@ function showReceived(id) {
       <a class="btn gold block" id="rv-reply" href="${esc(writeHref(l.actId) + '&to=' + encodeURIComponent(l.from))}" data-i18n-template="replyTo" data-name="${esc(l.from)}">✉️ 回信給 ${esc(l.from)}</a>
     </div>
     ${footHtml()}`, 'received-letter', themeOf({ paper: l.paper, title: l.actTitle }));
-  $('rv-back').onclick = () => renderReceived();
+  const backToList = () => { const y = RV_SCROLL; renderReceived(); scrollTo(0, y); };
+  pushSub('received-letter', backToList);
+  $('rv-back').onclick = () => popSub(backToList);
 }
+let ML_SCROLL = 0;
 function showMyLetter(id) {
+  ML_SCROLL = scrollY;
   const l = (MY_LETTERS || []).find(x => x.id === id);
   if (!l) return toast('找不到這封信');
   const who = (ME && (ME.name || ME.displayName)) || l.from || '';
@@ -3368,8 +3398,23 @@ function showMyLetter(id) {
       <div class="date" data-display-date="${esc(l.time)}">${esc(sigDate(l.time))}</div>
     </div>
     ${shotBtn('ml-paper', shotName(l.to, l.time), 'center', { ...l, sign: l.sign || l.from || who })}
+    <div class="btn-row" style="margin-top:14px;justify-content:center">
+      ${l.openedAt ? '' : `<button class="btn ghost" type="button" id="ml-edit" data-i18n="editThisLetter">✏️ 修改這封信</button>`}
+      <button class="btn danger" type="button" id="ml-del" data-i18n="deleteLetter">刪除這封信</button>
+    </div>
+    ${l.openedAt ? '<p class="small muted center" data-i18n="openedNoEdit">對方已經收信，不能再修改。</p>' : ''}
     ${footHtml()}`, 'mine-letter');
-  $('ml-back').onclick = () => renderMyLetters();
+  const backToList = () => { const y = ML_SCROLL; renderMyLetters(); scrollTo(0, y); };
+  pushSub('mine-letter', backToList);
+  $('ml-back').onclick = () => popSub(backToList);
+  if ($('ml-edit')) $('ml-edit').onclick = () => { location.href = editHref(l.actId, l.id); };
+  $('ml-del').onclick = e => armThen(e.currentTarget, t('confirmDeleteOwn'), () => busy(e.currentTarget, async rid => {
+    await api('deleteLetter', { letterId: l.id, rid });
+    MY_LETTERS = (MY_LETTERS || []).filter(x => x.id !== l.id);
+    cacheSet('mine', MY_LETTERS);
+    toast(t('letterDeleted'));
+    popSub(backToList);
+  }));
 }
 
 /* ================= 總管理者：登記總覽 ================= */
