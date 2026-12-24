@@ -247,7 +247,7 @@ await check('privacy：活動建立人看不到信件內容', '?demo&noguide', a
   await expectText(page, 'h2', '冬天的第一個問候');
   await expectText(page, '.act-counts', '已有 2 人寫信');
   await expectText(page, '.act-counts', '已有 2 人收到關心');
-  await expectText(page, '#d-privacy', '信件內容使用者可見');
+  await expectText(page, '#d-privacy', '信件內容只有寫信人和收信人看得到');
   await page.locator('[data-row]').first().click();
   if (await page.locator('.paper.mini .text').count()) throw new Error('建立人不該看到信件內容');
   await shot(page, 'privacy-host');
@@ -470,7 +470,7 @@ await check('coadmin：共同管理者可看後台、看不到內容、不能新
   if (home.text.includes('畢業祝福信')) throw new Error('不該看到沒有權限的活動');
   await page.locator('.card.act').first().click();
   await expectText(page, 'h2', '冬天的第一個問候');
-  await expectText(page, '#d-privacy', '信件內容使用者可見');
+  await expectText(page, '#d-privacy', '信件內容只有寫信人和收信人看得到');
   await expectText(page, '#d-coadmins', '共同管理者');
   await expectText(page, '#d-coadmins .nm', '王小明');
   await expectText(page, '#d-coadmins', '只有活動建立者可以新增或移除共同管理者');

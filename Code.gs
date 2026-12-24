@@ -44,6 +44,9 @@ function setup() {
   });
   ss.getSheetByName(SH.ROSTER).getRange('B:B').setNumberFormat('@');  // 手機保留開頭的 0
   ss.getSheetByName(SH.ACTS).getRange('G:G').setNumberFormat('@');    // 截止時間存成文字
+  // 信件：寄件人、收信人、悄悄話、經文出處與內容、署名都存成文字（「3/14」「0800」不會被轉成日期或數字）
+  const lsh = ss.getSheetByName(SH.LETTERS);
+  [LT.FROM, LT.TO, LT.TEXT, LT.VREF, LT.VTEXT, LT.SIGN].forEach(c => lsh.getRange(1, c + 1, lsh.getMaxRows(), 1).setNumberFormat('@'));
   const def = ss.getSheetByName('工作表1') || ss.getSheetByName('Sheet1');
   if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
   imageFolder();
@@ -64,6 +67,8 @@ function doPost(e) {
       out = { ok: true, verses: listVerses() };
     } else if (req.action === 'videoCheck') {         // 公開（給 Cloudflare 上傳程式問）：這個影片代碼是不是有人登入後拿到的
       out = { ok: true, allowed: videoKeyAllowed(req.key) };
+    } else if (req.action === 'videoGone') {          // 公開（給 Cloudflare 刪檔前問）：已經沒有信在用這支影片
+      out = { ok: true, gone: videoKeyGone(req.key) };
     } else if (req.action === 'letterCard') {         // 公開：信封資訊（不含內容）
       out = { ok: true, card: letterCard(req.letterId) };
     } else {
@@ -74,6 +79,7 @@ function doPost(e) {
   } catch (err) {
     out = { ok: false, error: String((err && err.message) || err) };
   }
+  if (PENDING_MEDIA.length) { try { flushMedia(); } catch (e) {} }   // 刪信後順便刪掉照片與影片檔
   return json(out);
 }
 
@@ -268,7 +274,8 @@ function deleteRowsBulk(name, test) {
   if (data.length < 2) return 0;
   const keep = data.slice(1).filter(r => !test(r)), n = data.length - 1 - keep.length;
   if (!n) return 0;
-  if (keep.length) sh.getRange(2, 1, keep.length, data[0].length).setValues(keep);
+  // 讀回來的純文字已經沒有開頭的 '：寫回前再保護一次，免得「- 主愛你」「=…」被當成公式
+  if (keep.length) sh.getRange(2, 1, keep.length, data[0].length).setValues(keep.map(safeRow));
   sh.getRange(2 + keep.length, 1, n, data[0].length).clearContent();
   const drop = keep.length ? n : n - 1;   // 全部刪光時留一列空白，避免「不能刪除所有未凍結的列」
   if (drop > 0) sh.deleteRows(2 + keep.length + (keep.length ? 0 : 1), drop);
@@ -600,7 +607,8 @@ function listActs(user) {
  * 信件內容（悄悄話、照片、經文）只有 full = true（網站總管理者）才放進去；活動建立者與發布者拿不到。
  */
 function hostLetterView(l, o, full) {
-  const v = { id: String(l[LT.ID]), from: String(l[LT.FROM]), to: String(l[LT.TO]), paper: String(l[LT.PAPER] || 'rose'),
+  // 活動建立者／共同管理者拿到的是「刪除用代號」，不是信件代碼：拿信件代碼可以直接拆信讀內容
+  const v = { id: full ? String(l[LT.ID]) : letterHandle(l[LT.ID]), from: String(l[LT.FROM]), to: String(l[LT.TO]), paper: String(l[LT.PAPER] || 'rose'),
     time: fmt(l[LT.TIME]), sent: isTrue(l[LT.SENT]), openedAt: o ? fmt(o[OP.TIME]) : '', openedBy: o ? String(o[OP.NAME]) : '' };
   if (full) Object.assign(v, { text: String(l[LT.TEXT]), image: String(l[LT.IMAGE] || ''), vref: String(l[LT.VREF] || ''), vtext: String(l[LT.VTEXT] || ''), sign: String(l[LT.SIGN] || ''), font: String(l[LT.FONT] || ''), video: String(l[LT.VIDEO] || '') });
   return v;
@@ -625,8 +633,10 @@ function deleteAct(id) {
   return withLock(() => {
     const f = findActRow(id);
     sheet(SH.ACTS).deleteRow(f.index);
-    const letters = deleteRows(SH.LETTERS, r => String(r[LT.ACT]) === String(id));
-    const opens = deleteRows(SH.OPENS, r => String(r[OP.ACT]) === String(id));
+    const media = letterMedia(rows(SH.LETTERS).filter(r => String(r[LT.ACT]) === String(id)));
+    const letters = deleteRowsBulk(SH.LETTERS, r => String(r[LT.ACT]) === String(id));
+    const opens = deleteRowsBulk(SH.OPENS, r => String(r[OP.ACT]) === String(id));
+    PENDING_MEDIA.push(media);
     let coadmins = 0;
     const csh = SpreadsheetApp.getActive().getSheetByName(SH.COADMINS);
     if (csh) coadmins = deleteRows(SH.COADMINS, r => String(r[CA.ACT]) === String(id));
@@ -643,6 +653,7 @@ function deleteActs(user, actIds) {
   if (!list.length) throw new Error('請先選取要刪除的活動');
   list.forEach(id => requireCreator(user, id));
   return withLock(() => {
+    PENDING_MEDIA.push(letterMedia(rows(SH.LETTERS).filter(r => ids[String(r[LT.ACT])])));
     const acts = deleteRowsBulk(SH.ACTS, r => ids[String(r[AC.ID])]);
     const letters = deleteRowsBulk(SH.LETTERS, r => ids[String(r[LT.ACT])]);
     const opens = deleteRowsBulk(SH.OPENS, r => ids[String(r[OP.ACT])]);
@@ -806,9 +817,14 @@ function writeLetter(user, actId, input) {
   if (st !== 'open') throw new Error(st === 'ended' ? '這個流通神聖的愛活動已經截止寫信' : '主辦人已經停止這個活動的寫信');
   const from = rosterName(user);
   if (!from) throw new Error('NEED_BIND');
-  const { to, text, image, paper, vref, vtext, sign, font, video } = cleanLetterInput(input);
+  const { to, text, image, paper, vref, vtext, sign, font } = cleanLetterInput(input);
+  const video = ownVideoKey(user, cleanLetterInput(input).video, '');
   const id = newId('L');
-  withLock(() => sheet(SH.LETTERS).appendRow(safeRow([id, a.id, from, user.userId, to, text, image, paper, new Date(), false, vref, vtext, sign, font, video])));
+  withLock(() => {
+    const now = getAct(actId);   // 鎖住後再確認一次：活動可能剛好被刪除或停止
+    if (!now || stateOf(now) !== 'open') throw new Error('這個流通神聖的愛活動已經停止寫信');
+    sheet(SH.LETTERS).appendRow(safeRow([id, a.id, from, user.userId, to, text, image, paper, new Date(), false, vref, vtext, sign, font, video]));
+  });
   const s = lovedCount(a.id, to, user.userId);
   return { id, actId: a.id, actTitle: a.title, from, to, paper, opened: openedCount(a.id), loved: s.loved, writers: s.writers };
 }
@@ -832,6 +848,7 @@ function updateLetter(user, letterId, input) {
     const a = getAct(f.row[LT.ACT]);
     if (!a || stateOf(a) !== 'open') throw new Error('這個活動已經停止寫信，不能再修改');
     const sh = sheet(SH.LETTERS);
+    l.video = ownVideoKey(user, l.video, String(f.row[LT.VIDEO] || ''));
     sh.getRange(f.index, LT.TO + 1, 1, 4).setValues([safeRow([l.to, l.text, l.image, l.paper])]);
     sh.getRange(f.index, LT.VREF + 1, 1, 5).setValues([safeRow([l.vref, l.vtext, l.sign, l.font, l.video])]);
     // 不論什麼時候改、改了哪裏（含收信人名字），都還是同一封信：信件代碼不變、已送出的狀態也保留
@@ -842,15 +859,37 @@ function updateLetter(user, letterId, input) {
   });
 }
 
-/** 刪除一封信：寫信的人自己，或活動建立者／共同管理者／管理員 */
+/** 後台用的信件代號：由信件代碼算出來，看不出原本的代碼（不能拿去拆信），只能用來刪信 */
+function letterHandle(id) {
+  let salt = letterHandle.salt;
+  if (!salt) {
+    const p = PropertiesService.getScriptProperties();
+    salt = p.getProperty('LETTER_HANDLE_SALT');
+    if (!salt) { salt = Utilities.getUuid(); p.setProperty('LETTER_HANDLE_SALT', salt); }
+    letterHandle.salt = salt;
+  }
+  const d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + String(id));
+  return 'H' + d.slice(0, 10).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+/** 信件代碼或後台代號 → 試算表裏的那一列 */
+function findLetterAny(idOrHandle) {
+  const key = String(idOrHandle || '');
+  if (!/^H[0-9a-f]{20}$/.test(key)) return findLetter(key);
+  const data = sheet(SH.LETTERS).getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) if (letterHandle(data[i][LT.ID]) === key) return { index: i + 1, row: data[i] };
+  return null;
+}
+
+/** 刪除一封信：寫信的人自己，或活動建立者／共同管理者／管理員（後台傳來的是代號） */
 function deleteLetter(user, letterId) {
   return withLock(() => {
-    const f = findLetter(letterId);
+    const f = findLetterAny(letterId);
     if (!f) throw new Error('找不到這封信，可能已經被刪除');
     if (String(f.row[LT.FROM_UID]) !== user.userId) requireOwner(user, f.row[LT.ACT]);
-    const actId = String(f.row[LT.ACT]);
+    const actId = String(f.row[LT.ACT]), realId = String(f.row[LT.ID]);
+    PENDING_MEDIA.push(letterMedia([f.row]));
     sheet(SH.LETTERS).deleteRow(f.index);
-    const opens = deleteRows(SH.OPENS, r => String(r[OP.LETTER]) === String(letterId));
+    const opens = deleteRows(SH.OPENS, r => String(r[OP.LETTER]) === realId);
     clearLoved(actId);
     return { id: String(letterId), opens };
   });
@@ -863,14 +902,17 @@ function deleteLetters(user, actId, letterIds) {
   (Array.isArray(letterIds) ? letterIds : []).slice(0, 500).forEach(id => { want[String(id)] = true; });
   if (!Object.keys(want).length) throw new Error('請先選取要刪除的信');
   return withLock(() => {
-    const sh = sheet(SH.LETTERS), data = sh.getDataRange().getValues(), gone = {};
-    for (let i = data.length - 1; i >= 1; i--) {
-      const id = String(data[i][LT.ID]);
-      if (want[id] && String(data[i][LT.ACT]) === String(actId)) { sh.deleteRow(i + 1); gone[id] = true; }
-    }
-    const opens = deleteRows(SH.OPENS, r => gone[String(r[OP.LETTER])]);
+    // 後台傳來的可能是代號（H…）：在這個活動的信裏換算回信件代碼
+    const inAct = rows(SH.LETTERS).filter(r => String(r[LT.ACT]) === String(actId)), gone = {}, asked = {};
+    inAct.forEach(r => {
+      const id = String(r[LT.ID]), h = want[id] ? id : (Object.keys(want).some(k => k[0] === 'H') ? letterHandle(id) : '');
+      if (want[id] || (h && want[h])) { gone[id] = true; asked[want[id] ? id : h] = true; }
+    });
+    PENDING_MEDIA.push(letterMedia(inAct.filter(r => gone[String(r[LT.ID])])));
+    deleteRowsBulk(SH.LETTERS, r => gone[String(r[LT.ID])]);
+    const opens = deleteRowsBulk(SH.OPENS, r => gone[String(r[OP.LETTER])]);
     clearLoved(String(actId));
-    return { ids: Object.keys(gone), opens };
+    return { ids: Object.keys(asked), opens };
   });
 }
 
@@ -937,11 +979,14 @@ function openLetter(user, letterId) {
   // 收信不用填任何資料：沒登記過的人用 LINE 名稱記在收信紀錄（要回信或寫信時才需要登記姓名與手機）
   const name = rosterName(user) || String(user.displayName || '') || 'LINE 使用者';
   return withLock(() => {
-    let info = openInfo(letterId), first = false;
-    if (!info.openedAt) {
+    if (!findLetter(letterId)) throw new Error('找不到這封信，可能已經被刪除');
+    // 每個人第一次拆都記一筆（傳到群組的信可能有好幾個人拆）；「已收信」以最早的一筆為準
+    const opens = rows(SH.OPENS).filter(o => String(o[OP.LETTER]) === String(letterId));
+    const first = !opens.length;
+    if (!opens.some(o => String(o[OP.UID]).trim() === user.userId)) {
       sheet(SH.OPENS).appendRow(safeRow([new Date(), String(r[LT.ID]), String(r[LT.ACT]), name, user.displayName, user.userId]));
-      info = openInfo(letterId); first = true;
     }
+    const info = openInfo(letterId);
     return { status: 'opened', first, letter: letterContent(r, a), ...info };
   });
 }
@@ -1015,6 +1060,45 @@ function videoTicket(user) {
   CacheService.getScriptCache().put('vt:' + key, user.userId, 21600);
   return key;
 }
+/** 信上的影片代碼只能是自己領的（或這封信原本就有的）；別人的或自己編的一律不收 */
+function ownVideoKey(user, key, current) {
+  if (!key) return '';
+  if (key === current) return key;
+  return CacheService.getScriptCache().get('vt:' + key) === user.userId ? key : '';
+}
+/** Cloudflare 來問：這支影片已經沒有任何信在用（可以刪掉檔案） */
+function videoKeyGone(key) {
+  key = String(key || '');
+  if (!VIDEO_KEY_RE.test(key) || CacheService.getScriptCache().get('vt:' + key)) return false;
+  return !rows(SH.LETTERS).some(r => String(r[LT.VIDEO] || '') === key);
+}
+
+/* ---------- 刪信時一併刪掉照片（雲端硬碟）與影片（Cloudflare R2） ---------- */
+const VIDEO_SITE = 'https://line-love-letter.pages.dev';
+let PENDING_MEDIA = [];   // 鎖裏先記下來，回覆前（鎖外）再刪檔，不拖慢別人寫信
+function letterMedia(list) {
+  const out = { images: [], videos: [] };
+  (list || []).forEach(r => {
+    const m = /\/d\/([\w-]+)$/.exec(String(r[LT.IMAGE] || '')); if (m) out.images.push(m[1]);
+    const v = String(r[LT.VIDEO] || ''); if (VIDEO_KEY_RE.test(v)) out.videos.push(v);
+  });
+  return out;
+}
+function flushMedia() {
+  const all = PENDING_MEDIA; PENDING_MEDIA = [];
+  const images = [], videos = [];
+  all.forEach(m => { images.push.apply(images, m.images); videos.push.apply(videos, m.videos); });
+  images.slice(0, 200).forEach(id => {
+    try {
+      const f = DriveApp.getFileById(id);
+      if (/^上傳者：/.test(f.getDescription() || '') && !rows(SH.LETTERS).some(r => String(r[LT.IMAGE] || '').indexOf(id) >= 0)) f.setTrashed(true);
+    } catch (e) {}
+  });
+  if (videos.length) {
+    try { UrlFetchApp.fetchAll(videos.slice(0, 200).map(k => ({ url: VIDEO_SITE + '/api/video/delete?key=' + k, method: 'post', muteHttpExceptions: true }))); } catch (e) {}
+  }
+}
+
 /** Cloudflare 上傳程式來問：代碼是剛發出去的，或已經寫在某封信上 */
 function videoKeyAllowed(key) {
   key = String(key || '');
@@ -1026,10 +1110,12 @@ function videoKeyAllowed(key) {
 /** 刪除名單資料、自己寫的信、自己的收信紀錄、登入通行證 */
 function deleteMyData(user) {
   return withLock(() => {
-    const mine = new Set(rows(SH.LETTERS).filter(l => String(l[LT.FROM_UID]) === user.userId).map(l => String(l[LT.ID])));
+    const myRows = rows(SH.LETTERS).filter(l => String(l[LT.FROM_UID]) === user.userId);
+    const mine = new Set(myRows.map(l => String(l[LT.ID])));
+    PENDING_MEDIA.push(letterMedia(myRows));
     const roster = deleteRows(SH.ROSTER, r => String(r[2]).trim() === user.userId);
-    const letters = deleteRows(SH.LETTERS, r => String(r[LT.FROM_UID]) === user.userId);
-    const opens = deleteRows(SH.OPENS, r => String(r[OP.UID]) === user.userId || mine.has(String(r[OP.LETTER])));
+    const letters = deleteRowsBulk(SH.LETTERS, r => String(r[LT.FROM_UID]) === user.userId);
+    const opens = deleteRowsBulk(SH.OPENS, r => String(r[OP.UID]) === user.userId || mine.has(String(r[OP.LETTER])));
     let coadmins = 0;
     if (SpreadsheetApp.getActive().getSheetByName(SH.COADMINS)) coadmins = deleteRows(SH.COADMINS, r => String(r[CA.UID]).trim() === user.userId);
     let templates = 0;

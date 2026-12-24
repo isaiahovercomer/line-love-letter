@@ -21,7 +21,14 @@ ok(nav && h2 && nav.y < h2.y, '導覽在標題上方');
 
 await pg.click('#w-manage'); await pg.waitForTimeout(1500);
 ok(await pg.locator('#d-back').count() === 1 && (await pg.innerText('h2')).includes('冬天的第一個問候'), '點「活動後台」直接打開這個活動的後台', await pg.innerText('h2'));
-ok(!pg.url().includes('manage='), '網址整理回首頁，重新整理不會一直跳後台');
+ok(pg.url().includes('manage='), '後台網址記成 ?manage=，重新整理還在後台');
+await pg.click('#d-back'); await pg.waitForTimeout(800);
+ok(!pg.url().includes('manage=') && await pg.locator('.card.act').count() > 0, '按「‹ 返回」回到活動列表，網址也回首頁（重新整理不會跳回後台）', pg.url());
+await pg.locator('.card.act').first().click(); await pg.waitForTimeout(1200);
+await pg.goBack(); await pg.waitForTimeout(800);
+ok(await pg.locator('.card.act').count() > 0 && !pg.url().includes('manage='), '手機返回鍵從後台回到活動列表', pg.url());
+await pg.goForward(); await pg.waitForTimeout(1200);
+ok(await pg.locator('#d-back').count() === 1, '再按下一頁回到後台');
 await pg.click('#d-back'); await pg.waitForTimeout(500);
 ok(await pg.locator('#h-new').count() === 1, '後台按返回回到首頁');
 

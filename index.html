@@ -165,7 +165,7 @@
   .stat { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 10px 6px; text-align: center; }
   .stat b { display: block; font-family: var(--serif); font-size: 26px; line-height: 1.2; }
   .stat span { font-size: 13px; color: var(--ink-2); }
-  .tabs { display: flex; gap: 6px; margin: 14px 0 6px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 6px; }
   .tabs button { flex: 1 1 auto; padding: 0 10px; white-space: nowrap; min-height: 40px; border-radius: 999px; border: 1.5px solid var(--rule); background: transparent; font-size: 14px; cursor: pointer; }
   .tabs button[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
   .pair { border-bottom: 1px solid var(--rule); padding: 12px 2px; }
@@ -463,8 +463,8 @@ Object.assign(I18N.zh, { editProfile: '✏️ 編輯我的資料', cancel: '取�
 Object.assign(I18N.en, { editProfile: '✏️ Edit my profile', cancel: 'Cancel', lineName: 'LINE name', noProfile: 'No profile found.', viewWritten: 'View letters I wrote', viewReceived: 'View letters I received', writeLetter: 'Write a letter', sharedDevice: 'Using a shared computer or someone else’s phone? Log out when finished to keep your information private. Your data will be available when you sign in again.', deleteProfileHint: 'Deleting removes your name and mobile number, letters you wrote (including photo links), and received-letter history. You will need to register again.', deleteProfile: 'Delete my data', profileWarning: 'After changing your name, letters addressed to your old name “{name}” cannot be opened. Ask the writer to send them again using your new name. The signatures on your letters will also change.', myActivities: 'Activities I joined', goWrite: 'Write a letter ›', viewMyLetters: 'View my letters ›' });
 Object.assign(I18N.zh, { mineActivity: '我在「{name}」寫的信', allActivities: '看全部活動寫過的信 ›', writtenCount: '你已寫信給 {n} 位', writtenEmpty: '你還沒寫過信。從活動的寫信入口寫第一封吧。', receivedCount: '你收過 {n} 封信，來自 {count} 位', receivedEmpty: '還沒有收過信。別人寫給你的信，你按「收信」拆開後就會出現在這裏。', noLetters: '還沒有信件', fromName: '來自 {name}', writtenAt: '寫於', receivedAt: '收於', activity: '活動', recipientOpenedChip: '對方已收信 🕊️', sent: '已送出', continueEdit: '未送出・繼續編輯 ›', openRead: '打開看 ›', backReceived: '‹ 我收過的信', backWritten: '‹ 我寫過的信', letterBy: '{name} 寫給你的信', receivedOn: '・你在 {name} 收信', sentPending: '・已送出，對方還沒收信', notSent: '・還沒送出' });
 Object.assign(I18N.en, { mineActivity: 'Letters I wrote in {name}', allActivities: 'View letters from all activities ›', writtenCount: 'You have written to {n} people', writtenEmpty: 'You have not written any letters yet. Open an activity to write your first.', receivedCount: 'You received {n} letters from {count} people', receivedEmpty: 'No letters received yet. Letters appear here after you open them.', noLetters: 'No letters yet', fromName: 'From {name}', writtenAt: 'Written', receivedAt: 'Received', activity: 'Activity', recipientOpenedChip: 'Opened 🕊️', sent: 'Sent', continueEdit: 'Unsent · Continue editing ›', openRead: 'Open ›', backReceived: '‹ Letters I received', backWritten: '‹ Letters I wrote', letterBy: 'A letter from {name}', receivedOn: ' · Received {name}', sentPending: ' · Sent, not yet opened', notSent: ' · Not sent' });
-Object.assign(I18N.zh, { backActivities: '‹ 我的流通神聖的愛活動', activityAdmin: '活動後台', loadingActivity: '正在載入活動後台…信件多的活動要等幾秒', lettersLabel: '信件', circulated: '神聖的愛流通成功', awaiting: '待收信', shareWriting: '發寫信入口到群組', writeToo: '我也寫一封', filter: '篩選', all: '全部', privacyNote: '🔒 信件內容使用者可見。這裏只顯示誰寫給誰、是否已送出與收信。', selectLettersHint: '點信件可展開；要一次刪除多封，按「選取」', notOpened: '未收信', unsentShort: '未送出', deleteLetter: '刪除這封信', emptyFilter: '這裏沒有信', emptyActivity: '還沒有人寫信。把寫信入口發到群組吧！', saveTemplate: '存成範本', stopWriting: '停止寫信', reopenWriting: '重新開放寫信', deleteActivity: '刪除活動', selectedLetters: '已選 {n} 封', openedByAt: '{name} 於 {count} 收信', wroteOn: '寫於 {name}' });
-Object.assign(I18N.en, { backActivities: '‹ My activities', activityAdmin: 'Manage activity', loadingActivity: 'Loading activity… Activities with many letters may take a few seconds.', lettersLabel: 'Letters', circulated: 'Divine love circulated', awaiting: 'Not opened', shareWriting: 'Share writing link to group', writeToo: 'Write a letter', filter: 'Filter', all: 'All', privacyNote: '🔒 Letter contents are visible to users. Here you can see the sender, recipient, and delivery status.', selectLettersHint: 'Select a letter to expand it. Choose Select to delete multiple letters.', notOpened: 'Not opened', unsentShort: 'Not sent', deleteLetter: 'Delete letter', emptyFilter: 'No letters here', emptyActivity: 'No letters yet. Share the writing link with a group!', saveTemplate: 'Save as template', stopWriting: 'Stop writing', reopenWriting: 'Reopen writing', deleteActivity: 'Delete activity', selectedLetters: '{n} letters selected', openedByAt: 'Opened by {name} on {count}', wroteOn: 'Written {name}' });
+Object.assign(I18N.zh, { backActivities: '‹ 我的流通神聖的愛活動', activityAdmin: '活動後台', loadingActivity: '正在載入活動後台…信件多的活動要等幾秒', lettersLabel: '信件', circulated: '神聖的愛流通成功', awaiting: '待收信', shareWriting: '發寫信入口到群組', writeToo: '我也寫一封', filter: '篩選', all: '全部', privacyNote: '🔒 信件內容只有寫信人和收信人看得到。這裏只顯示誰寫給誰、是否已送出與收信。', selectLettersHint: '點信件可展開；要一次刪除多封，按「選取」', notOpened: '未收信', unsentShort: '未送出', deleteLetter: '刪除這封信', emptyFilter: '這裏沒有信', emptyActivity: '還沒有人寫信。把寫信入口發到群組吧！', saveTemplate: '存成範本', stopWriting: '停止寫信', reopenWriting: '重新開放寫信', deleteActivity: '刪除活動', selectedLetters: '已選 {n} 封', openedByAt: '{name} 於 {count} 收信', wroteOn: '寫於 {name}' });
+Object.assign(I18N.en, { backActivities: '‹ My activities', activityAdmin: 'Manage activity', loadingActivity: 'Loading activity… Activities with many letters may take a few seconds.', lettersLabel: 'Letters', circulated: 'Divine love circulated', awaiting: 'Not opened', shareWriting: 'Share writing link to group', writeToo: 'Write a letter', filter: 'Filter', all: 'All', privacyNote: '🔒 Only the writer and the recipient can read a letter. Here you can see who wrote to whom and whether it was sent and opened.', selectLettersHint: 'Select a letter to expand it. Choose Select to delete multiple letters.', notOpened: 'Not opened', unsentShort: 'Not sent', deleteLetter: 'Delete letter', emptyFilter: 'No letters here', emptyActivity: 'No letters yet. Share the writing link with a group!', saveTemplate: 'Save as template', stopWriting: 'Stop writing', reopenWriting: 'Reopen writing', deleteActivity: 'Delete activity', selectedLetters: '{n} letters selected', openedByAt: 'Opened by {name} on {count}', wroteOn: 'Written {name}' });
 Object.assign(I18N.zh, { recipients: '收信人名單（{n} 人）', copy: '複製', screenshot: '截圖', rosterInfo: '已送出信件的不重複收信人，與「已有 {n} 人收到關心」相同。其中 {count} 人已收信。只列名字與封數，不含信件內容。', rosterEmpty: '還沒有已送出的收信人。送出後會列在這裏，不含信件內容。', noRecipients: '還沒有已送出的收信人', coManagers: '共同管理者（{n}）', coDescription: '共同管理者和建立者一樣可以看後台、編輯活動、停止或重新開放寫信、刪除信件；看不到信件內容。只有活動建立者可以新增或移除共同管理者，以及刪除活動。', remove: '移除', noCoManagers: '還沒有共同管理者', coCandidates: '點選名字即可新增。名單來自這個活動裏已經寫信或已經收信的人。', noCandidates: '目前沒有可新增的人', coUnopened: '還沒打開信的收信人還不能新增（尚未連結 LINE 帳號）。', coCreatorOnly: '只有活動建立者可以新增或移除共同管理者。', viaWrote: '寫過信', viaReceived: '已收信', viaBoth: '寫過信・已收信', rosterOpened: '已收信', rosterPending: '已送出未收', rosterMixed: '已收信 {n}、已送出未收 {count}', rosterLine: '{n} 封・{name}' });
 Object.assign(I18N.en, { recipients: 'Recipients ({n})', copy: 'Copy', screenshot: 'Save image', rosterInfo: 'Distinct recipients of sent letters: {n} people received care, and {count} have opened a letter. Only names and letter counts are shown.', rosterEmpty: 'Sent letter recipients will appear here. Letter contents are not included.', noRecipients: 'No sent letter recipients yet', coManagers: 'Co-managers ({n})', coDescription: 'Co-managers can view the activity, edit it, stop or reopen writing, and delete letters. They cannot see letter contents. Only the creator can add or remove co-managers or delete the activity.', remove: 'Remove', noCoManagers: 'No co-managers yet', coCandidates: 'Select a name to add a co-manager. This list contains people who wrote or received letters in this activity.', noCandidates: 'No one available to add', coUnopened: 'Recipients who have not opened a letter cannot yet be added because their LINE account is not linked.', coCreatorOnly: 'Only the creator can add or remove co-managers.', viaWrote: 'Wrote a letter', viaReceived: 'Received a letter', viaBoth: 'Wrote and received', rosterOpened: 'Opened', rosterPending: 'Sent, not opened', rosterMixed: 'Opened: {n}, not opened: {count}', rosterLine: '{n} letters · {name}' });
 Object.assign(I18N.zh, { templateName: '範本名稱', templateInfo: '範本只存活動名稱、說明、信紙主題、封面圖片和按鈕文字；不含截止時間、信件、收信人或名單。', templateShare: '分享給所有建立活動的人', templatePrivacy: '分享前請確認說明裏沒有個人資料（電話、地址等）。', startTemplate: '📋 從範本開始（點一下套用）', templateDelete: '刪除範本', myShared: '我的・已分享', myTemplate: '我的', sharedBy: '共享・{name}' });
@@ -483,6 +483,8 @@ Object.assign(I18N.zh, { videoPreparing: '正在讀取影片…', videoFinishing
 Object.assign(I18N.en, { videoPreparing: 'Reading the video…', videoFinishing: 'Almost done, saving the video…', videoEtaWait: 'Estimating time left…', videoEtaSec: 'About {n} s left', videoEtaMin: 'About {n} min {count} s left', videoElapsedSec: '{n} s elapsed', videoElapsedMin: '{n} min {count} s elapsed' });
 Object.assign(I18N.zh, { videoAdd: '🎬 附一段影片（5 分鐘內，可不附）', videoCompressing: '正在縮小影片…{n}%', videoStayHint: '縮小影片時請停在這個畫面，之後上傳就可以離開。', videoUploading: '影片上傳中 {n}%（可以先送出信，離開畫面也會接著傳）', videoUploadingBg: '影片交給手機在背景上傳，可以離開這個畫面', videoUploaded: '✓ 影片已上傳', videoPaused: '影片上傳暫停，回到平台會自動接著傳', videoBgTitle: '上傳信裏的影片', videoCut: '影片超過 5 分鐘，只保留前 5 分鐘', videoRemove: '移除影片', videoNotYet: '影片還在上傳中，等一下再打開這封信就能看', videoRecheck: '重新檢查', videoStillCompressing: '影片還在縮小，請稍等一下再送出' });
 Object.assign(I18N.en, { videoAdd: '🎬 Add a video (up to 5 minutes, optional)', videoCompressing: 'Shrinking the video… {n}%', videoStayHint: 'Stay on this screen while the video shrinks. You can leave during the upload.', videoUploading: 'Uploading video {n}% (you can send the letter now; the upload resumes if you leave)', videoUploadingBg: 'Your phone is uploading the video in the background. You can leave this screen.', videoUploaded: '✓ Video uploaded', videoPaused: 'Video upload paused. It resumes when you open the platform again.', videoBgTitle: 'Uploading the letter video', videoCut: 'The video is longer than 5 minutes; only the first 5 minutes are kept.', videoRemove: 'Remove video', videoNotYet: 'The video is still uploading. Open this letter again a little later.', videoRecheck: 'Check again', videoStillCompressing: 'The video is still shrinking. Please wait a moment before sending.' });
+Object.assign(I18N.zh, { signupOverview: '登記總覽', extendDeadlineHint: '截止時間已經過了：請把截止時間延後，就能再開放寫信', deadlinePast: '截止時間已經過了，請選一個之後的時間' });
+Object.assign(I18N.en, { signupOverview: 'Sign-up overview', extendDeadlineHint: 'The deadline has passed. Move the deadline later to open writing again.', deadlinePast: 'The deadline has already passed. Please choose a later time.' });
 Object.assign(I18N.zh, { installActCard: '📲 加到手機主畫面', installActBtn: '📲 把這個活動加到手機主畫面', installActHint: '加到主畫面後，隨時點開就能寫信，不怕群組訊息被洗掉。', installActIntro: '把「{name}」加到手機主畫面，之後一點就能寫信，不用再翻 LINE 群組找訊息。', openActivity: '前往寫信', actAlreadyInstalled: '已經加到主畫面了，從主畫面的圖示打開即可。' });
 Object.assign(I18N.en, { installActCard: '📲 Add to home screen', installActBtn: '📲 Add this activity to your home screen', installActHint: 'Open it any time to write, even after the group message scrolls away.', installActIntro: 'Add “{name}” to your home screen to write a letter with one tap, without searching your LINE chats.', openActivity: 'Write a letter', actAlreadyInstalled: 'Already on your home screen. Open it from the icon.' });
 Object.assign(I18N.zh, { cardBrand: '✉️ 流通神聖的愛圖卡', forwardOthers: '轉傳給其他群組或朋友', forwardLetter: '把這封給「{name}」的信轉傳出去', forwardActivity: '轉傳「{name}」的寫信入口', chooseFriends: '選擇朋友或群組', activityMissing: '找不到這個流通神聖的愛活動。', shortLetterMissing: '找不到這封信。', coverAlt: '封面圖片' });
@@ -606,7 +608,9 @@ const sigDate = (t, lang = language) => {
   const m = /^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/.exec(String(t || ''));
   return m ? (lang === 'en' ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : `${m[1]}年${+m[2]}月${+m[3]}日`) : String(t || '');
 };
-const shortTime = s => { const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s || ''); return m ? `${+m[2]}/${+m[3]} ${m[4]}:${m[5]}` : ''; };
+// 不是今年的日期要寫年份（例如 2025/1/1 10:00），免得看不出是哪一年
+const colon = () => language === 'en' ? ': ' : '：';
+const shortTime = s => { const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s || ''); return m ? `${+m[1] !== new Date().getFullYear() ? m[1] + '/' : ''}${+m[2]}/${+m[3]} ${m[4]}:${m[5]}` : ''; };
 
 let toastTimer;
 function toast(msg) {
@@ -757,7 +761,7 @@ function previewThemeMusic(k) {
   if (!PAPERS[k]) return;
   if (themeAudioKey === k && themeAudio && !themeAudio.paused) return;
   stopThemeMusic();
-  if (!themeWantSound) { themeAudioKey = k; return; }
+  if (!themeWantSound) { themeAudioKey = k; syncMusicToggle(); return; }   // 音樂關著：仍留「播放音樂」按鈕
   const a = new Audio();          // 延遲載入：點了才建立
   a.src = 'audio/' + encodeURIComponent(k) + '.mp3';
   a.loop = true;
@@ -1293,6 +1297,7 @@ async function logout() {
   if (!DEMO && getSession()) { try { await api('logout', {}); } catch (e) {} }
   try { Object.keys(localStorage).filter(k => k.startsWith('loveletter.')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
   try { sessionStorage.clear(); } catch (e) {}
+  try { indexedDB.deleteDatabase('loveletter-video'); } catch (e) {}   // 還沒傳完的影片也一併清掉
   if (!DEMO) { try { await Promise.race([liffOk(), new Promise(r => setTimeout(r, 3000))]); if (liff.isLoggedIn()) liff.logout(); } catch (e) {} }
   ME = null;
   location.replace(`${location.origin}${location.pathname}?loggedout${DEMO ? '&demo' : ''}`);
@@ -1389,6 +1394,8 @@ async function main() {
     if (!DEMO && !getSession()) {
       await liffOk();
       if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+      // 重新登入（可能換了一個 LINE 帳號）：上一位的暫存資料不能拿來用
+      try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
       try { setSession(await api('session')); } catch (e) {}
     }
     if (route === 'letter') return letterFlow(await pre);
@@ -1428,8 +1435,8 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.30.2';
-const APP_DATE = '2026/12/15';
+const APP_VERSION = '1.30.3';
+const APP_DATE = '2026/12/24';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver"><span id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</span> · <a data-i18n="overview" href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
 function confirmLogout(btn) { armThen(btn, '確定登出？', () => logout()); }
@@ -1437,7 +1444,7 @@ function confirmLogout(btn) { armThen(btn, '確定登出？', () => logout()); }
 /* ---------- 使用說明：第一次登入後自動出現，之後可從頁尾再打開 ---------- */
 const GUIDES = {
   writer: [
-    ['✉️', '寫一封信', '在信紙上填收信人的名字，寫下想對他說的悄悄話。可以換信紙（分成日常、節日、季節、人生場景、召會生活五類，有畢業、離別、遠距、重逢、思念等），也可以附一張照片。活動頁會帶上相應的淡色調、花邊和背景浮水印。', [['gold', '儲存並送出']]],
+    ['✉️', '寫一封信', '在信紙上填收信人的名字，寫下想對他說的悄悄話。可以換信紙（分成日常、節日、季節、人生場景、召會生活五類，有畢業、離別、遠距、重逢、思念等），也可以附一張照片或一段 5 分鐘內的影片。活動頁會帶上相應的淡色調、花邊和背景浮水印。', [['gold', '儲存並送出']]],
     ['🎵', '主題會配上音樂', '點選主題，會配上詩歌曲調的純音樂。不想聽就按「停止音樂」。收信的人要自己按「打開聲音聆聽」才會播放。', [['ghost', '停止音樂'], ['ghost', '打開聲音聆聽']]],
     ['🔓', '按收信就能拆開', '信是私訊給對方的。收信人按下「收信」並用 LINE 開啟就能拆開，不用填姓名或手機。要回信或寫新的信時，才需要填姓名和手機核對身份。請把信直接傳給收信人本人。', [['gold', '收信']]],
     ['📖', '可以選一節經文', '備選經文都在這一頁，分幾行排列。點一下，出處和恢復本內容會一起填好，也可以自己寫。'],
@@ -1457,7 +1464,7 @@ const GUIDES = {
 };
 const GUIDE_EN = {
   writer: [
-    ['Write a letter', 'Enter the recipient’s name and write a personal message. Choose stationery from the five categories and optionally attach a photo.'],
+    ['Write a letter', 'Enter the recipient’s name and write a personal message. Choose stationery from the five categories and optionally attach a photo or a video up to 5 minutes.'],
     ['Music for each theme', 'Choose a theme to hear instrumental hymn music. Select Stop music to turn it off. Recipients choose whether to turn on sound.'],
     ['Open a letter', 'Send the letter privately to its recipient. They can open it in LINE without entering a name or mobile number. These are needed only when writing or replying.'],
     ['Choose a Bible verse', 'Choose a suggested verse to fill in its reference and Recovery Version text, or enter your own.'],
@@ -1609,7 +1616,9 @@ function writeForm(edit, presetTo, resume) {
   if (ACT.state !== 'open') {
     return view(`${topHtml(ME.name)}${writeNav()}<div class="card center"><div class="big-emoji">⏳</div><h2>${esc(ACT.title)}</h2>${actCountBadges(ACT, 'center')}<p data-i18n="${ACT.state === 'ended' ? 'activityEnded' : 'activityStopped'}"></p></div>${footHtml()}`, 'write', themeOf(ACT));
   }
-  const d = edit || readDraft(ACT.id);
+  let d = edit || readDraft(ACT.id);
+  // 回信或「繼續把愛傳下去」：手上的草稿是寫給別人的，就不要帶進來（免得把給 A 的話寄給 B）
+  if (!edit && presetTo !== undefined && (d.text || d.to) && normKey(d.to || '') !== normKey(presetTo || '')) d = {};
   const paper = d.paper || ACT.paper || 'rose';
   const font = LETTER_FONTS[d.font] ? d.font : (!edit && LETTER_FONTS[lsGet('loveletter.font')] ? lsGet('loveletter.font') : 'serif');
   PHOTO = d.photo || d.image || '';
@@ -1657,7 +1666,7 @@ function writeForm(edit, presetTo, resume) {
 
   let cur = paper, curFont = LETTER_FONTS[font] ? font : 'serif';
   const signVal = () => { const v = $('w-sign').value.trim(); return v && v !== ME.name ? v : ''; };   // 跟登記姓名一樣就不另存
-  const keep = () => { if (!edit) saveDraft(ACT.id, { to: $('w-to').value, text: $('w-text').value, paper: cur, font: curFont, photo: PHOTO, video: VIDEO, vref: $('v-ref').value, vtext: $('v-text').value, sign: $('w-sign').value }); };
+  const keep = () => { if (!edit) saveDraft(ACT.id, { to: $('w-to').value, text: $('w-text').value, paper: cur, font: curFont, photo: PHOTO, video: VIDEO, vref: $('v-ref').value, vtext: $('v-text').value, sign: $('w-sign').value.trim() === String(ME.name || '').trim() ? '' : $('w-sign').value }); };
   if (edit) $('w-cancel').onclick = () => { PHOTO = ''; VIDEO = ''; writeForm(); };
   // 分類分頁：一次只顯示一類；目前選的信紙所在分類有小圓點
   document.querySelectorAll('.pp-tabs [data-tab]').forEach(t => t.onclick = () => {
@@ -1679,8 +1688,8 @@ function writeForm(edit, presetTo, resume) {
     lsSet('loveletter.font', curFont);
     const f = fontOf(curFont);
     const h = $('w-font-hint'); if (h) h.hidden = true;
-    if (f) { const pick = curFont, t = setTimeout(() => { const h1 = $('w-font-hint'); if (h1 && curFont === pick) { h1.textContent = formatI18n('fontLoading', { name: t(curFont) }); h1.hidden = false; } }, 400);
-      letterFontReady(curFont, [...$('paper').querySelectorAll('input, textarea')].map(x => x.value).join('') + '親愛的：— ' + today).then(() => { clearTimeout(t); const h2 = $('w-font-hint'); if (h2 && curFont === pick) h2.hidden = true; }); }
+    if (f) { const pick = curFont, tm = setTimeout(() => { const h1 = $('w-font-hint'); if (h1 && curFont === pick) { h1.textContent = formatI18n('fontLoading', { name: t(curFont) }); h1.hidden = false; } }, 400);
+      letterFontReady(curFont, [...$('paper').querySelectorAll('input, textarea')].map(x => x.value).join('') + '親愛的：— ' + today).then(() => { clearTimeout(tm); const h2 = $('w-font-hint'); if (h2 && curFont === pick) h2.hidden = true; }); }
   });
   bindWriterMusic();
   const ta = $('w-text');
@@ -1965,6 +1974,7 @@ async function uploadVideo(key) {
       if (!r.ok) throw new Error(r.error);
       await vForget(key);
       setVideoState(key, { state: 'done', pct: 1 });
+      refreshVideoWaits(key);
       setTimeout(() => { if (VIDEO_STATE[key] && VIDEO_STATE[key].state === 'done') { delete VIDEO_STATE[key]; drawVideoBar(); } }, 4000);
     } catch (e) {
       setVideoState(key, { state: 'error' });
@@ -1997,7 +2007,7 @@ function watchBgFetch(key, bf, total) {
   });
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
-  if (e.data && e.data.type === 'videoDone') { setVideoState(e.data.key, { state: 'done', pct: 1 }); }
+  if (e.data && e.data.type === 'videoDone') { setVideoState(e.data.key, { state: 'done', pct: 1 }); refreshVideoWaits(e.data.key); }
   if (e.data && e.data.type === 'videoFail') { setVideoState(e.data.key, { state: 'error' }); uploadVideo(e.data.key); }
 });
 /** 打開平台、回到畫面、重新連上網路時：還沒傳完的影片接著傳 */
@@ -2012,6 +2022,13 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 function drawVideo(keep) {
   const box = $('w-video'); if (!box) return;
   if (VIDEO_BUSY) return;
+  if (VIDEO && !VIDEO_LOCAL[VIDEO] && VIDEO_REAL() && window.indexedDB && !drawVideo.tried) {
+    // 重新整理後接續草稿：影片還在手機裡（還沒傳完）就用手機裡的檔案預覽
+    drawVideo.tried = true; const k = VIDEO;
+    Promise.all([vBlobGet(k + '.mp4'), vBlobGet(k + '.jpg')]).then(([mp4, jpg]) => {
+      if (mp4 && !VIDEO_LOCAL[k]) { VIDEO_LOCAL[k] = { mp4: URL.createObjectURL(mp4), jpg: jpg ? URL.createObjectURL(jpg) : '' }; if (VIDEO === k) drawVideo(keep); }
+    }).catch(() => {}).finally(() => { drawVideo.tried = false; });
+  }
   if (VIDEO) {
     box.innerHTML = `<div class="photo photo-wrap vid-wrap">${videoTag(VIDEO)}<button class="photo-x" id="vd-x" type="button" aria-label="移除影片" data-i18n-attr="aria-label:videoRemove">×</button></div><p class="v-status" id="v-status" role="status">${esc(videoStatusText(VIDEO))}</p>`;
     $('vd-x').onclick = () => { const k = VIDEO; VIDEO = ''; if (k && VIDEO_STATE[k] && VIDEO_STATE[k].state !== 'done') { vForget(k).catch(() => {}); delete VIDEO_STATE[k]; drawVideoBar(); } drawVideo(keep); drawPhoto(keep); keep(); };
@@ -2070,6 +2087,10 @@ const videoTag = key => `<video class="lvid" data-video="${esc(key)}" controls p
 const videoHtml = key => VIDEO_KEY_RE.test(key || '') ? `<div class="photo vid-wrap">${videoTag(key)}</div>` : '';
 /** 截圖用：只放封面和 ▶ */
 const videoShotHtml = key => VIDEO_KEY_RE.test(key || '') ? `<div class="photo vid-shot"><img src="${esc(videoSrc(key, 'jpg'))}" alt=""><span aria-hidden="true">▶</span></div>` : '';
+/** 影片傳完了：畫面上「影片上傳中」的位置換回播放器 */
+function refreshVideoWaits(key) {
+  document.querySelectorAll('.vid-wait[data-video="' + key + '"]').forEach(ph => { const w = ph.closest('.vid-wrap') || ph.parentNode; ph.replaceWith(Object.assign(document.createElement('div'), { innerHTML: videoTag(key) }).firstChild); checkVideos(w); });
+}
 /** 還沒傳完的影片：換成「影片上傳中」，可以重新檢查 */
 function checkVideos(root = document) {
   root.querySelectorAll('video.lvid[data-video]:not([data-checked])').forEach(async v => {
@@ -2082,7 +2103,7 @@ function checkVideos(root = document) {
     const wrap = v.closest('.vid-wrap') || v.parentNode;
     if (!wrap || !v.isConnected) return;
     const ph = document.createElement('div');
-    ph.className = 'vid-wait';
+    ph.className = 'vid-wait'; ph.dataset.video = key;
     ph.innerHTML = `<span>🎬</span><p>${esc(t('videoNotYet'))}</p><button class="link" type="button">${esc(t('videoRecheck'))}</button>`;
     v.replaceWith(ph);
     ph.querySelector('button').onclick = () => { ph.replaceWith(Object.assign(document.createElement('div'), { innerHTML: videoTag(key) }).firstChild); checkVideos(wrap); };
@@ -2193,7 +2214,10 @@ async function writeFrom(actId, to) {
   ACT = act;
   if (!ME || !ME.name) ME = await api('me');
   await loadVerses();
-  const go = () => { writeForm(undefined, to); if (!to) $('w-to').focus(); openGuide('writer'); };
+  // 已經有寫給同一個人、還沒送出的信：接著那一封，不要多開一封重複的
+  let resume = null;
+  if (to) { try { const b = await api('writeBoot', { actId }); MINE = b.letters || null; resume = pendingLetter(MINE, null, to); } catch (e) {} }
+  const go = () => { resume ? writeForm(resume, undefined, true) : writeForm(undefined, to); if (!to) $('w-to').focus(); openGuide('writer'); };
   // 收信不用登記；要回信或寫新的信，才請他填姓名和手機核對身份
   if (!ME.name) return bindView('寫信前先核對身份', `收信的人會看到你的名字。為了確認信真的是你本人寫的、讓對方安心拆信，第一次寫信請填姓名和手機（只要填一次）。`, go);
   go();
@@ -2342,6 +2366,7 @@ const saveHome = () => cacheSet('home', { me: ME, acts: ACTS });
 let HOME_SELECT = false, HOME_SEL = new Set();   // 活動列表：選取多個活動一次刪除（只有建立者／網站總管理者能刪）
 const canDel = a => a.canDelete === true || (a.canDelete === undefined && a.mine === true);
 function renderHome() {
+  try { if (history.state && history.state.detail) history.replaceState(null, '', homeHref()); } catch (e) {}
   const deletable = ACTS.filter(canDel);
   if (!deletable.length) HOME_SELECT = false;
   HOME_SEL = new Set([...HOME_SEL].filter(id => deletable.some(a => a.id === id)));
@@ -2351,7 +2376,7 @@ function renderHome() {
     <p class="muted small" data-i18n="homeIntro">建立活動 → 把寫信入口發到群組 → 大家寫信、傳給收信人 → 在這裏看神聖的愛流通。</p>
     <button class="btn block gold" id="h-new" type="button" data-i18n="newActivity">＋ 建立流通神聖的愛活動</button>
     ${isStandalone() ? '' : '<button class="btn ghost block" id="h-install" type="button" style="margin-top:10px" data-i18n="install">📲 安裝到手機桌面</button>'}
-    ${ME && ME.isSuper ? '<button class="btn ghost block" id="h-overview" type="button" style="margin-top:10px" data-i18n="overview">登記總覽</button>' : ''}
+    ${ME && ME.isSuper ? '<button class="btn ghost block" id="h-overview" type="button" style="margin-top:10px" data-i18n="signupOverview">登記總覽</button>' : ''}
     ${deletable.length ? (HOME_SELECT ? `<div class="sel-bar" id="h-selbar">
         <button type="button" class="btn ghost" id="h-selall"><span data-i18n="${allOn ? 'deselectAll' : 'selectAll'}"></span></button>
         <span class="sel-count" id="h-selcount" data-i18n-template="selectedActivities" data-n="${HOME_SEL.size}"></span>
@@ -2390,7 +2415,7 @@ function renderHome() {
       const r = await api('deleteActs', { actIds: picked.map(a => a.id), rid });
       const gone = new Set(r.ids || picked.map(a => a.id));
       ACTS = ACTS.filter(a => !gone.has(a.id)); gone.forEach(id => cacheDel('detail:' + id)); saveHome();
-      HOME_SELECT = false; HOME_SEL = new Set(); toast(formatI18n('deletedActivities', { n: gone.size })); redraw();
+      HOME_SELECT = false; HOME_SEL = new Set(); toast(formatI18n('deletedActivities', { n: gone.size })); redraw(); prefetchMyLetters();
     }));
   }
 }
@@ -2511,7 +2536,7 @@ function renderActForm(a) {
     <section class="preview-box" aria-label="群組卡片預覽" data-i18n-attr="aria-label:preview">
       <div class="pv-title"><span data-i18n="previewTitle">👀 群組卡片預覽</span><span style="font-weight:400" data-i18n="previewHint">發到 LINE 群組會長這樣</span></div>
       <div id="a-preview"></div>
-    </section>`, '', a ? themeOf(a) : '');
+    </section>${footHtml()}`, '', a ? themeOf(a) : '');
   const formInput = () => ({ title: $('a-title').value.trim(), desc: $('a-desc').value.trim(), deadline: $('a-dl').value.replace('T', ' '),
     paper: $('a-paper').value, image: $('a-img').value.trim(), button: $('a-btn').value.trim() });
   let COVER_BAD = false;
@@ -2560,6 +2585,8 @@ function renderActForm(a) {
     if (!input.title) { $('a-title').focus(); throw new Error('請填寫活動名稱'); }
     if (UPLOADING) throw new Error('圖片還在上傳，請稍等一下');
     if (COVER_BAD) { $('a-img').focus(); throw new Error('圖片網址要是 https:// 開頭的完整網址'); }
+    // 截止時間不能是過去（編輯舊活動且沒改截止時間時不擋）
+    if (input.deadline && new Date(input.deadline.replace(' ', 'T')) < new Date() && !(a && a.deadline === input.deadline)) { $('a-dl').focus(); throw new Error(t('deadlinePast')); }
     if (a) { await api('updateAct', { actId: a.id, act: input, rid }); toast('已儲存'); return renderDetail(a.id); }
     const r = await api('createAct', { act: input, rid });
     ACTS.unshift(r.act); saveHome();
@@ -2578,7 +2605,26 @@ async function fetchDetail(id) {
   if (!detailOk(d)) throw new Error(formatI18n('detailIncomplete', { name: Object.keys(d || {}).join(',') }));
   return d;
 }
+/* 活動後台的頁面歷程：網址記成 ?manage=活動，重新整理還在後台；手機返回鍵回到活動列表 */
+function detailHistory(id) {
+  try {
+    const st = history.state;
+    if (st && st.detail === id) return;
+    if (st && st.detail) history.replaceState({ detail: id, fromHome: st.fromHome }, '', manageHref(id));
+    else history.pushState({ detail: id, fromHome: true }, '', manageHref(id));
+  } catch (e) {}
+}
+function leaveDetail() {
+  try { if (history.state && history.state.detail && history.state.fromHome) { history.back(); return true; } } catch (e) {}
+  return false;
+}
+addEventListener('popstate', e => {
+  const st = e.state;
+  if (st && st.detail) { if (VIEW !== 'detail:' + st.detail && ME) renderDetail(st.detail).catch(() => renderHome()); }
+  else if (/^detail:/.test(VIEW)) renderHome();
+});
 async function renderDetail(id) {
+  detailHistory(id);
   FILTER = 'all'; OPENED_ROW = ''; SELECT_MODE = false; SELECTED = new Set();
   const known = ACTS.find(x => x.id === id);
   if (known && known.state === 'open') rememberAct(id);
@@ -2589,11 +2635,20 @@ async function renderDetail(id) {
     view(`${topHtml(ME.name || ME.displayName)}<button class="back" type="button" id="d-back" data-i18n="backActivities">‹ 我的流通神聖的愛活動</button>
       <h2>${esc((known && known.title) || t('activityAdmin'))}</h2>
       <p class="muted small center" style="margin-top:24px" data-i18n="loadingActivity">正在載入活動後台…信件多的活動要等幾秒</p>${loading()}`, 'detail:' + id, themeOf(known || {}));
-    $('d-back').onclick = () => renderHome();
+    $('d-back').onclick = () => { if (!leaveDetail()) renderHome(); };
   }
   let fresh;
   try { fresh = await fetchDetail(id); }
-  catch (e) { if (cached) { toast(formatI18n('updateFailed', { name: translateBackendError(e.message) })); return; } throw e; }
+  catch (e) {
+    const net = /連線不穩|沒有網路|network|offline|fetch/i.test(String(e.message));
+    if (cached && net) { toast(formatI18n('updateFailed', { name: translateBackendError(e.message) })); return; }
+    if (!net) {
+      // 已經沒有權限（被移除共同管理者）或活動被刪掉：丟掉手機裡的舊資料，回到活動列表
+      cacheDel('detail:' + id); ACTS = ACTS.filter(x => x.id !== id); saveHome();
+      if (cached || VIEW === 'detail:' + id) { toast(translateBackendError(e.message)); renderHome(); return; }
+    }
+    throw e;
+  }
   cacheSet('detail:' + id, fresh);
   const i = ACTS.findIndex(x => x.id === id); if (i >= 0) { ACTS[i] = { ...ACTS[i], ...fresh.act }; saveHome(); }
   if (VIEW !== 'detail:' + id) return;                       // 已經離開這一頁
@@ -2608,7 +2663,8 @@ function drawDetail() {
   const a = DETAIL.act, list = DETAIL.list;
   const full = DETAIL.full === true;   // 後端只在網站總管理者時回傳 full 和信件內容；舊快取沒有 full，一律不顯示內容
   const paired = list.filter(l => l.openedAt);
-  const shown = FILTER === 'paired' ? paired : FILTER === 'pending' ? list.filter(l => !l.openedAt) : list;
+  const waiting = list.filter(l => l.sent && !l.openedAt);   // 待收信：已經送出、對方還沒拆（還沒送出的不算）
+  const shown = FILTER === 'paired' ? paired : FILTER === 'pending' ? waiting : list;
   const theme = themeOf(a);
   view(`${topHtml(ME.name || ME.displayName)}
     <button class="back" type="button" id="d-back" data-i18n="backActivities">‹ 我的流通神聖的愛活動</button>
@@ -2620,7 +2676,7 @@ function drawDetail() {
     <div class="stats">
       <div class="stat"><b>${list.length}</b><span data-i18n="lettersLabel">信件</span></div>
       <div class="stat"><b style="color:var(--ok)">${paired.length}</b><span data-i18n="circulated">神聖的愛流通成功</span></div>
-      <div class="stat"><b style="color:var(--gold-text)">${list.length - paired.length}</b><span data-i18n="awaiting">待收信</span></div>
+      <div class="stat"><b style="color:var(--gold-text)">${waiting.length}</b><span data-i18n="awaiting">待收信</span></div>
     </div>
     <div class="btn-row">
       <button class="btn gold" id="d-share" type="button" data-i18n="shareWriting">發寫信入口到群組</button>
@@ -2629,9 +2685,9 @@ function drawDetail() {
     <div class="tabs" role="group" aria-label="篩選" data-i18n-attr="aria-label:filter">
       <button type="button" data-f="all" aria-pressed="${FILTER === 'all'}"> <span data-i18n="all">全部</span> ${list.length}</button>
       <button type="button" data-f="paired" aria-pressed="${FILTER === 'paired'}"> <span data-i18n="circulated">神聖的愛流通成功</span> ${paired.length}</button>
-      <button type="button" data-f="pending" aria-pressed="${FILTER === 'pending'}"> <span data-i18n="awaiting">待收信</span> ${list.length - paired.length}</button>
+      <button type="button" data-f="pending" aria-pressed="${FILTER === 'pending'}"> <span data-i18n="awaiting">待收信</span> ${waiting.length}</button>
     </div>
-    ${full ? '' : '<p class="lock-note" id="d-privacy" data-i18n="privacyNote">🔒 信件內容使用者可見。這裏只顯示誰寫給誰、是否已送出與收信。</p>'}
+    ${full ? '' : '<p class="lock-note" id="d-privacy" data-i18n="privacyNote">🔒 信件內容只有寫信人和收信人看得到。這裏只顯示誰寫給誰、是否已送出與收信。</p>'}
     ${list.length ? (SELECT_MODE ? `<div class="sel-bar" id="d-selbar">
         <button type="button" class="btn ghost" id="d-selall"><span data-i18n="${shown.length && shown.every(l => SELECTED.has(l.id)) ? 'deselectAll' : 'selectAll'}"></span></button>
         <span class="sel-count" id="d-selcount" data-i18n-template="selectedLetters" data-n="${SELECTED.size}"></span>
@@ -2661,13 +2717,21 @@ function drawDetail() {
       ${DETAIL.canDeleteAct === true ? '<button class="btn danger" id="d-del" type="button" data-i18n="deleteActivity">刪除活動</button>' : ''}
     </div>
     <div id="d-tpl-form" hidden></div>${footHtml()}`, 'detail:' + a.id, theme);
-  $('d-back').onclick = () => renderHome();
+  $('d-back').onclick = () => { if (!leaveDetail()) renderHome(); };
   $('d-share').onclick = e => busy(e.currentTarget, () => sendAct(a));
   $('d-edit').onclick = () => renderActForm(a);
   $('d-tpl').onclick = () => templateSaveForm(a);
-  $('d-open').onclick = e => busy(e.currentTarget, async rid => { DETAIL.act = (await api('setOpen', { actId: a.id, open: !a.open, rid })).act; redrawDetail(); });
+  $('d-open').onclick = e => {
+    // 已過截止時間：重新開放也沒用，直接帶去改截止時間
+    if (a.state === 'ended' && a.open) { toast(t('extendDeadlineHint')); renderActForm(a); return; }
+    busy(e.currentTarget, async rid => {
+      DETAIL.act = (await api('setOpen', { actId: a.id, open: !a.open, rid })).act;
+      const i = ACTS.findIndex(x => x.id === a.id); if (i >= 0) { ACTS[i] = { ...ACTS[i], ...DETAIL.act }; saveHome(); }
+      redrawDetail(); refreshDetailQuiet(a.id);
+    });
+  };
   if ($('d-del')) $('d-del').onclick = e => armThen(e.currentTarget, formatI18n('confirmDeleteAct', { n: list.length }), () => busy(e.currentTarget, async rid => {
-    await api('deleteAct', { actId: a.id, rid }); ACTS = ACTS.filter(x => x.id !== a.id); saveHome(); cacheDel('detail:' + a.id); toast('已刪除'); renderHome();
+    await api('deleteAct', { actId: a.id, rid }); ACTS = ACTS.filter(x => x.id !== a.id); saveHome(); cacheDel('detail:' + a.id); toast('已刪除'); renderHome(); prefetchMyLetters();
   }));
   document.querySelectorAll('[data-ldel]').forEach(b => b.onclick = () => armThen(b, '確定刪除？刪了無法復原', () => busy(b, async rid => {
     await api('deleteLetter', { letterId: b.dataset.ldel, rid });
@@ -2675,7 +2739,7 @@ function drawDetail() {
     DETAIL.list = DETAIL.list.filter(x => x.id !== b.dataset.ldel);
     DETAIL.act = { ...DETAIL.act, letters: DETAIL.act.letters - 1, opened: DETAIL.act.opened - (gone && gone.openedAt ? 1 : 0) };
     const i = ACTS.findIndex(x => x.id === DETAIL.act.id); if (i >= 0) ACTS[i] = { ...ACTS[i], ...DETAIL.act };
-    OPENED_ROW = ''; toast('已刪除這封信'); redrawDetail();
+    OPENED_ROW = ''; toast('已刪除這封信'); redrawDetail(); saveHome(); refreshDetailQuiet(a.id);
   })));
   // 選取模式：勾選多封、全選目前篩選的信、一次刪除
   const redraw = () => { const y = scrollY; drawDetail(); scrollTo(0, y); };
@@ -2694,7 +2758,7 @@ function drawDetail() {
     DETAIL.list = DETAIL.list.filter(x => !gone.has(x.id));
     DETAIL.act = { ...DETAIL.act, letters: Math.max(0, DETAIL.act.letters - gone.size), opened: Math.max(0, DETAIL.act.opened - openedGone) };
     const i = ACTS.findIndex(x => x.id === DETAIL.act.id); if (i >= 0) ACTS[i] = { ...ACTS[i], ...DETAIL.act };
-    SELECTED = new Set(); SELECT_MODE = false; toast(formatI18n('deletedLetters', { n: gone.size })); redraw();
+    SELECTED = new Set(); SELECT_MODE = false; toast(formatI18n('deletedLetters', { n: gone.size })); redraw(); saveHome(); refreshDetailQuiet(a.id);
   }));
   document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FILTER = b.dataset.f; redrawDetail(); });
   document.querySelectorAll('[data-row]').forEach(b => b.onclick = () => { OPENED_ROW = OPENED_ROW === b.dataset.row ? '' : b.dataset.row; const y = scrollY; drawDetail(); scrollTo(0, y); });
@@ -2793,6 +2857,16 @@ function coAdminHtml(d) {
 }
 /** 在活動後台原地更新（新增共同管理者、停止寫信、刪信、切換篩選等），畫面停在原來的位置 */
 function redrawDetail() { const y = scrollY; drawDetail(); scrollTo(0, y); }
+/** 改動後在背景重抓後台資料：人數、可新增的共同管理者、首頁列表都跟著更新 */
+async function refreshDetailQuiet(id) {
+  try {
+    const fresh = await fetchDetail(id);
+    cacheSet('detail:' + id, fresh);
+    const i = ACTS.findIndex(x => x.id === id); if (i >= 0) { ACTS[i] = { ...ACTS[i], ...fresh.act }; saveHome(); }
+    if (VIEW !== 'detail:' + id || SELECT_MODE) return;
+    DETAIL = fresh; redrawDetail();
+  } catch (e) {}
+}
 function bindCoAdminActions() {
   document.querySelectorAll('[data-coadd]').forEach(b => b.onclick = () => {
     const name = (b.childNodes[0] && b.childNodes[0].textContent || '').trim();
@@ -3329,7 +3403,7 @@ function renderOverview(r) {
   view(`${topHtml(ME && (ME.name || ME.displayName) || '')}
     <button class="back" type="button" id="ov-back" data-i18n="back">‹ 返回</button>
     <div class="roster-head">
-      <h2 class="overview-sum" data-i18n="overview">登記總覽</h2>
+      <h2 class="overview-sum" data-i18n="signupOverview">登記總覽</h2>
       <div class="roster-acts">
         <button class="btn ghost" type="button" id="ov-copy" data-i18n="copy">複製</button>
         <button class="btn ghost" type="button" id="ov-shot" data-i18n="screenshot">截圖</button>
@@ -3339,7 +3413,7 @@ function renderOverview(r) {
     <div class="card overview-list" id="ov-list">
       ${people.length ? people.map(p => `<div class="row">
         <div><div class="nm">${esc(p.name || '')}</div>
-          <div class="meta">${esc(p.phone || '')}${p.lineName ? `　LINE：${esc(p.lineName)}` : ''}${p.time ? `　<span data-i18n-template="registeredAt" data-name="${esc(p.time)}"></span>` : ''}</div></div>
+          <div class="meta">${esc(p.phone || '')}${p.lineName ? `　LINE${colon()}${esc(p.lineName)}` : ''}${p.time ? `　<span data-i18n-template="registeredAt" data-name="${esc(p.time)}"></span>` : ''}</div></div>
         <div class="st" data-profile-count data-sent="${Number(p.written) || 0}" data-received="${Number(p.received) || 0}"></div>
       </div>`).join('') : '<div class="empty small" data-i18n="noRegistrations">還沒有人登記</div>'}
     </div>
@@ -3352,7 +3426,7 @@ function renderOverview(r) {
     toast(t('overviewCopied'));
   });
   if (shot) shot.onclick = e => busy(e.currentTarget, async () => {
-    const blob = await sheetPng(t('overview'), formatI18n('registeredTotal', { n: total }), people.length
+    const blob = await sheetPng(t('signupOverview'), formatI18n('registeredTotal', { n: total }), people.length
       ? people.map(p => ({ name: p.name || '', st: language === 'en' ? `Written: ${p.written || 0} · Received: ${p.received || 0}` : `寫過 ${p.written || 0} 封・收過 ${p.received || 0} 封` }))
       : [{ name: t('noRegistrations'), st: '' }]);
     const res = await shareOrDownloadPng(blob, '登記總覽.png');
@@ -3398,7 +3472,7 @@ async function myDataRender(d) {
     <button class="back" type="button" onclick="location.href='./${DEMO ? '?demo' : ''}'" data-i18n="back">‹ 返回</button>
     <h2 data-i18n="myProfile">我的個人資料</h2>
     <div class="card">${d.found ? `
-      <p><span data-i18n="name">姓名</span>：<b>${esc(d.name)}</b><br><span data-i18n="phone">手機</span>：${esc(d.phone)}<br><span data-i18n="lineName">LINE 名稱</span>：${esc(d.lineName)}</p>
+      <p><span data-i18n="name">姓名</span>${colon()}<b>${esc(d.name)}</b><br><span data-i18n="phone">手機</span>${colon()}${esc(d.phone)}<br><span data-i18n="lineName">LINE 名稱</span>${colon()}${esc(d.lineName)}</p>
       <p class="small muted" data-profile-count data-sent="${Number(d.sent) || 0}" data-received="${Number(d.received) || 0}"></p>
       <button class="btn ghost block" id="m-edit" type="button" aria-expanded="false" data-i18n="editProfile">✏️ 編輯我的資料</button>
       <div class="profile-edit" id="m-form" hidden>
@@ -3528,7 +3602,7 @@ function actFlex(a) {
     ...lovedLine(a.loved, p, a.writers) ];
   if (a.desc) body.push({ type: 'text', text: a.desc.length > 160 ? a.desc.slice(0, 158) + '…' : a.desc, size: 'sm', color: '#67645F', wrap: true, margin: 'md' });
   if (shortTime(a.deadline)) body.push({ type: 'text', text: t('deadline') + shortTime(a.deadline), size: 'xs', color: '#67645F', margin: 'md' });
-  return { type: 'flex', altText: `✉️ ${a.title}：${btnLabel(a)}`.slice(0, 400), contents: {
+  return { type: 'flex', altText: `✉️ ${a.title}${colon()}${btnLabel(a)}`.slice(0, 400), contents: {
     type: 'bubble',
     ...(isHttps(a.image) ? { hero: { type: 'image', url: a.image, size: 'full', aspectRatio: '20:13', aspectMode: 'cover', action: { type: 'uri', label: btnLabel(a), uri: actUrl(a.id) } } } : {}),
     styles: { body: { backgroundColor: p.paper }, footer: { backgroundColor: p.paper } },
