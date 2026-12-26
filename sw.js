@@ -1,12 +1,12 @@
 // 安裝到手機桌面用的 Service Worker。
 // 網頁本身：先用存好的版本立刻顯示，同時在背景抓最新版；有新版就通知畫面「重新整理即可更新」。
 // 字體、圖示、截圖工具：下載過就一直存著（另放一個不隨改版清掉的快取）。
-const CACHE = 'loveletter-v1.31.1';
+const CACHE = 'loveletter-v1.31.2';
 const ASSETS = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg',
   './icons/favicon-32.png', './icons/apple-touch-icon.png', './icons/maskable-512.png', './img/in-christ.svg', './img/themes/rose.svg', './img/themes/sky.svg', './img/themes/kraft.svg', './img/themes/mint.svg', './img/themes/winter.svg', './img/themes/midautumn.svg', './img/themes/duanwu.svg', './img/themes/chuxi.svg', './img/themes/winterbreak.svg', './img/themes/summer.svg', './img/themes/xmas.svg', './img/themes/newyear.svg', './img/themes/thanks.svg', './img/themes/grad.svg', './img/themes/birthday.svg', './img/themes/gospel.svg', './img/themes/love.svg', './img/themes/shepherd.svg', './img/themes/build.svg', './img/themes/farewell.svg', './img/themes/distance.svg', './img/themes/reunion.svg', './img/themes/missing.svg'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 const KEEP = 'loveletter-keep';   // 字體小檔、截圖工具：不隨改版清掉，改版後不用重新下載

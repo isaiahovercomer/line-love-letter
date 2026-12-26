@@ -49,7 +49,7 @@
     /* 平台配色「米白暖杏」（三個 LINE 平台各一色：活動登記鼠尾草綠、連結卡霧藍、這裡暖杏）；
        海軍藍內文、金色封蠟、磚紅保留；信紙各有自己的顏色。文字對比都 ≥ 4.5（WCAG AA） */
     --sky: #FAF6F0; --sky-2: #F3EADC; --card: #FFFFFF;
-    --ink: #2F3343; --ink-2: #67645F; --rule: #EADFCE;
+    --ink: #2F3343; --ink-2: #57544F; --rule: #EADFCE;
     --gold: #A9824E; --gold-text: #7E5B2C; --gold-soft: rgba(169,130,78,.16); --on-gold: #1F1709;
     --stamp: #B03A2E; --ok: #2E6B4F;
     --color-primary: var(--ink); --color-secondary: var(--gold);
@@ -104,7 +104,7 @@
   .back { background: none; border: 0; color: var(--ink-2); padding: 6px 0; cursor: pointer; font-size: 15px; }
   .link { background: none; border: 0; color: var(--gold-text); text-decoration: underline; cursor: pointer; padding: 4px 0; font-size: 14px; }
   .foot { text-align: center; margin-top: 28px; }
-  .foot .ver { margin-top: 10px; font-size: 12px; color: var(--ink-2); opacity: .7; letter-spacing: .04em; }
+  .foot .ver { margin-top: 10px; font-size: 12px; color: var(--ink-2); letter-spacing: .04em; }
 
   label.f { display: block; margin: 14px 0 4px; font-weight: 700; font-size: 15px; }
   .f-hint { font-size: 13px; color: var(--ink-2); margin: 2px 0 0; }
@@ -212,7 +212,7 @@
   .paper .actname { font-family: var(--sans); font-size: 12px; color: var(--p-accent); font-weight: 700; letter-spacing: .1em; height: 32px; }
   .paper .dear { display: flex; align-items: baseline; gap: 6px; font-size: 19px; height: 32px; padding-right: 50px; }
   .paper .dear input { flex: 1; min-width: 0; height: 30px; border: 0; border-bottom: 1.5px dashed var(--p-accent); background: transparent; font-family: var(--serif); font-size: 19px; font-weight: 700; color: var(--p-ink); padding: 0 4px; border-radius: 0; }
-  .paper .dear input::placeholder { color: color-mix(in srgb, var(--p-ink) 40%, transparent); font-weight: 500; }
+  .paper .dear input::placeholder { color: color-mix(in srgb, var(--p-ink) 75%, transparent); font-weight: 500; }
   .paper textarea { display: block; width: 100%; min-height: 224px; border: 0; background: transparent; resize: none; font-family: var(--serif); font-size: 17px; line-height: 32px; color: var(--p-ink); padding: 0; margin: 0; overflow: hidden; }
   .paper textarea:focus, .paper .dear input:focus { outline: none; }
   .paper, .paper .dear input, .paper textarea, .paper .sign input { font-family: var(--lf, var(--serif)); }
@@ -407,6 +407,7 @@
   .tabs button, .shot-btn, .save-sheet .ss-btns .btn, .cover-pick .btn { min-height: 44px; }
   .papers .pg-grid button, .photo-pick { height: auto; min-height: 44px; }
   .photo-x, .cover-thumb .photo-x, .tpl-x { width: 44px; height: 44px; }
+  header.top a.brand, .w-nav a.link, .foot a, .guide-credit a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
   .verse-picks { gap: 0; }
   .verse-picks .vp-tabs { margin-bottom: 0; }
   .verse-picks .vg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1490,8 +1491,8 @@ async function main() {
 const topHtml = (who = '') => `<header class="top"><a class="brand" id="top-home" href="${homeHref()}" aria-label="回首頁" data-i18n-attr="aria-label:home"><img src="img/in-christ.svg" alt=""><h1 data-i18n="brand">流通神聖的愛圖卡</h1></a><span class="who">${esc(who)}</span><button type="button" class="lang-toggle" onclick="toggleLanguage()" data-i18n-attr="aria-label:language" aria-label="切換語言">中 / EN</button></header>${DEMO ? '<div class="demo-note" data-i18n="demo">預覽模式：使用範例資料，不會真的送出。</div>' : ''}`;
 /** 版本號：每次改版都要更新（日期.當天第幾版），顯示在每頁最下面 */
 // 版本號（語意化版本 X.Y.Z）：每次改版執行 sh scripts/bump-version.sh（新功能）或加 patch（修正）
-const APP_VERSION = '1.31.1';
-const APP_DATE = '2026/12/24';
+const APP_VERSION = '1.31.2';
+const APP_DATE = '2026/12/26';
 const footHtml = (opts = {}) => `<div class="foot"><button class="link" type="button" onclick="openGuide(GUIDE_KIND, true)" data-i18n="guide">使用說明</button>${opts.hideMine ? '' : `　<button class="link" type="button" onclick="location.href='?mine${DEMO ? '&demo=mine' : ''}'" data-i18n="myLetters">我寫過的信</button>`}　<button class="link" type="button" onclick="location.href='?mydata${DEMO ? '&demo=mydata' : ''}'" data-i18n="myProfile">我的個人資料</button>　<button class="link" type="button" id="foot-logout" onclick="confirmLogout(this)" data-i18n="logout">登出</button><div class="ver"><span id="app-ver"><span data-i18n="footerBrand">流通神聖的愛</span> v${APP_VERSION}（${APP_DATE}）</span> · <a data-i18n="overview" href="https://isaiah-hub.pages.dev/" style="color:inherit;text-decoration:underline">網頁總覽</a></div></div>`;
 /** 頁尾的登出：先問一次，避免誤按 */
 function confirmLogout(btn) { armThen(btn, '確定登出？', () => logout()); }
@@ -2141,7 +2142,7 @@ if (window.MutationObserver) new MutationObserver(() => { if (document.querySele
 const videoTag = key => `<video class="lvid" data-video="${esc(key)}" controls playsinline preload="none" poster="${esc(videoSrc(key, 'jpg'))}" src="${esc(videoSrc(key))}"></video>`;
 const videoHtml = key => VIDEO_KEY_RE.test(key || '') ? `<div class="photo vid-wrap">${videoTag(key)}</div>` : '';
 /** 截圖用：只放封面和 ▶ */
-const videoShotHtml = key => VIDEO_KEY_RE.test(key || '') ? `<div class="photo vid-shot"><img src="${esc(videoSrc(key, 'jpg'))}" alt=""><span aria-hidden="true">▶</span></div>` : '';
+const videoShotHtml = key => VIDEO_KEY_RE.test(key || '') ? `<div class="photo vid-shot"><img decoding="async" src="${esc(videoSrc(key, 'jpg'))}" alt=""><span aria-hidden="true">▶</span></div>` : '';
 /** 影片傳完了：畫面上「影片上傳中」的位置換回播放器 */
 function refreshVideoWaits(key) {
   document.querySelectorAll('.vid-wait[data-video="' + key + '"]').forEach(ph => { const w = ph.closest('.vid-wrap') || ph.parentNode; ph.replaceWith(Object.assign(document.createElement('div'), { innerHTML: videoTag(key) }).firstChild); checkVideos(w); });
@@ -2322,7 +2323,7 @@ function drawLetter(r) {
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
       <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
-      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}${videoHtml(l.video)}
+      ${imgOk(l.image) ? `<div class="photo"><img loading="lazy" decoding="async" src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}${videoHtml(l.video)}
       ${verseShow(l)}
       <div class="sign">— ${esc(l.sign || l.from)}</div>
       <div class="date" data-display-date="${esc(l.time)}">${esc(sigDate(l.time))}</div>
@@ -2543,7 +2544,7 @@ async function drawTemplates({ fill }) {
     box.innerHTML = `<p class="tpl-head" data-i18n="startTemplate">📋 從範本開始（點一下套用）</p><div class="tpl-list">${TEMPLATES.map(t => {
       const p = paperOf(t.paper);
       return `<button type="button" class="tpl" data-tpl="${esc(t.id)}" aria-pressed="${t.id === picked}" style="--tp-env:${p.env};--tp-accent:${p.accent}">
-        <div class="tpl-img">${imgOk(t.image) ? `<img src="${esc(t.image)}" alt="" loading="lazy">` : esc(p.sym)}</div>
+        <div class="tpl-img">${imgOk(t.image) ? `<img src="${esc(t.image)}" alt="" loading="lazy" decoding="async">` : esc(p.sym)}</div>
         <div class="tpl-name">${esc(t.name)}</div>
         <div class="tpl-meta">${t.mine ? `<span data-i18n="${t.shared ? 'myShared' : 'myTemplate'}"></span>` : `<span data-i18n-template="sharedBy" data-name="${esc(t.creator)}"></span>`}</div>
         ${t.mine || (ME && (ME.isAdmin || ME.isSuper)) ? `<span class="tpl-x" role="button" tabindex="0" data-tdel="${esc(t.id)}" aria-label="刪除範本" data-i18n-attr="aria-label:templateDelete">×</span>` : ''}
@@ -2809,7 +2810,7 @@ function drawDetail() {
             ${l.openedAt ? '<span class="chip paired" data-i18n="circulated">神聖的愛流通成功</span>' : l.sent ? '<span class="chip pending" data-i18n="notOpened">未收信</span>' : '<span class="chip" data-i18n="unsentShort">未送出</span>'}
           </button>
           ${!SELECT_MODE && OPENED_ROW === l.id ? `<div class="body">${full ? `<div class="paper mini" id="dp-${esc(l.id)}" style="${paperVars(l.paper, l.font)}"><div class="text">${esc(l.text)}</div>
-            ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="附上的照片" data-i18n-attr="alt:photoAlt" style="max-height:220px"></div>` : ''}${videoHtml(l.video)}${verseShow(l)}</div>` : ''}
+            ${imgOk(l.image) ? `<div class="photo"><img loading="lazy" decoding="async" src="${esc(l.image)}" alt="附上的照片" data-i18n-attr="alt:photoAlt" style="max-height:220px"></div>` : ''}${videoHtml(l.video)}${verseShow(l)}</div>` : ''}
             <div class="btn-row" style="margin:8px 0 0">${full ? `<button class="btn ghost" type="button" data-shot="dp-${esc(l.id)}" data-name="${esc(shotName(l.to, l.time))}" style="min-height:44px" data-i18n="saveImage">📷 存成圖片</button>` : ''}<button class="btn danger" type="button" data-ldel="${esc(l.id)}" style="min-height:44px" data-i18n="deleteLetter">刪除這封信</button></div></div>` : ''}
         </div>`).join('') : `<div class="empty small" data-i18n="${list.length ? 'emptyFilter' : 'emptyActivity'}"></div>`}
     </div>
@@ -3170,7 +3171,7 @@ const shotBtn = (target, name, extra = '', copyLetter = null) => `<p class="shot
 const letterText = (l, lang = language) => { const v = localVerse(l.vref, l.vtext, lang); return [`${I18N[lang].dear} ${l.to}：`, '', l.text || '', ...(v.text || v.ref ? ['', `${v.text || ''}${v.ref ? `（${v.ref}）` : ''}`] : []), '', `— ${l.sign || l.from || ''}`, sigDate(l.time || new Date(), lang)].join('\n'); };
 /** 把信紙用到的字從 Google Fonts 只抓那幾個字（text= 子集，通常幾十 KB），做成內嵌字型給圖片用，
  *  圖片裡的字就跟網頁上的「思源宋體」一樣。抓不到就回傳空字串（改用手機內建字型）。 */
-const WEBFONT_CSS = 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900';
+const WEBFONT_CSS = 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&display=swap';
 /* 信的內文用一般粗細（400）。第一次進入只載入標題用的粗體（700/900），
  * 一般粗細等畫面出來、手機閒下來再在背後載入，不影響進入速度；載入前內文暫時顯示粗體。 */
 let REGULAR_SERIF = null;
@@ -3221,7 +3222,7 @@ async function webFontEmbed(text, fontKey) {
   try { base = await googleEmbed(WEBFONT_CSS, chars); } catch (e) { return { css: '', letterOk: false }; }
   const f = fontOf(fontKey);
   if (!f) return { css: base, letterOk: true };
-  try { return { css: base + '\n' + (f.google ? await googleEmbed(`https://fonts.googleapis.com/css2?family=${f.google}`, chars) : await selfEmbed(f, chars)), letterOk: true }; }
+  try { return { css: base + '\n' + (f.google ? await googleEmbed(`https://fonts.googleapis.com/css2?family=${f.google}&display=swap`, chars) : await selfEmbed(f, chars)), letterOk: true }; }
   catch (e) { return { css: base, letterOk: false }; }
 }
 async function paperBlob(el, fontCss = '') {
@@ -3249,7 +3250,7 @@ function writePreviewPaper() {
       <div class="actname">${esc(ACT ? actLabel(ACT.id, ACT.title) : '')}</div>
       <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
-      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt=""></div>` : ''}${videoShotHtml(l.video)}
+      ${imgOk(l.image) ? `<div class="photo"><img decoding="async" src="${esc(l.image)}" alt=""></div>` : ''}${videoShotHtml(l.video)}
       ${verseShow(l)}
       <div class="sign">— ${esc(l.sign)}</div>
       <div class="date">${esc(sigDate(new Date()))}</div>
@@ -3451,7 +3452,7 @@ function showReceived(id) {
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
       <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
-      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}${videoHtml(l.video)}
+      ${imgOk(l.image) ? `<div class="photo"><img loading="lazy" decoding="async" src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}${videoHtml(l.video)}
       ${verseShow(l)}
       <div class="sign">— ${esc(l.sign || l.from)}</div>
       <div class="date" data-display-date="${esc(l.time)}">${esc(sigDate(l.time))}</div>
@@ -3479,7 +3480,7 @@ function showMyLetter(id) {
       <div class="actname">${esc(actLabel(l.actId, l.actTitle))}</div>
       <div class="dear"><span><span data-i18n="dear">親愛的</span> <b>${esc(l.to)}</b>：</span></div>
       <div class="text">${esc(l.text)}</div>
-      ${imgOk(l.image) ? `<div class="photo"><img src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}${videoHtml(l.video)}
+      ${imgOk(l.image) ? `<div class="photo"><img loading="lazy" decoding="async" src="${esc(l.image)}" alt="寫信人附上的照片" data-i18n-attr="alt:writerPhoto"></div>` : ''}${videoHtml(l.video)}
       ${verseShow(l)}
       <div class="sign">— ${esc(l.sign || l.from || who)}</div>
       <div class="date" data-display-date="${esc(l.time)}">${esc(sigDate(l.time))}</div>
@@ -3575,7 +3576,7 @@ function myActsHtml(acts) {
   return `<section class="myacts" aria-label="我參加過的活動" data-i18n-attr="aria-label:myActivities"><h3 data-i18n="myActivities">我參加過的活動</h3>${acts.map(a => {
     const p = paperOf(a.paper);
     return `<button type="button" class="myact" data-myact="${esc(a.id)}" style="--ma-accent:${p.accent};--ma-env:${p.env}">
-      <span class="ma-img">${imgOk(a.image) ? `<img src="${esc(a.image)}" alt="" loading="lazy">` : esc(p.sym)}</span>
+      <span class="ma-img">${imgOk(a.image) ? `<img src="${esc(a.image)}" alt="" loading="lazy" decoding="async">` : esc(p.sym)}</span>
       <span class="ma-main"><span class="ma-title" style="display:block">${esc(a.title)}</span>
         <span class="ma-meta" style="display:block">${stateChip(a.state)} <span data-activity-count data-written="${Number(a.written) || 0}" data-received="${Number(a.received) || 0}" data-last="${esc(a.last || '')}"></span></span></span>
       <span class="ma-go" data-i18n="${a.state === 'open' ? 'goWrite' : 'viewMyLetters'}">${t(a.state === 'open' ? 'goWrite' : 'viewMyLetters')}</span>
